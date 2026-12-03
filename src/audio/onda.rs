@@ -414,7 +414,7 @@ impl FormaDeOnda {
         let resto = datos.strip_prefix(ENCABEZADO).ok_or("cache de onda invalida")?;
         let (&version, resto) = resto.split_first().ok_or("cache de onda incompleta")?;
         if version != VERSION_DE_CACHE || resto.len() < 8 {
-            return Err(tr!("cache de onda de otra version").into());
+            return Err(tr!("cache de onda de otra versión").into());
         }
         let picos_por_segundo = u32::from_le_bytes(resto[0..4].try_into().expect("4 bytes"));
         let cantidad = u32::from_le_bytes(resto[4..8].try_into().expect("4 bytes")) as usize;

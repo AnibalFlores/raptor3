@@ -25,7 +25,7 @@ const VOCES_DE_LA_SALIDA_APARTE: usize = 2;
 const REVISAR_LA_SALIDA_CADA: Duration = Duration::from_secs(1);
 /// Primera opcion del combo de salidas.
 pub(super) fn texto_de_la_misma_salida() -> String {
-    tr!("Misma salida de la musica (con la musica detenida)")
+    tr!("Misma salida de la música (con la música detenida)")
 }
 
 /// Situacion de la salida elegida frente a las que hay ahora.
@@ -95,7 +95,7 @@ pub(super) fn opciones_de_salida(
             Some(opciones.len() - 1)
         }
         (EstadoDeLaElegida::EsLaDeLaMusica, Some(elegida)) => {
-            opciones.push(OpcionDeSalida { salida: elegida.clone(), texto: tr!("{} (es la de la musica)", elegida.nombre) });
+            opciones.push(OpcionDeSalida { salida: elegida.clone(), texto: tr!("{} (es la de la música)", elegida.nombre) });
             Some(opciones.len() - 1)
         }
         _ => None,
@@ -167,11 +167,11 @@ impl SalidaDePreescucha {
             }
             EstadoDeLaElegida::NoConectada => {
                 self.aparte = None;
-                Some(tr!("La salida {nombre} no esta conectada: la preescucha usa la de la musica.", nombre = nombre))
+                Some(tr!("La salida {nombre} no está conectada: la preescucha usa la de la música.", nombre = nombre))
             }
             EstadoDeLaElegida::EsLaDeLaMusica => {
                 self.aparte = None;
-                Some(tr!("{nombre} es la salida de la musica: la preescucha la comparte, con la musica detenida.", nombre = nombre))
+                Some(tr!("{nombre} es la salida de la música: la preescucha la comparte, con la música detenida.", nombre = nombre))
             }
             EstadoDeLaElegida::Disponible(salida) => {
                 if self.aparte.as_ref().is_some_and(|aparte| aparte.salida.id == salida.id && !aparte.mezclador.perdida()) {
@@ -183,7 +183,7 @@ impl SalidaDePreescucha {
                         self.aparte = Some(aparte);
                         None
                     }
-                    Err(error) => Some(tr!("No se pudo abrir la salida {nombre} ({error}): la preescucha usa la de la musica.", nombre = nombre, error = error)),
+                    Err(error) => Some(tr!("No se pudo abrir la salida {nombre} ({error}): la preescucha usa la de la música.", nombre = nombre, error = error)),
                 }
             }
         }
@@ -201,14 +201,14 @@ impl SalidaDePreescucha {
     pub(super) fn revisar(&mut self) -> Option<String> {
         let aparte = self.aparte.as_ref()?;
         if aparte.mezclador.perdida() {
-            return Some(tr!("Se desconecto la salida {}: la preescucha vuelve a la de la musica.", aparte.salida.nombre));
+            return Some(tr!("Se desconectó la salida {}: la preescucha vuelve a la de la música.", aparte.salida.nombre));
         }
         if self.ultima_revision.elapsed() < REVISAR_LA_SALIDA_CADA {
             return None;
         }
         self.ultima_revision = Instant::now();
         (self.principal.id_de_salida().as_deref() == Some(aparte.salida.id.as_str())).then(|| {
-            tr!("{} paso a ser la salida de la musica: la preescucha la comparte, con la musica detenida.", aparte.salida.nombre)
+            tr!("{} pasó a ser la salida de la música: la preescucha la comparte, con la música detenida.", aparte.salida.nombre)
         })
     }
 
@@ -310,7 +310,7 @@ mod pruebas {
         assert_eq!(estado, EstadoDeLaElegida::EsLaDeLaMusica);
         let (opciones, posicion) = opciones_de_salida(Some(&auriculares), &estado, &disponibles(), Some("wasapi:auriculares"));
         let textos: Vec<&str> = opciones.iter().map(|opcion| opcion.texto.as_str()).collect();
-        assert_eq!(textos, ["Parlantes", "HDMI", "Auriculares (es la de la musica)"]);
+        assert_eq!(textos, ["Parlantes", "HDMI", "Auriculares (es la de la música)"]);
         assert_eq!(posicion, 3);
     }
 

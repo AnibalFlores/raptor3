@@ -1,4 +1,5 @@
 import { Button, CheckBox, LineEdit, ListView, Palette } from "std-widgets.slint";
+import { TarjetaDeDialogo } from "dialogo.slint";
 import { CeldaConIcono as Celda, EncabezadoConIcono } from "iconografia.slint";
 import { LineaDePauta } from "ordenes.slint";
 
@@ -81,7 +82,7 @@ export component AnunciantesDeLaEmisora inherits Window {
             spacing: 8px;
             LineEdit {
                 horizontal-stretch: 1;
-                placeholder-text: @tr("Buscar por nombre, razon social, CUIT, rubro, contacto o agencia");
+                placeholder-text: @tr("Buscar por nombre, razón social, CUIT, rubro, contacto o agencia");
                 text <=> root.filtro;
                 edited(texto) => { root.filtrar(texto); }
             }
@@ -133,7 +134,7 @@ export component AnunciantesDeLaEmisora inherits Window {
                 }
             }
             if root.anunciantes.length == 0: Text {
-                text: root.filtro == "" ? @tr("No hay anunciantes: use Nuevo anunciante.") : @tr("Ningun anunciante coincide.");
+                text: root.filtro == "" ? @tr("No hay anunciantes: use Nuevo anunciante.") : @tr("Ningún anunciante coincide.");
                 horizontal-alignment: center;
                 vertical-alignment: center;
                 color: Palette.foreground.transparentize(35%);
@@ -153,7 +154,7 @@ export component AnunciantesDeLaEmisora inherits Window {
                 text: @tr("Quitar anunciante");
                 enabled: root.editando && !root.es-nuevo;
                 clicked => { root.quitar(); }
-                Tooltip { text: @markdown("\{@tr("Solo si no tiene ordenes; si tiene, desactivelo")}"); }
+                Tooltip { text: @markdown("\{@tr("Solo si no tiene órdenes; si tiene, desactívelo")}"); }
             }
             Button {
                 icon: @image-url("iconos/pauta.svg");
@@ -161,7 +162,7 @@ export component AnunciantesDeLaEmisora inherits Window {
                 text: @tr("Nueva orden para el anunciante");
                 enabled: root.editando && !root.es-nuevo;
                 clicked => { root.nueva-orden(); }
-                Tooltip { text: @markdown("\{@tr("Abre las ordenes de publicidad con una orden nueva de este anunciante y su rubro")}"); }
+                Tooltip { text: @markdown("\{@tr("Abre las órdenes de publicidad con una orden nueva de este anunciante y su rubro")}"); }
             }
             Rectangle { horizontal-stretch: 1; }
         }
@@ -214,7 +215,7 @@ export component AnunciantesDeLaEmisora inherits Window {
                         Etiqueta { text: ""; }
                         CheckBox {
                             colspan: 3;
-                            text: @tr("Activo (inactivo: se conserva la ficha pero no admite ordenes nuevas)");
+                            text: @tr("Activo (inactivo: se conserva la ficha pero no admite órdenes nuevas)");
                             checked <=> root.activo;
                             enabled: root.editando;
                         }
@@ -224,7 +225,7 @@ export component AnunciantesDeLaEmisora inherits Window {
                 VerticalLayout {
                     horizontal-stretch: 1;
                     spacing: 6px;
-                    Text { text: @tr("Ordenes del anunciante"); font-weight: 700; }
+                    Text { text: @tr("Órdenes del anunciante"); font-weight: 700; }
                     Rectangle {
                         vertical-stretch: 1;
                         min-height: 120px;
@@ -246,7 +247,7 @@ export component AnunciantesDeLaEmisora inherits Window {
                             }
                         }
                         if root.ordenes-del-anunciante.length == 0: Text {
-                            text: @tr("Sin ordenes.");
+                            text: @tr("Sin órdenes.");
                             horizontal-alignment: center;
                             vertical-alignment: center;
                             color: Palette.foreground.transparentize(35%);
@@ -287,5 +288,14 @@ export component AnunciantesDeLaEmisora inherits Window {
                 clicked => { root.cerrar(); }
             }
         }
+    }
+
+    // Preguntas y avisos al usuario, dentro de la ventana (va ultima:
+    // queda por encima de todo).
+    TarjetaDeDialogo {
+        x: 0;
+        y: 0;
+        width: root.width;
+        height: root.height;
     }
 }

@@ -51,18 +51,18 @@ impl Recurrencia {
         }
         let cada = match cada_minutos {
             Some(minutos) if !(1..=1_440).contains(&minutos) => {
-                return Err(tr!("El intervalo va de 1 minuto a 1440 (un dia).").into());
+                return Err(tr!("El intervalo va de 1 minuto a 1440 (un día).").into());
             }
             otro => otro.map(|minutos| minutos * 60),
         };
         if hasta.is_some() && cada.is_none() {
-            return Err(tr!("El horario limite solo tiene sentido con un intervalo ('cada').").into());
+            return Err(tr!("El horario límite solo tiene sentido con un intervalo ('cada').").into());
         }
         if hasta.is_some_and(|hasta| hasta < inicio) {
-            return Err(tr!("El horario limite no puede ser anterior al primer horario.").into());
+            return Err(tr!("El horario límite no puede ser anterior al primer horario.").into());
         }
         if !dias.contains(&true) {
-            return Err(tr!("Elija al menos un dia de la semana.").into());
+            return Err(tr!("Elija al menos un día de la semana.").into());
         }
         Ok(Self { inicio, cada, hasta, dias })
     }
@@ -150,7 +150,7 @@ pub fn formatear_hora(segundos: u32) -> String {
 
 /// Lee un horario "10:30", "9:05" o "10:30:15" como segundos desde la medianoche.
 pub fn parsear_hora(texto: &str) -> Result<u32, String> {
-    let error = || tr!("Horario invalido: '{texto}' (use HH:MM, de 00:00 a 23:59).", texto = texto);
+    let error = || tr!("Horario inválido: '{texto}' (use HH:MM, de 00:00 a 23:59).", texto = texto);
     let partes: Vec<&str> = texto.trim().split(':').collect();
     if !(2..=3).contains(&partes.len()) {
         return Err(error());
@@ -183,7 +183,7 @@ pub fn parsear_dias(textos: &[String]) -> Result<[bool; 7], String> {
                 let posicion = DIAS_DE_LA_SEMANA
                     .iter()
                     .position(|dia| otro.starts_with(dia))
-                    .ok_or_else(|| tr!("Dia desconocido: '{texto}' (use lun, mar, mie, jue, vie, sab, dom, todos o habiles).", texto = texto))?;
+                    .ok_or_else(|| tr!("Día desconocido: '{texto}' (use lun, mar, mié, jue, vie, sáb, dom, todos o hábiles).", texto = texto))?;
                 dias[posicion] = true;
             }
         }
@@ -194,10 +194,24 @@ pub fn parsear_dias(textos: &[String]) -> Result<[bool; 7], String> {
 /// Los dias en palabras: "todos los dias", "lun a vie", "sab y dom" o la lista.
 pub fn describir_dias(dias: &[bool; 7]) -> String {
     match dias {
-        [true, true, true, true, true, true, true] => tr!("todos los dias").into(),
+        [true, true, true, true, true, true, true] => tr!("todos los días").into(),
         [true, true, true, true, true, false, false] => tr!("lun a vie").into(),
-        [false, false, false, false, false, true, true] => tr!("sab y dom").into(),
-        _ => DIAS_DE_LA_SEMANA.iter().zip(dias).filter(|(_, elegido)| **elegido).map(|(dia, _)| *dia).collect::<Vec<_>>().join(", "),
+        [false, false, false, false, false, true, true] => tr!("sáb y dom").into(),
+        _ => (0..7).filter(|indice| dias[*indice]).map(dia_abreviado).collect::<Vec<_>>().join(", "),
+    }
+}
+
+/// Abreviatura de un dia (0 es lunes) para mostrar: con tilde y en el idioma
+/// de la interfaz. Lo que se guarda sigue siendo `DIAS_DE_LA_SEMANA`.
+pub fn dia_abreviado(indice: usize) -> String {
+    match indice {
+        0 => tr!("lun").into(),
+        1 => tr!("mar").into(),
+        2 => tr!("mié").into(),
+        3 => tr!("jue").into(),
+        4 => tr!("vie").into(),
+        5 => tr!("sáb").into(),
+        _ => tr!("dom").into(),
     }
 }
 
@@ -416,7 +430,7 @@ mod pruebas {
         assert_eq!(leer(&["Miércoles", "sab"]), Ok([false, false, true, false, false, true, false]));
         assert_eq!(leer(&["todos"]), Ok([true; 7]));
         assert!(leer(&["feriado"]).is_err());
-        assert_eq!(describir_dias(&[true, false, true, false, false, false, false]), "lun, mie");
+        assert_eq!(describir_dias(&[true, false, true, false, false, false, false]), "lun, mié");
     }
 
     fn tanda(ultima: Option<DateTime>) -> TandaProgramada {

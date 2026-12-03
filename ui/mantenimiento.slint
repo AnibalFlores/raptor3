@@ -1,4 +1,5 @@
 import { Button, CheckBox, ListView, Palette } from "std-widgets.slint";
+import { TarjetaDeDialogo } from "dialogo.slint";
 import { EncabezadoConIcono } from "iconografia.slint";
 
 // Ficha del catalogo cuyo archivo ya no existe.
@@ -35,7 +36,7 @@ component Celda inherits Rectangle {
 // borro. Se pueden buscar en una carpeta y reubicar (sin perder sus datos) o
 // quitar del catalogo. Tambien limpia la cache de formas de onda.
 export component MantenimientoDelCatalogo inherits Window {
-    title: @tr("Mantenimiento del catalogo - MCP Raptor Player");
+    title: @tr("Mantenimiento del catálogo - MCP Raptor Player");
     icon: @image-url("iconos/ventana-raptor.svg");
     preferred-width: 1100px;
     preferred-height: 600px;
@@ -72,7 +73,7 @@ export component MantenimientoDelCatalogo inherits Window {
             wrap: word-wrap;
         }
         Text {
-            text: @tr("El catalogo reconoce cada archivo por su ruta. Si se movio una carpeta, use Buscar en carpeta: se buscan los archivos por nombre (si hay varios iguales, por duracion) y Reubicar pasa cada ficha a su nueva ruta sin perder sus datos; tambien se actualizan la lista, la botonera y los efectos fijados. Los archivos renombrados no se reconocen.");
+            text: @tr("El catálogo reconoce cada archivo por su ruta. Si se movió una carpeta, use Buscar en carpeta: se buscan los archivos por nombre (si hay varios iguales, por duración) y Reubicar pasa cada ficha a su nueva ruta sin perder sus datos; también se actualizan la lista, la botonera y los efectos fijados. Los archivos renombrados no se reconocen.");
             wrap: word-wrap;
             font-size: 12px;
             color: Palette.foreground.transparentize(25%);
@@ -146,7 +147,7 @@ export component MantenimientoDelCatalogo inherits Window {
                 }
             }
             if root.fichas.length == 0: Text {
-                text: @tr("Todas las fichas del catalogo tienen su archivo.");
+                text: @tr("Todas las fichas del catálogo tienen su archivo.");
                 horizontal-alignment: center;
                 vertical-alignment: center;
                 color: Palette.foreground.transparentize(35%);
@@ -176,7 +177,7 @@ export component MantenimientoDelCatalogo inherits Window {
                 primary: true;
                 enabled: root.encontradas > 0 && !root.buscando;
                 clicked => { root.reubicar-encontradas(); }
-                Tooltip { text: @markdown("\{@tr("Pasa las fichas elegidas que se encontraron a su nueva ubicacion")}"); }
+                Tooltip { text: @markdown("\{@tr("Pasa las fichas elegidas que se encontraron a su nueva ubicación")}"); }
             }
             Button {
                 icon: @image-url("iconos/quitar.svg");
@@ -184,7 +185,7 @@ export component MantenimientoDelCatalogo inherits Window {
                 text: @tr("Quitar elegidas del catálogo");
                 enabled: root.elegidas > 0 && !root.buscando;
                 clicked => { root.quitar-elegidas(); }
-                Tooltip { text: @markdown("\{@tr("Borra las fichas elegidas: sus puntos de mezcla, datos, ranking y ultima reproduccion. No borra archivos.")}"); }
+                Tooltip { text: @markdown("\{@tr("Borra las fichas elegidas: sus puntos de mezcla, datos, ranking y última reproducción. No borra archivos.")}"); }
             }
             Rectangle {
                 horizontal-stretch: 1;
@@ -204,5 +205,14 @@ export component MantenimientoDelCatalogo inherits Window {
                 clicked => { root.cerrar(); }
             }
         }
+    }
+
+    // Preguntas y avisos al usuario, dentro de la ventana (va ultima:
+    // queda por encima de todo).
+    TarjetaDeDialogo {
+        x: 0;
+        y: 0;
+        width: root.width;
+        height: root.height;
     }
 }

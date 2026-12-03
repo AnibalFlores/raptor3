@@ -92,7 +92,7 @@ fn atender(mut peticion: Request) {
 }
 
 fn encabezado(campo: &str, valor: &str) -> Header {
-    Header::from_bytes(campo.as_bytes(), valor.as_bytes()).expect("encabezado valido")
+    Header::from_bytes(campo.as_bytes(), valor.as_bytes()).expect("encabezado válido")
 }
 
 fn origen_permitido(origen: Option<&str>) -> bool {
@@ -121,10 +121,10 @@ fn host_de_origen(origen: &str) -> Option<String> {
 fn procesar(cuerpo: &str) -> Option<Value> {
     let mensaje: Value = match serde_json::from_str(cuerpo) {
         Ok(mensaje) => mensaje,
-        Err(_) => return Some(error(Value::Null, ERROR_DE_PARSEO, "JSON invalido")),
+        Err(_) => return Some(error(Value::Null, ERROR_DE_PARSEO, "JSON inválido")),
     };
     let Some(mensaje) = mensaje.as_object() else {
-        return Some(error(Value::Null, PETICION_INVALIDA, "Se esperaba un unico mensaje JSON-RPC"));
+        return Some(error(Value::Null, PETICION_INVALIDA, "Se esperaba un único mensaje JSON-RPC"));
     };
     let id = match mensaje.get("id") {
         None | Some(Value::Null) => return None,
@@ -161,7 +161,7 @@ fn inicializar(parametros: &Map<String, Value>) -> Value {
             "websiteUrl": env!("CARGO_PKG_REPOSITORY"),
             "icons": iconos(),
         },
-        "instructions": "Controla la lista de reproduccion del MCP Raptor Player abierto en este equipo. \
+        "instructions": "Controla la lista de reproducción del MCP Raptor Player abierto en este equipo. \
                          Usa listar_pistas para ver la lista antes de quitar pistas.",
     })
 }

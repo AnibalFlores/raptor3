@@ -32,7 +32,7 @@ pub use ordenes::{
     etiqueta_de_salida, repartir, salidas_contratadas,
 };
 pub use tandas::{
-    DIAS_DE_LA_SEMANA, EntradaDeTanda, ModoDeEntrada, PRIORIDAD_MAXIMA, PRIORIDAD_MINIMA, PRIORIDAD_POR_DEFECTO,
+    DIAS_DE_LA_SEMANA, dia_abreviado, EntradaDeTanda, ModoDeEntrada, PRIORIDAD_MAXIMA, PRIORIDAD_MINIMA, PRIORIDAD_POR_DEFECTO,
     Recurrencia, TOLERANCIA_MAXIMA, TOLERANCIA_POSTERIOR_POR_DEFECTO,
     TOLERANCIA_PREVIA_POR_DEFECTO, TandaProgramada, decidir_entrada, describir_dias, formatear_hora, parsear_dias, parsear_hora,
 };
@@ -320,10 +320,10 @@ impl PuntosDeMezcla {
     pub fn validar_en(&self, duracion: Option<f64>) -> Result<(), String> {
         if let Some(duracion) = duracion {
             if self.intro > duracion + 0.001 {
-                return Err(tr!("La intro supera la duracion de la pista ({})", formatear_tiempo(duracion)));
+                return Err(tr!("La intro supera la duración de la pista ({})", formatear_tiempo(duracion)));
             }
             if self.outro > duracion + 0.001 {
-                return Err(tr!("La outro supera la duracion de la pista ({})", formatear_tiempo(duracion)));
+                return Err(tr!("La outro supera la duración de la pista ({})", formatear_tiempo(duracion)));
             }
             if duracion > 0.0 && self.recorte_inicial + self.recorte_final >= duracion {
                 return Err(tr!("El fin del tema debe ser posterior a su inicio").into());
@@ -335,7 +335,7 @@ impl PuntosDeMezcla {
 
 fn validar_segundos(segundos: f64, campo: &str) -> Result<f64, String> {
     if !segundos.is_finite() || segundos < 0.0 {
-        return Err(tr!("El {campo} debe ser un numero de segundos mayor o igual a 0", campo = campo));
+        return Err(tr!("El {campo} debe ser un número de segundos mayor o igual a 0", campo = campo));
     }
     Ok(segundos)
 }
@@ -372,7 +372,7 @@ pub fn formatear_duracion(segundos: f64) -> String {
 /// segundos ("1:20", "1:20.5").
 pub fn parsear_tiempo(texto: &str) -> Result<f64, String> {
     let texto = texto.trim().replace(',', ".");
-    let invalido = || tr!("'{texto}' no es un tiempo valido (use segundos o m:ss)", texto = texto);
+    let invalido = || tr!("'{texto}' no es un tiempo válido (use segundos o m:ss)", texto = texto);
     let segundos = match texto.split_once(':') {
         Some((minutos, segundos)) => {
             let minutos: u64 = minutos.trim().parse().map_err(|_| invalido())?;
@@ -482,7 +482,7 @@ impl ListaDeReproduccion {
 
     /// Marca una pista como actual sin reproducirla.
     pub fn seleccionar_indice(&mut self, indice: usize) {
-        assert!(indice < self.pistas.len(), "Indice fuera de la lista: {indice}");
+        assert!(indice < self.pistas.len(), "Índice fuera de la lista: {indice}");
         self.indice_actual = Some(indice);
     }
 
@@ -682,7 +682,7 @@ impl ListaDeReproduccion {
 
     pub fn definir_puntos(&mut self, pista: &Pista, puntos: PuntosDeMezcla) -> Result<(), String> {
         if !self.pistas.contains(pista) {
-            return Err(tr!("La pista no esta en la lista: {}", pista.nombre()));
+            return Err(tr!("La pista no está en la lista: {}", pista.nombre()));
         }
         self.puntos_de_mezcla.insert(pista.clone(), puntos);
         Ok(())

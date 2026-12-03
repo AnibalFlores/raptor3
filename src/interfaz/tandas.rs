@@ -11,7 +11,8 @@ use jiff::civil::{Date, DateTime};
 use super::ordenes::{OrigenDelAviso, avisos_con_su_orden};
 use super::{Controlador, archivo_existe, es_marcador, formatear_minutos, suena_sin_mezcla};
 use crate::dominio::{
-    Busqueda, DIAS_DE_LA_SEMANA, EntradaDeTanda, TipoDeElemento, MarcadorDeBloque, ModoDeEntrada, Pista, TandaProgramada, bloque_de,
+    OperacionSobreLaSecuencia,
+    Busqueda, dia_abreviado, EntradaDeTanda, TipoDeElemento, MarcadorDeBloque, ModoDeEntrada, Pista, TandaProgramada, bloque_de,
     decidir_entrada, nombre_de_archivo,
 };
 use crate::persistencia::EmisionDeComercial;
@@ -55,13 +56,13 @@ fn hora_de(salida: DateTime) -> String {
 /// "vie 06/11/2026 10:30": con el año, en el formato elegido (columna
 /// Proxima salida de la pauta).
 pub(super) fn fecha_con_anio(salida: DateTime) -> String {
-    let dia = DIAS_DE_LA_SEMANA[salida.date().weekday().to_monday_zero_offset() as usize];
+    let dia = dia_abreviado(salida.date().weekday().to_monday_zero_offset() as usize);
     format!("{dia} {} {}", salida.strftime(crate::formato_de_fecha::actual().completa()), hora_de(salida))
 }
 
 /// "vie 06/11 10:30" (dia y mes en el orden elegido).
 pub(super) fn fecha_corta(salida: DateTime) -> String {
-    let dia = DIAS_DE_LA_SEMANA[salida.date().weekday().to_monday_zero_offset() as usize];
+    let dia = dia_abreviado(salida.date().weekday().to_monday_zero_offset() as usize);
     format!("{dia} {} {}", salida.strftime(crate::formato_de_fecha::actual().dia_y_mes()), hora_de(salida))
 }
 
@@ -106,6 +107,22 @@ impl Controlador {
     /// detras en el proximo ciclo.
     pub(super) fn ciclo_de_tandas(&mut self) {
         let ahora = ahora();
+        // Con las tandas solo al aire, en modo EDITOR no se encola nada: las
+        // salidas que pasan se dan por atendidas sin reponer (no se emitia).
+        if self.repositorio_de_preferencias.tandas_solo_al_aire() && !self.modo_de_operacion().al_aire() {
+            let pasadas: Vec<(String, DateTime)> = self
+                .tandas
+                .tandas()
+                .iter()
+                .filter(|tanda| tanda.activa)
+                .filter_map(|tanda| tanda.pendientes(ahora).perdidas.last().map(|ultima| (tanda.nombre.clone(), *ultima)))
+                .collect();
+            for (nombre, ultima) in pasadas {
+                log::info!("Tanda {nombre} de las {}: no se encola en modo EDITOR", hora_de(ultima));
+                self.tandas.anotar_salida(&nombre, ultima);
+            }
+            return;
+        }
         let mut proximas: Vec<(DateTime, Reverse<u8>, String)> = Vec::new();
         let mut perdidas: Vec<(String, Vec<DateTime>)> = Vec::new();
         for tanda in self.tandas.tandas().iter().filter(|tanda| tanda.activa) {
@@ -123,8 +140,8 @@ impl Controlador {
             for salida in salidas {
                 self.reponer_salida_perdida(&nombre, salida);
             }
-            let cuales = if cantidad == 1 { tr!("la de las {}", hora_de(ultima)) } else { tr!("{cantidad}, la ultima a las {}", hora_de(ultima), cantidad = cantidad) };
-            self.avisar_tanda_perdida(&tr!("Tanda «{nombre}»: no salio {cuales} (no sonaba nada en su horario)", nombre = nombre, cuales = cuales));
+            let cuales = if cantidad == 1 { tr!("la de las {}", hora_de(ultima)) } else { tr!("{cantidad}, la última a las {}", hora_de(ultima), cantidad = cantidad) };
+            self.avisar_tanda_perdida(&tr!("Tanda «{nombre}»: no salió {cuales} (no sonaba nada en su horario)", nombre = nombre, cuales = cuales));
         }
         // Mientras una tanda espera su corte a hora exacta, no se encola otra.
         if proximas.is_empty() || self.corte_de_tanda.is_some() {
@@ -173,7 +190,7 @@ impl Controlador {
                 (EntradaDeTanda::Perdida, _) => {
                     self.tandas.anotar_salida(&tanda.nombre, salida);
                     self.reponer_salida_perdida(&tanda.nombre, salida);
-                    self.avisar_tanda_perdida(&tr!("Tanda «{}»: no salio la de las {} (no sonaba nada en su horario)", tanda.nombre, hora_de(salida)));
+                    self.avisar_tanda_perdida(&tr!("Tanda «{}»: no salió la de las {} (no sonaba nada en su horario)", tanda.nombre, hora_de(salida)));
                 }
                 _ => {}
             }
@@ -250,7 +267,7 @@ impl Controlador {
             if total == 0 {
                 log::info!("Tanda {} de las {hora}: sin avisos en esta salida", tanda.nombre);
             } else {
-                self.avisar_tanda_perdida(&tr!("Tanda «{}» de las {hora}: no salio, no se encontro ninguno de sus {total} archivo(s)", tanda.nombre, hora = hora, total = total));
+                self.avisar_tanda_perdida(&tr!("Tanda «{}» de las {hora}: no salió, no se encontró ninguno de sus {total} archivo(s)", tanda.nombre, hora = hora, total = total));
             }
             // Lo de las ordenes que no salio se repone.
             for (archivo, orden) in faltan {
@@ -265,8 +282,8 @@ impl Controlador {
         let nuevas = self.insertar_pistas(archivos, Some(posicion), true);
         let primer_aviso = nuevas.first().cloned()?;
         let cantidad = nuevas.len();
-        if let Err(error) = self.fijar_bloque(posicion, posicion + cantidad - 1) {
-            log::warn!("La tanda {} no quedo en un bloque fijo: {error}", tanda.nombre);
+        if let Err(error) = self.encerrar_tanda(posicion, posicion + cantidad - 1) {
+            log::warn!("La tanda {} no quedó en un bloque fijo: {error}", tanda.nombre);
         }
         // Las filas desde la posicion se corrieron: la tanda y sus dos marcadores.
         let corrida = |indice: usize| if indice >= posicion { indice + cantidad + 2 } else { indice };
@@ -279,9 +296,9 @@ impl Controlador {
             // encoladas, y salen en el orden de la lista.
             self.pistas_de_tanda.entry(pista).or_default().push_back(OrigenDelAviso { tanda: etiqueta.clone(), orden });
         }
-        let mut estado = tr!("Tanda «{}» de las {hora} encolada: {cantidad} aviso(s) a partir de la posicion {}; {entra}", tanda.nombre, posicion + 2, hora = hora, cantidad = cantidad, entra = entra);
+        let mut estado = tr!("Tanda «{}» de las {hora} encolada: {cantidad} aviso(s) a partir de la posición {}; {entra}", tanda.nombre, posicion + 2, hora = hora, cantidad = cantidad, entra = entra);
         if !de_ordenes.is_empty() {
-            estado.push_str(&tr!(" ({} de ordenes)", de_ordenes.len()));
+            estado.push_str(&tr!(" ({} de órdenes)", de_ordenes.len()));
         }
         if !faltan.is_empty() {
             estado.push_str(&tr!("; faltan {} archivo(s)", faltan.len()));
@@ -290,6 +307,92 @@ impl Controlador {
         log::info!("{estado}");
         self.mostrar_estado(&estado);
         Some(primer_aviso)
+    }
+
+    /// Menu de la lista y MCP: quita las tandas encoladas por la pauta (solo
+    /// en modo EDITOR). Los avisos de ordenes que no sonaron se reponen.
+    pub fn quitar_tandas_encoladas(&mut self) -> Result<String, String> {
+        self.admitida(OperacionSobreLaSecuencia::QuitarTandas)?;
+        let mensaje = self.quitar_tandas_de_la_lista().unwrap_or_else(|| tr!("No hay tandas encoladas en la lista"));
+        self.mostrar_estado(&mensaje);
+        Ok(mensaje)
+    }
+
+    /// Quita de la lista las tandas encoladas, menos la que esta sonando.
+    /// Las que no sonaron dejan de contar como entregadas: sus avisos de
+    /// ordenes se reponen en la proxima tanda que salga al aire. La
+    /// seleccion queda en los mismos temas. None si no habia ninguna.
+    pub(super) fn quitar_tandas_de_la_lista(&mut self) -> Option<String> {
+        let sonando = (self.gestor.esta_reproduciendo() || self.gestor.esta_pausado()) && self.gestor.hay_pista_cargada();
+        let actual = self.lista.indice_actual().filter(|_| sonando);
+        let bloques: Vec<(usize, usize)> = self
+            .bloques_de_tanda()
+            .into_iter()
+            .filter(|&(desde, hasta)| actual.is_none_or(|actual| actual < desde || actual > hasta))
+            .collect();
+        if bloques.is_empty() {
+            return None;
+        }
+        let posiciones: Vec<usize> = bloques.iter().flat_map(|&(desde, hasta)| desde..=hasta).collect();
+        // Las colas de origen van por archivo y en el orden de la lista desde
+        // la pista actual: la ocurrencia k de un archivo es la k-esima de su cola.
+        let desde_la_actual = self.lista.indice_actual().unwrap_or(0);
+        let mut a_reponer: Vec<(String, PathBuf)> = Vec::new();
+        let mut avisos = 0;
+        for &indice in posiciones.iter().rev() {
+            let Some(pista) = self.lista.pista_en(indice).cloned() else { continue };
+            if es_marcador(pista.archivo()) {
+                continue;
+            }
+            avisos += 1;
+            if indice < desde_la_actual {
+                continue;
+            }
+            let ocurrencia = (desde_la_actual..indice).filter(|&otro| self.lista.pista_en(otro) == Some(&pista)).count();
+            if let Some(cola) = self.pistas_de_tanda.get_mut(&pista) {
+                if let Some(origen) = cola.remove(ocurrencia) {
+                    if let Some(orden) = origen.orden {
+                        a_reponer.push((orden, pista.archivo().to_path_buf()));
+                    }
+                }
+                if cola.is_empty() {
+                    self.pistas_de_tanda.remove(&pista);
+                }
+            }
+        }
+        // Una tanda a hora exacta que esperaba su corte ya no esta.
+        self.corte_de_tanda = None;
+        let repuestos = a_reponer.len();
+        for (orden, aviso) in a_reponer {
+            self.agregar_reposicion(&orden, aviso);
+        }
+        let (seleccion, ancla) = (self.seleccion.clone(), self.ancla_de_seleccion);
+        self.quitar_posiciones(&posiciones);
+        // La seleccion sigue en los mismos temas (quitar_posiciones la mueve).
+        let corrida = |indice: usize| {
+            (!posiciones.contains(&indice)).then(|| indice - posiciones.iter().filter(|&&quitada| quitada < indice).count())
+        };
+        self.seleccion = seleccion.into_iter().filter_map(corrida).collect();
+        self.ancla_de_seleccion = ancla.and_then(corrida);
+        self.refrescar_filas();
+        let mut mensaje = tr!("Se quitaron {} tanda(s) encolada(s) de la lista ({avisos} aviso(s))", bloques.len(), avisos = avisos);
+        if repuestos > 0 {
+            mensaje.push_str(&tr!("; {repuestos} aviso(s) de órdenes se reponen en la próxima tanda al aire", repuestos = repuestos));
+        }
+        log::info!("{mensaje}");
+        Some(mensaje)
+    }
+
+    /// Menu Ventana: tandas automaticas solo al aire o tambien en EDITOR.
+    pub(super) fn alternar_tandas_solo_al_aire(&mut self) {
+        let activo = !self.repositorio_de_preferencias.tandas_solo_al_aire();
+        self.repositorio_de_preferencias.guardar_tandas_solo_al_aire(activo);
+        self.con_ventana(|ventana| ventana.set_tandas_solo_al_aire(activo));
+        self.mostrar_estado(&if activo {
+            tr!("Tandas automáticas solo al aire: en modo EDITOR la pauta no encola tandas y al salir del aire se quitan las que no sonaron")
+        } else {
+            tr!("Tandas automáticas siempre: la pauta encola las tandas también en modo EDITOR")
+        });
     }
 
     /// En cada ciclo: si una tanda a hora exacta llego a su momento, baja lo
@@ -307,7 +410,7 @@ impl Controlador {
         // pistas del mismo archivo son iguales): se busca despues de la que suena.
         let desde = self.lista.indice_actual().map_or(0, |actual| actual + 1);
         let Some(indice) = (desde..self.lista.tamano()).find(|&indice| self.lista.pista_en(indice) == Some(&corte.primer_aviso)) else {
-            log::warn!("La tanda {} de las {} ya no esta en la lista: no se corta", corte.nombre, corte.hora);
+            log::warn!("La tanda {} de las {} ya no está en la lista: no se corta", corte.nombre, corte.hora);
             return;
         };
         log::info!("Tanda {} de las {}: corte a hora exacta", corte.nombre, corte.hora);
@@ -349,9 +452,9 @@ impl Controlador {
                 let falta = salida.duration_since(ahora).as_secs_f64();
                 let exacta = if modo == ModoDeEntrada::Exacta { " exacta" } else { "" };
                 if falta > 86_400.0 {
-                    tr!("Proxima tanda: «{nombre}» {}{exacta}", fecha_corta(salida), nombre = nombre, exacta = exacta)
+                    tr!("Próxima tanda: «{nombre}» {}{exacta}", fecha_corta(salida), nombre = nombre, exacta = exacta)
                 } else {
-                    tr!("Proxima tanda: «{nombre}» {}{exacta} (en {})", hora_de(salida), formatear_cuenta(falta), nombre = nombre, exacta = exacta)
+                    tr!("Próxima tanda: «{nombre}» {}{exacta} (en {})", hora_de(salida), formatear_cuenta(falta), nombre = nombre, exacta = exacta)
                 }
             }
             None => String::new(),
@@ -363,7 +466,7 @@ impl Controlador {
     pub(super) fn motivo_para_no_ir_en_tanda(&self, archivo: &std::path::Path) -> Option<String> {
         let nombre = nombre_de_archivo(archivo);
         match self.repositorio_de_canciones.tipo_de(archivo) {
-            None => Some(tr!("{nombre}: no tiene tipo; asignele Comercial, Publicidad o Anuncio", nombre = nombre)),
+            None => Some(tr!("{nombre}: no tiene tipo; asígnele Comercial, Publicidad o Anuncio", nombre = nombre)),
             Some(TipoDeElemento::Efecto) => Some(tr!("{nombre}: es un Efecto (solo va en la botonera)", nombre = nombre)),
             Some(tipo) if !tipo.va_en_tanda() => {
                 Some(tr!("{nombre}: es de tipo {}; en una tanda van Comercial, Publicidad, Anuncio, Podcast o Seco", tipo.nombre_visible(), nombre = nombre))
@@ -381,7 +484,7 @@ impl Controlador {
         }
         let problemas: Vec<String> = tanda.archivos.iter().filter_map(|archivo| self.motivo_para_no_ir_en_tanda(archivo)).collect();
         if !problemas.is_empty() {
-            return Err(tr!("La tanda no se programo. {}.", problemas.join("; ")));
+            return Err(tr!("La tanda no se programó. {}.", problemas.join("; ")));
         }
         let ahora = ahora();
         let desde = ahora.checked_sub(SignedDuration::from_secs(i64::from(tanda.despues) + 1)).unwrap_or(ahora);
@@ -403,7 +506,7 @@ impl Controlador {
         match self.tandas.quitar_tanda(nombre) {
             Some(tanda) => {
                 self.invalidar_pauta();
-                let mensaje = tr!("Tanda «{}» quitada de la programacion (lo ya encolado queda en la lista)", tanda.nombre);
+                let mensaje = tr!("Tanda «{}» quitada de la programación (lo ya encolado queda en la lista)", tanda.nombre);
                 self.mostrar_estado(&mensaje);
                 Ok(mensaje)
             }
@@ -419,20 +522,20 @@ impl Controlador {
             .filter_map(|archivo| self.repositorio_de_canciones.buscar(archivo).and_then(|ficha| ficha.duracion))
             .sum();
         let faltan = tanda.archivos.iter().filter(|archivo| !archivo.is_file()).count();
-        let mut texto = tr!("«{}»{}: {}; {}, entra hasta {} antes o {} despues; prioridad {} | {} aviso(s), {}", tanda.nombre, if tanda.activa { "" } else { " (inactiva)" }, tanda.recurrencia.describir(), tanda.modo.describir(), describir_minutos(tanda.antes), describir_minutos(tanda.despues), tanda.prioridad, tanda.archivos.len(), formatear_minutos(duracion));
+        let mut texto = tr!("«{}»{}: {}; {}, entra hasta {} antes o {} después; prioridad {} | {} aviso(s), {}", tanda.nombre, if tanda.activa { "" } else { " (inactiva)" }, tanda.recurrencia.describir(), tanda.modo.describir(), describir_minutos(tanda.antes), describir_minutos(tanda.despues), tanda.prioridad, tanda.archivos.len(), formatear_minutos(duracion));
         if faltan > 0 {
             texto.push_str(&tr!(" ({faltan} SIN ARCHIVO)", faltan = faltan));
         }
         if tanda.activa {
             match tanda.pendientes(ahora).proxima {
-                Some(proxima) => texto.push_str(&tr!(" | proxima: {}", fecha_corta(proxima))),
-                None => texto.push_str(&tr!(" | sin proximas salidas")),
+                Some(proxima) => texto.push_str(&tr!(" | próxima: {}", fecha_corta(proxima))),
+                None => texto.push_str(&tr!(" | sin próximas salidas")),
             }
         }
         // Al programarla se anota la hora como punto de partida: solo se
         // muestra si es un horario de la tanda.
         if let Some(ultima) = tanda.ultima_salida.filter(|ultima| tanda.recurrencia.horarios_del_dia(ultima.date()).contains(ultima)) {
-            texto.push_str(&tr!(" | ultima atendida: {}", fecha_corta(ultima)));
+            texto.push_str(&tr!(" | última atendida: {}", fecha_corta(ultima)));
         }
         texto
     }
@@ -484,7 +587,7 @@ impl Controlador {
             ));
         }
         if emisiones.len() > EMISIONES_A_DETALLAR {
-            salida.push_str(&tr!("(se detallan las ultimas {EMISIONES_A_DETALLAR})\n", EMISIONES_A_DETALLAR = EMISIONES_A_DETALLAR));
+            salida.push_str(&tr!("(se detallan las últimas {EMISIONES_A_DETALLAR})\n", EMISIONES_A_DETALLAR = EMISIONES_A_DETALLAR));
         }
         Ok(salida)
     }

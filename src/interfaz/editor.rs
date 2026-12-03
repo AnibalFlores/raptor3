@@ -121,16 +121,21 @@ pub(super) fn cablear(editor: &EditorDePista) {
         // frenar la reproduccion.
         let debil = debil.clone();
         slint::Timer::single_shot(ESPERA_TRAS_EL_COMBO, move || {
-            let Some(editor) = debil.upgrade() else {
-                return;
-            };
-            let tipo = tipo_del_combo(tipo);
-            if confirmar_tipo_sin_mezcla(&editor, tipo) == Some(false) {
-                editor.set_tipo(anterior);
-                editor.set_tipo_anterior(anterior);
-                return;
-            }
-            con_controlador(|c| c.al_elegir_tipo(tipo));
+            super::dialogos::sin_bloquear(async move {
+                let tipo = tipo_del_combo(tipo);
+                let Some(pregunta) = debil.upgrade().and_then(|editor| confirmar_tipo_sin_mezcla(&editor, tipo)) else {
+                    con_controlador(|c| c.al_elegir_tipo(tipo));
+                    return;
+                };
+                if pregunta.show().await != super::dialogos::Respuesta::Si {
+                    if let Some(editor) = debil.upgrade() {
+                        editor.set_tipo(anterior);
+                        editor.set_tipo_anterior(anterior);
+                    }
+                    return;
+                }
+                con_controlador(|c| c.al_elegir_tipo(tipo));
+            });
         });
     });
     editor.on_efecto_ajustado(|| {
@@ -201,7 +206,7 @@ fn posicion_en_el_combo(tipo: Option<TipoDeElemento>) -> i32 {
 /// Si el tipo suena sin mezcla y el tema tiene efecto fijado o ventana de
 /// overlay, avisa que se van a quitar y pregunta si seguir: Some(true) si
 /// acepta, Some(false) si cancela. Sin nada que perder no pregunta (None).
-fn confirmar_tipo_sin_mezcla(editor: &EditorDePista, tipo: Option<TipoDeElemento>) -> Option<bool> {
+fn confirmar_tipo_sin_mezcla(editor: &EditorDePista, tipo: Option<TipoDeElemento>) -> Option<super::dialogos::Pregunta<EditorDePista>> {
     let tipo = tipo.filter(|tipo| tipo.sin_mezcla())?;
     let efecto = usize::try_from(editor.get_efecto_fijado())
         .ok()
@@ -213,24 +218,23 @@ fn confirmar_tipo_sin_mezcla(editor: &EditorDePista, tipo: Option<TipoDeElemento
     }
     let mut consecuencias = Vec::new();
     if let Some(efecto) = efecto {
-        consecuencias.push(tr!("- Se quitara el efecto fijado: {efecto}.", efecto = efecto));
+        consecuencias.push(tr!("- Se quitará el efecto fijado: {efecto}.", efecto = efecto));
     }
     let ventana = if tiene_overlay {
         tr!(" Se quita la ventana actual ({} a {}).", formatear_tiempo(f64::from(editor.get_overlay_inicio())), formatear_tiempo(f64::from(editor.get_overlay_fin())))
     } else {
         String::new()
     };
-    consecuencias.push(tr!("- No estara disponible la ventana de overlay.{ventana}", ventana = ventana));
-    consecuencias.push(tr!("- Tambien se quitan la intro y la outro: el tema suena sin mezcla.").into());
+    consecuencias.push(tr!("- No estará disponible la ventana de overlay.{ventana}", ventana = ventana));
+    consecuencias.push(tr!("- También se quitan la intro y la outro: el tema suena sin mezcla.").into());
     let descripcion = tr!("Un elemento de tipo {} no es un Tema: suena sin mezcla.\n\n{}\n\n¿Desea cambiar el tipo?", tipo.nombre_visible(), consecuencias.join("\n"));
-    let respuesta = rfd::MessageDialog::new()
-        .set_level(rfd::MessageLevel::Warning)
-        .set_title(&tr!("Tipo sin mezcla"))
-        .set_description(descripcion)
-        .set_buttons(rfd::MessageButtons::OkCancel)
-        .set_parent(&editor.window().window_handle())
-        .show();
-    Some(respuesta == rfd::MessageDialogResult::Ok)
+    Some(super::dialogos::Pregunta::new(
+        &editor.as_weak(),
+        super::dialogos::Nivel::Advertencia,
+        tr!("Tipo sin mezcla"),
+        descripcion,
+        super::dialogos::Botones::AceptarCancelar,
+    ))
 }
 
 /// Area de una pantalla, en pixeles fisicos del escritorio.
@@ -276,7 +280,7 @@ fn modelo_de_fijables(fijables: &[PathBuf], nombres_de_la_botonera: &[slint::Sha
 fn texto_de_sugerencia(sugerencia: Option<SugerenciaDeOverlay>) -> String {
     match sugerencia {
         Some(sugerencia) => tr!("Sugerida: {} a {} sobre la {} (confianza {:.0} %).", formatear_tiempo(sugerencia.ventana.inicio()), formatear_tiempo(sugerencia.ventana.fin()), sugerencia.zona.nombre(), sugerencia.confianza * 100.0),
-        None => tr!("Sin sugerencia: no se encontro un tramo instrumental claro de al menos 4 s.").into(),
+        None => tr!("Sin sugerencia: no se encontró un tramo instrumental claro de al menos 4 s.").into(),
     }
 }
 
@@ -294,7 +298,7 @@ fn leer_bpm(texto: &str) -> Result<Option<f64>, String> {
     }
     match texto.parse::<f64>() {
         Ok(bpm) if (BPM_MINIMO..=BPM_MAXIMO).contains(&bpm) => Ok(Some(bpm)),
-        _ => Err(tr!("El BPM debe ser un numero entre {BPM_MINIMO} y {BPM_MAXIMO}, o quedar vacio.", BPM_MINIMO = BPM_MINIMO, BPM_MAXIMO = BPM_MAXIMO)),
+        _ => Err(tr!("El BPM debe ser un número entre {BPM_MINIMO} y {BPM_MAXIMO}, o quedar vacío.", BPM_MINIMO = BPM_MINIMO, BPM_MAXIMO = BPM_MAXIMO)),
     }
 }
 
@@ -311,7 +315,7 @@ impl Controlador {
             .lista
             .pista_en(indice)
             .cloned()
-            .ok_or_else(|| tr!("Posicion {} fuera de la lista (1 a {}).", indice + 1, self.lista.tamano()))?;
+            .ok_or_else(|| tr!("Posición {} fuera de la lista (1 a {}).", indice + 1, self.lista.tamano()))?;
         self.validar_que_no_sea_el_anuncio_hth(&pista)?;
         self.abrir_editor_con(pista)
     }
@@ -324,9 +328,9 @@ impl Controlador {
             .repositorio_de_botonera
             .archivo_del_boton(boton)
             .map(Path::to_path_buf)
-            .ok_or_else(|| tr!("El boton {boton} no tiene un archivo asignado.", boton = boton))?;
+            .ok_or_else(|| tr!("El botón {boton} no tiene un archivo asignado.", boton = boton))?;
         if !archivo.is_file() {
-            return Err(tr!("No existe el archivo del boton {boton}: {}", archivo.display(), boton = boton));
+            return Err(tr!("No existe el archivo del botón {boton}: {}", archivo.display(), boton = boton));
         }
         self.abrir_editor_con(Pista::new(archivo))
     }
@@ -558,7 +562,7 @@ impl Controlador {
         editor.set_outro(automaticos.outro() as f32);
         editor.set_puntos_manuales(false);
         editor.set_aviso(
-            tr!("Automatico: empieza en {}, termina en {}, intro de {} s y outro de {} s. Guarde para aplicarlo.", formatear_tiempo(automaticos.recorte_inicial()), formatear_tiempo(duracion - automaticos.recorte_final()), formatear_tiempo(automaticos.intro_audible()), formatear_tiempo(automaticos.outro_audible()))
+            tr!("Automático: empieza en {}, termina en {}, intro de {} s y outro de {} s. Guarde para aplicarlo.", formatear_tiempo(automaticos.recorte_inicial()), formatear_tiempo(duracion - automaticos.recorte_final()), formatear_tiempo(automaticos.intro_audible()), formatear_tiempo(automaticos.outro_audible()))
             .into(),
         );
     }
@@ -576,7 +580,7 @@ impl Controlador {
                 editor.set_overlay_inicio(sugerencia.ventana.inicio() as f32);
                 editor.set_overlay_fin(sugerencia.ventana.fin() as f32);
                 editor.set_tiene_overlay(true);
-                editor.set_aviso(tr!("Ventana sugerida. Pruebela con \"Ventana con efecto\" y guarde.").into());
+                editor.set_aviso(tr!("Ventana sugerida. Pruébela con \"Ventana con efecto\" y guarde.").into());
             }
             None => {
                 editor.set_tiene_overlay(false);
@@ -592,7 +596,7 @@ impl Controlador {
         let segundos = match parsear_tiempo(texto) {
             Ok(segundos) if segundos <= duracion => segundos,
             Ok(_) => {
-                self.editor.set_aviso(tr!("El tiempo supera la duracion de la pista ({texto}).", texto = texto).into());
+                self.editor.set_aviso(tr!("El tiempo supera la duración de la pista ({texto}).", texto = texto).into());
                 return;
             }
             Err(error) => {
@@ -634,7 +638,7 @@ impl Controlador {
                 editor.set_overlay_manual(true);
             }
             MarcaDeEdicion::OverlayInicio | MarcaDeEdicion::OverlayFin => {
-                editor.set_aviso(tr!("El overlay debe terminar despues de empezar.").into());
+                editor.set_aviso(tr!("El overlay debe terminar después de empezar.").into());
                 return;
             }
         }
@@ -688,7 +692,7 @@ impl Controlador {
             texto => match texto.parse::<u16>().ok().filter(|anio| anio_valido(*anio)) {
                 Some(anio) => Some(anio),
                 None => {
-                    editor.set_aviso(tr!("El anio debe ser un numero entre 1000 y 2999 (o quedar vacio).").into());
+                    editor.set_aviso(tr!("El año debe ser un número entre 1000 y 2999 (o quedar vacío).").into());
                     return;
                 }
             },
@@ -800,12 +804,12 @@ impl Controlador {
             return;
         };
         let aviso = if edicion.onda.is_none() {
-            tr!("Todavia se esta calculando la forma de onda; pruebe en un momento.")
+            tr!("Todavía se está calculando la forma de onda; pruebe en un momento.")
         } else if let Some(bpm) = edicion.bpm_automatico {
             self.editor.set_bpm(formatear_bpm(bpm).into());
             tr!("BPM calculado: {} (estimado sobre todo el tema). Guarde para aplicarlo.", formatear_bpm(bpm))
         } else {
-            tr!("No se encontro un ritmo claro en el tema; puede escribir el BPM a mano.")
+            tr!("No se encontró un ritmo claro en el tema; puede escribir el BPM a mano.")
         };
         self.editor.set_aviso(aviso.into());
     }
@@ -909,7 +913,7 @@ impl Controlador {
     pub(super) fn traer_editor(&mut self) {
         let ventana_del_editor = self.editor.window();
         if !ventana_del_editor.is_visible() {
-            self.mostrar_estado(&tr!("El editor no esta abierto: al abrirlo aparece sobre la ventana principal."));
+            self.mostrar_estado(&tr!("El editor no está abierto: al abrirlo aparece sobre la ventana principal."));
             return;
         }
         let tamano = ventana_del_editor.size();
@@ -924,9 +928,9 @@ impl Controlador {
         self.repositorio_de_preferencias.guardar_editor_centrado(activo);
         self.con_ventana(|ventana| ventana.set_editor_centrado(activo));
         self.mostrar_estado(&if activo {
-            tr!("El editor se abrira siempre centrado sobre la ventana principal.")
+            tr!("El editor se abrirá siempre centrado sobre la ventana principal.")
         } else {
-            tr!("El editor se abrira donde quedo la ultima vez (si esa pantalla esta conectada).")
+            tr!("El editor se abrirá donde quedó la última vez (si esa pantalla está conectada).")
         });
     }
 
@@ -987,7 +991,7 @@ impl Controlador {
         self.actualizar_salidas_de_preescucha();
         if self.preescucha.es_aparte() || self.repositorio_de_preferencias.salida_de_preescucha().is_none() {
             let cantidad = self.preescucha.textos().len() - 1;
-            self.editor.set_aviso(tr!("Salidas de audio actualizadas: {cantidad} distinta(s) de la de la musica.", cantidad = cantidad).into());
+            self.editor.set_aviso(tr!("Salidas de audio actualizadas: {cantidad} distinta(s) de la de la música.", cantidad = cantidad).into());
         }
     }
 
@@ -998,9 +1002,9 @@ impl Controlador {
         self.repositorio_de_preferencias.guardar_salida_de_preescucha(salida.clone());
         self.actualizar_salidas_de_preescucha();
         if let Some(salida) = salida.as_ref().filter(|_| self.preescucha.es_aparte()) {
-            self.editor.set_aviso(tr!("La preescucha suena por {}, aun con la musica sonando.", salida.nombre).into());
+            self.editor.set_aviso(tr!("La preescucha suena por {}, aun con la música sonando.", salida.nombre).into());
         } else if salida.is_none() {
-            self.editor.set_aviso(tr!("La preescucha comparte la salida de la musica: se usa con la musica detenida.").into());
+            self.editor.set_aviso(tr!("La preescucha comparte la salida de la música: se usa con la música detenida.").into());
         }
     }
 
@@ -1039,7 +1043,7 @@ impl Controlador {
             return;
         };
         if !self.preescucha_permitida() {
-            self.editor.set_aviso(tr!("Detene o pausa la musica para preescuchar.").into());
+            self.editor.set_aviso(tr!("Detenga o pause la música para preescuchar.").into());
             return;
         }
         // Si el tema tiene efecto fijado se prueba ese, que es el que va a
@@ -1135,7 +1139,7 @@ impl Controlador {
         let escala = self.volumen_de_preescucha();
         match self.efectos_de_prueba().sonar_ya(&archivo, arranque, musica, escala, recorte) {
             Ok(()) => {
-                let plan = self.efectos_de_prueba().ultimo_plan().map(|plan| tr!("Ultima prueba: {}", plan.descripcion())).unwrap_or_default();
+                let plan = self.efectos_de_prueba().ultimo_plan().map(|plan| tr!("Última prueba: {}", plan.descripcion())).unwrap_or_default();
                 self.editor.set_plan_del_efecto(plan.into());
             }
             Err(error) => self.editor.set_aviso(tr!("No se pudo hacer sonar el efecto: {error}", error = error).into()),

@@ -137,14 +137,17 @@ fn cablear(ventana: &SelectorDeAvisos) {
     ventana.on_asignar_tipo(|| con_controlador(Controlador::asignar_tipo_a_los_elegidos));
     let debil = ventana.as_weak();
     ventana.on_desde_archivo(move || {
-        let mut dialogo =
-            rfd::FileDialog::new().set_title(&tr!("Avisos fuera del catalogo")).add_filter(&tr!("Archivos de audio"), EXTENSIONES_SOPORTADAS);
-        if let Some(ventana) = debil.upgrade() {
-            dialogo = dialogo.set_parent(&ventana.window().window_handle());
-        }
-        if let Some(archivos) = dialogo.pick_files() {
-            con_controlador(|c| c.agregar_archivos_de_aviso(archivos));
-        }
+        let debil = debil.clone();
+        super::dialogos::sin_bloquear(async move {
+            let mut dialogo =
+                rfd::AsyncFileDialog::new().set_title(&tr!("Avisos fuera del catálogo")).add_filter(&tr!("Archivos de audio"), EXTENSIONES_SOPORTADAS);
+            if let Some(ventana) = debil.upgrade() {
+                dialogo = dialogo.set_parent(&ventana.window().window_handle());
+            }
+            if let Some(archivos) = super::dialogos::rutas(dialogo.pick_files().await) {
+                con_controlador(|c| c.agregar_archivos_de_aviso(archivos));
+            }
+        });
     });
     ventana.on_cerrar(|| con_controlador(|c| {
         let _ = c.avisos_del_catalogo.ventana.hide();
@@ -224,7 +227,7 @@ impl Controlador {
             return Some(tr!("sin archivo").into());
         }
         match self.repositorio_de_canciones.tipo_de(archivo) {
-            None => Some(tr!("sin tipo: asignele uno").into()),
+            None => Some(tr!("sin tipo: asígnele uno").into()),
             Some(tipo) if !tipo.va_en_tanda() => Some(tr!("{}: no va en tandas", tipo.nombre_visible())),
             Some(_) => None,
         }
@@ -236,16 +239,16 @@ impl Controlador {
         let (texto, filtro) = (ventana.get_texto(), FiltroDeAvisos::desde_indice(ventana.get_filtro()));
         let encontrados = buscar_avisos(&self.repositorio_de_canciones, &texto, filtro, RESULTADOS_A_MOSTRAR);
         let mut resumen = match encontrados.total {
-            0 if texto.trim().is_empty() => tr!("Ningun tema del catalogo con ese filtro"),
-            0 => tr!("Ningun tema coincide"),
+            0 if texto.trim().is_empty() => tr!("Ningún tema del catálogo con ese filtro"),
+            0 => tr!("Ningún tema coincide"),
             total if total > encontrados.archivos.len() => {
-                tr!("{total} tema(s) coinciden; se muestran los primeros {}: afine la busqueda", encontrados.archivos.len(), total = total)
+                tr!("{total} tema(s) coinciden; se muestran los primeros {}: afine la búsqueda", encontrados.archivos.len(), total = total)
             }
             total => format!("{total} tema(s)"),
         };
-        resumen.push_str(&tr!(". En el catalogo hay {} aviso(s) con tipo de tanda", encontrados.de_tanda));
+        resumen.push_str(&tr!(". En el catálogo hay {} aviso(s) con tipo de tanda", encontrados.de_tanda));
         if encontrados.sin_tipo > 0 {
-            resumen.push_str(&tr!(" y {} elemento(s) SIN TIPO: reviselos con el filtro «Sin tipo» y asigneles uno (un aviso sin tipo no puede ir en tandas ni ordenes)", encontrados.sin_tipo));
+            resumen.push_str(&tr!(" y {} elemento(s) SIN TIPO: revíselos con el filtro «Sin tipo» y asígneles uno (un aviso sin tipo no puede ir en tandas ni órdenes)", encontrados.sin_tipo));
         }
         resumen.push('.');
         ventana.set_resumen(resumen.into());
@@ -271,7 +274,7 @@ impl Controlador {
                 let ya_agregado = ya_estan.contains(&Pista::new(audio));
                 let estado = match (&problema, ya_agregado) {
                     (Some(problema), _) => problema.clone(),
-                    (None, true) => tr!("ya esta"),
+                    (None, true) => tr!("ya está"),
                     (None, false) => String::new(),
                 };
                 AvisoDelCatalogo {
@@ -336,7 +339,7 @@ impl Controlador {
     fn agregar_avisos_elegidos(&mut self, indice: Option<usize>) {
         let elegidos = self.avisos_elegidos(indice);
         if elegidos.is_empty() {
-            return self.avisar_en_el_selector(&tr!("Elija uno o mas avisos de la lista."), true);
+            return self.avisar_en_el_selector(&tr!("Elija uno o más avisos de la lista."), true);
         }
         let total = elegidos.len();
         let (validos, rechazados): (Vec<PathBuf>, Vec<PathBuf>) =
@@ -354,7 +357,7 @@ impl Controlador {
             .map(|archivo| format!("{} ({})", nombre_de_archivo(archivo), self.motivo_para_no_agregar(archivo).unwrap_or_default()))
             .collect();
         if !rechazados.is_empty() {
-            let resto = if rechazados.len() > detalle.len() { tr!(" y {} mas", rechazados.len() - detalle.len()) } else { String::new() };
+            let resto = if rechazados.len() > detalle.len() { tr!(" y {} más", rechazados.len() - detalle.len()) } else { String::new() };
             motivos.push(tr!("{} no se agregaron: {}{resto}", rechazados.len(), detalle.join(", "), resto = resto));
         }
         if !motivos.is_empty() {
@@ -363,11 +366,11 @@ impl Controlador {
         mensaje.push('.');
         let hubo_rechazos = !rechazados.is_empty();
         if hubo_rechazos {
-            mensaje.push_str(&tr!(" Asigneles un tipo con el selector de abajo y vuelva a agregarlos."));
+            mensaje.push_str(&tr!(" Asígneles un tipo con el selector de abajo y vuelva a agregarlos."));
         }
         self.avisar_en_el_selector(&mensaje, hubo_rechazos);
         if agregados > 0 {
-            self.avisar_en_el_destino(&tr!("{agregados} aviso(s) agregado(s) del catalogo; se guardan con el boton de abajo.", agregados = agregados), false);
+            self.avisar_en_el_destino(&tr!("{agregados} aviso(s) agregado(s) del catálogo; se guardan con el botón de abajo.", agregados = agregados), false);
         }
         self.refrescar_filas_de_avisos(false);
     }
@@ -384,11 +387,11 @@ impl Controlador {
             self.cambiar_datos(&Pista::new(archivo), CambiosDeDatos { tipo: Some(Some(tipo)), ..CambiosDeDatos::default() });
         }
         self.invalidar_pauta();
-        log::info!("Tipo {} asignado a {} aviso(s) del catalogo", tipo.nombre(), elegidos.len());
+        log::info!("Tipo {} asignado a {} aviso(s) del catálogo", tipo.nombre(), elegidos.len());
         // La busqueda se repite: con el filtro «Sin tipo», los asignados salen de la lista.
         self.mostrar_avisos_del_catalogo();
         self.refrescar_avisos_del_destino();
-        self.avisar_en_el_selector(&tr!("Tipo {} asignado a {} aviso(s) en el catalogo.", tipo.nombre_visible(), elegidos.len()), false);
+        self.avisar_en_el_selector(&tr!("Tipo {} asignado a {} aviso(s) en el catálogo.", tipo.nombre_visible(), elegidos.len()), false);
     }
 
     /// Agrega avisos elegidos con el explorador (todavia fuera del
@@ -403,7 +406,7 @@ impl Controlador {
         let agregados = self.sumar_al_destino(archivos);
         let mut mensaje = tr!("{agregados} aviso(s) agregado(s) desde archivos a {}.", self.nombre_del_destino(), agregados = agregados);
         if !sin_tipo.is_empty() {
-            mensaje.push_str(&tr!(" {} sin un tipo valido ({}): eligalos aqui con el filtro «Sin tipo» y use Asignar tipo; asi tambien quedan clasificados en el catalogo.", sin_tipo.len(), sin_tipo.join(", ")));
+            mensaje.push_str(&tr!(" {} sin un tipo válido ({}): elíjalos aquí con el filtro «Sin tipo» y use Asignar tipo; así también quedan clasificados en el catálogo.", sin_tipo.len(), sin_tipo.join(", ")));
         }
         self.avisar_en_el_selector(&mensaje, !sin_tipo.is_empty());
         self.avisar_en_el_destino(&mensaje, !sin_tipo.is_empty());

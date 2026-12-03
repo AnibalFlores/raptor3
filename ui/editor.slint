@@ -1,4 +1,5 @@
 import { Button, CheckBox, ComboBox, LineEdit, ListView, Palette, Slider, SpinBox } from "std-widgets.slint";
+import { TarjetaDeDialogo } from "dialogo.slint";
 import { IdiomaDeLaInterfaz } from "idioma.slint";
 import { Iconografia, RotuloConIcono } from "iconografia.slint";
 
@@ -138,7 +139,7 @@ component Origen inherits Rectangle {
     accessible-role: text;
     accessible-label: rotulo.text;
     rotulo := Text {
-        text: root.manual ? @tr("Manual") : @tr("Automatico");
+        text: root.manual ? @tr("Manual") : @tr("Automático");
         font-size: 10px;
         font-weight: 700;
         color: white;
@@ -288,7 +289,7 @@ component BotonDeshacer inherits Button {
     icon: @image-url("iconos/deshacer.svg");
     colorize-icon: true;
     enabled: root.hay-previo;
-    property <string> ayuda: root.hay-previo ? @tr("Deshacer: volver a {}", root.previo) : @tr("Deshacer (despues de usar el boton Cursor)");
+    property <string> ayuda: root.hay-previo ? @tr("Deshacer: volver a {}", root.previo) : @tr("Deshacer (después de usar el botón Cursor)");
     Tooltip { text: @markdown("\{root.ayuda}"); }
 }
 
@@ -431,7 +432,7 @@ export component EditorDePista inherits Window {
     in property <[string]> efectos;
     in-out property <int> efecto-de-prueba;
     // Salida de la preescucha (0: la de la musica) y su volumen (0 a 1).
-    in property <[string]> salidas-de-preescucha: [@tr("Misma salida de la musica (con la musica detenida)")];
+    in property <[string]> salidas-de-preescucha: [@tr("Misma salida de la música (con la música detenida)")];
     in-out property <int> salida-de-preescucha;
     in property <bool> preescucha-aparte;
     in-out property <float> volumen-de-preescucha: 1;
@@ -1146,7 +1147,7 @@ export component EditorDePista inherits Window {
                                     Text {
                                         horizontal-stretch: 1;
                                         min-width: 0px;
-                                        text: root.sin-overlay ? @tr("Genero reservado: sin ventana de overlay")
+                                        text: root.sin-overlay ? @tr("Género reservado: sin ventana de overlay")
                                             : root.tiene-overlay ? @tr("{} s de ventana", root.tiempo(root.overlay-fin - root.overlay-inicio)) : @tr("Sin ventana: los efectos suenan enseguida");
                                         vertical-alignment: center;
                                         overflow: elide;
@@ -1329,7 +1330,7 @@ export component EditorDePista inherits Window {
                                 vertical-alignment: center;
                             }
                             Text {
-                                text: @tr("Atenua en");
+                                text: @tr("Atenúa en");
                                 vertical-alignment: center;
                             }
                             Slider {
@@ -1411,7 +1412,7 @@ export component EditorDePista inherits Window {
                                         root.tipo-elegido(self.current-index, root.tipo-anterior);
                                         root.tipo-anterior = root.tipo;
                                     }
-                                    Tooltip { text: IdiomaDeLaInterfaz.ingles ? @markdown("Decides how it is handled: a **Song** (or an **Edited song**, with a voice-over or special radio edit) mixes with the previous and the next one. Commercial, Announcement, Advertising, Podcast, Effect and Dry voice play without mixing, can repeat and have no intro, outro, overlay window or pinned effect. An **Effect** only goes in the effects panel; breaks take Commercial, Advertising, Announcement, Podcast or Dry voice (a **Podcast** is a prerecorded show scheduled at a set time). Unclassified plays like a Song.") : @markdown("Decide como se trata: un **Tema** (o un **Tema editado**, con locucion o edicion especial para la radio) se mezcla con el anterior y el siguiente. Comercial, Anuncio, Publicidad, Podcast, Efecto y Seco suenan sin mezcla, pueden repetirse y no tienen intro, outro, ventana de overlay ni efecto fijado. Un **Efecto** solo va en la botonera; en las tandas van Comercial, Publicidad, Anuncio, Podcast o Seco (un **Podcast** es un programa pregrabado que se pauta a una hora). Sin clasificar suena como un Tema."); }
+                                    Tooltip { text: IdiomaDeLaInterfaz.ingles ? @markdown("Decides how it is handled: a **Song** (or an **Edited song**, with a voice-over or special radio edit) mixes with the previous and the next one. Commercial, Announcement, Advertising, Podcast, Effect and Dry voice play without mixing, can repeat and have no intro, outro, overlay window or pinned effect. An **Effect** only goes in the effects panel; breaks take Commercial, Advertising, Announcement, Podcast or Dry voice (a **Podcast** is a prerecorded show scheduled at a set time). Unclassified plays like a Song.") : @markdown("Decide cómo se trata: un **Tema** (o un **Tema editado**, con locución o edición especial para la radio) se mezcla con el anterior y el siguiente. Comercial, Anuncio, Publicidad, Podcast, Efecto y Seco suenan sin mezcla, pueden repetirse y no tienen intro, outro, ventana de overlay ni efecto fijado. Un **Efecto** solo va en la botonera; en las tandas van Comercial, Publicidad, Anuncio, Podcast o Seco (un **Podcast** es un programa pregrabado que se pauta a una hora). Sin clasificar suena como un Tema."); }
                                 }
                                 RotuloConIcono {
                                     texto: @tr("Género");
@@ -1422,7 +1423,7 @@ export component EditorDePista inherits Window {
                                     min-width: 140px;
                                     texto <=> root.genero;
                                     sugerencias: root.generos-sugeridos;
-                                    ayuda: @tr("Estilo musical, libre: no cambia como suena el tema (eso lo decide el Tipo). La lista ofrece todos los generos que ya existen en el catalogo.");
+                                    ayuda: @tr("Estilo musical, libre: no cambia cómo suena el tema (eso lo decide el Tipo). La lista ofrece todos los géneros que ya existen en el catálogo.");
                                 }
                                 RotuloConIcono {
                                     texto: @tr("Rate");
@@ -1449,21 +1450,21 @@ export component EditorDePista inherits Window {
                                     colorize-icon: true;
                                     text: @tr("Calcular");
                                     clicked => { root.calcular-bpm(); }
-                                    Tooltip { text: @markdown("\{@tr("Estima el tempo analizando todo el tema y lo pone en el campo. Vacio o igual al calculado, el BPM sigue al analisis.")}"); }
+                                    Tooltip { text: @markdown("\{@tr("Estima el tempo analizando todo el tema y lo pone en el campo. Vacío o igual al calculado, el BPM sigue al análisis.")}"); }
                                 }
                                 Button {
                                     icon: @image-url("iconos/duplicar.svg");
                                     colorize-icon: true;
                                     text: "×2";
                                     clicked => { root.multiplicar-bpm(2); }
-                                    Tooltip { text: @markdown("\{@tr("Duplica el BPM, si se detecto a la mitad del tempo real.")}"); }
+                                    Tooltip { text: @markdown("\{@tr("Duplica el BPM, si se detectó a la mitad del tempo real.")}"); }
                                 }
                                 Button {
                                     icon: @image-url("iconos/dividir.svg");
                                     colorize-icon: true;
                                     text: "÷2";
                                     clicked => { root.multiplicar-bpm(0.5); }
-                                    Tooltip { text: @markdown("\{@tr("Divide el BPM a la mitad, si se detecto al doble del tempo real.")}"); }
+                                    Tooltip { text: @markdown("\{@tr("Divide el BPM a la mitad, si se detectó al doble del tempo real.")}"); }
                                 }
                             }
                             HorizontalLayout {
@@ -1500,7 +1501,7 @@ export component EditorDePista inherits Window {
                                     colorize-icon: true;
                                     text: @tr("Internet");
                                     clicked => { root.buscar-en-internet(); }
-                                    Tooltip { text: @markdown("\{@tr("Busca el tema en internet por titulo y artista (MusicBrainz, y lo que falte en Deezer e iTunes) y muestra los datos que propone (album, año, genero) para elegirlos. Se aplican al catalogo y se ven aqui.")}"); }
+                                    Tooltip { text: @markdown("\{@tr("Busca el tema en internet por título y artista (MusicBrainz, y lo que falte en Deezer e iTunes) y muestra los datos que propone (álbum, año, género) para elegirlos. Se aplican al catálogo y se ven aquí.")}"); }
                                 }
                             }
                             HorizontalLayout {
@@ -1607,13 +1608,13 @@ export component EditorDePista inherits Window {
                     model: root.salidas-de-preescucha;
                     current-index <=> root.salida-de-preescucha;
                     selected => { root.salida-de-preescucha-elegida(self.current-index); }
-                    Tooltip { text: @markdown("\{combo-de-salida.current-value}\n\nOtra salida (por ejemplo unos auriculares) permite preescuchar con la musica sonando. No puede ser la misma por la que sale la musica."); }
+                    Tooltip { text: IdiomaDeLaInterfaz.ingles ? @markdown("\{combo-de-salida.current-value}\n\nAnother output (headphones, for example) lets you preview with the music playing. It can't be the one the music plays through.") : @markdown("\{combo-de-salida.current-value}\n\nOtra salida (por ejemplo unos auriculares) permite preescuchar con la música sonando. No puede ser la misma por la que sale la música."); }
                 }
                 Button {
                     icon: @image-url("iconos/buscar-salidas.svg");
                     colorize-icon: true;
                     clicked => { root.buscar-salidas(); }
-                    Tooltip { text: @markdown("\{@tr("Volver a buscar las salidas de audio (por ejemplo, despues de conectar unos auriculares)")}"); }
+                    Tooltip { text: @markdown("\{@tr("Volver a buscar las salidas de audio (por ejemplo, después de conectar unos auriculares)")}"); }
                 }
                 Text {
                     text: @tr("Volumen:");
@@ -1637,7 +1638,7 @@ export component EditorDePista inherits Window {
                 if !root.puede-preescuchar: Text {
                     horizontal-stretch: 2;
                     min-width: 0px;
-                    text: @tr("Detene o pausa la musica para preescuchar");
+                    text: @tr("Detenga o pause la música para preescuchar");
                     overflow: elide;
                     vertical-alignment: center;
                     color: Palette.foreground.transparentize(40%);
@@ -1679,5 +1680,14 @@ export component EditorDePista inherits Window {
                 }
             }
         }
+    }
+
+    // Preguntas y avisos al usuario, dentro de la ventana (va ultima:
+    // queda por encima de todo).
+    TarjetaDeDialogo {
+        x: 0;
+        y: 0;
+        width: root.width;
+        height: root.height;
     }
 }

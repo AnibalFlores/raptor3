@@ -7,7 +7,10 @@
 //!
 //! - `#508`: la posicion 508 de la lista (`#10..20`, un tramo).
 //! - `campo:valor` para buscar solo en un dato: `artista:sanz`,
-//!   `genero:"rock nacional"` (con comillas, una frase).
+//!   `genero:"rock nacional"` (con comillas, una frase). Con las comillas
+//!   vacias busca el dato sin valor: `genero:""` (sin genero), `tipo:""`
+//!   (sin clasificar), `anio:""`; negado, `-genero:""`, los que lo tienen.
+//!   Un espacio despues de los dos puntos no cambia nada: `tipo: tema`.
 //! - Comparaciones en los datos con numero: `ranking:>=4`, `anio:1990..1999`,
 //!   `bpm:120-128`, `duracion:<3:30`.
 //! - La ultima reproduccion: `sonado:hoy`, `sonado:7d` (en los ultimos 7
@@ -93,7 +96,14 @@ enum Criterio {
     Sonado(Intervalo),
     /// Nunca se reprodujo.
     NuncaSonado,
+    /// El dato de texto esta vacio (`genero:""`).
+    CampoVacio(CampoDeTexto),
+    /// El dato con numero no se sabe (`anio:""`); en el ranking, sin estrellas.
+    SinNumero(CampoNumerico),
 }
+
+/// Marca de las comillas vacias (`""`): el valor pedido es "sin dato".
+const VALOR_VACIO: char = '\u{1}';
 
 #[derive(Clone, Debug, PartialEq)]
 struct Condicion {
@@ -150,6 +160,9 @@ impl Criterio {
             Criterio::Numero(campo, intervalo) => campo.de(datos).is_some_and(|valor| intervalo.contiene(valor)),
             Criterio::Sonado(intervalo) => instante_de(datos).is_some_and(|segundos| intervalo.contiene(segundos)),
             Criterio::NuncaSonado => instante_de(datos).is_none(),
+            Criterio::CampoVacio(campo) => campo.de(datos).trim().is_empty(),
+            Criterio::SinNumero(CampoNumerico::Ranking) => datos.ranking.unwrap_or(0) == 0,
+            Criterio::SinNumero(campo) => campo.de(datos).is_none(),
         }
     }
 }
@@ -182,10 +195,10 @@ impl CampoNumerico {
     fn nombre(self) -> String {
         match self {
             CampoNumerico::Posicion => "#".into(),
-            CampoNumerico::Anio => tr!("anio"),
+            CampoNumerico::Anio => tr!("año"),
             CampoNumerico::Ranking => tr!("ranking"),
             CampoNumerico::Bpm => "bpm".into(),
-            CampoNumerico::Duracion => tr!("duracion"),
+            CampoNumerico::Duracion => tr!("duración"),
         }
     }
 }
@@ -232,6 +245,14 @@ fn interpretar_termino(termino: &str, ahora: &Zoned) -> Result<Criterio, String>
     }
     if let Some((nombre, valor)) = termino.split_once(':') {
         if let Some(prefijo) = prefijo(&simplificar(nombre)) {
+            if valor.trim() == VALOR_VACIO.to_string() {
+                return Ok(match prefijo {
+                    Prefijo::Texto(campo) => Criterio::CampoVacio(campo),
+                    Prefijo::Numero(campo) => Criterio::SinNumero(campo),
+                    Prefijo::Sonado => Criterio::NuncaSonado,
+                });
+            }
+            let valor = valor.replace(VALOR_VACIO, "");
             let valor = valor.trim();
             if valor.is_empty() {
                 return Err(tr!("Falta el valor después de «{nombre}:»", nombre = nombre));
@@ -244,18 +265,28 @@ fn interpretar_termino(termino: &str, ahora: &Zoned) -> Result<Criterio, String>
         }
     }
     // Sin un prefijo conocido ("12:30", "http:"), es una palabra mas.
-    Ok(Criterio::Texto(simplificar(termino)))
+    Ok(Criterio::Texto(simplificar(&termino.replace(VALOR_VACIO, ""))))
 }
 
 /// Separa el texto en terminos por los espacios, respetando las comillas:
-/// `artista:"los piojos" rock` da `artista:los piojos` y `rock`.
+/// `artista:"los piojos" rock` da `artista:los piojos` y `rock`. Las
+/// comillas vacias quedan como `VALOR_VACIO`, y un prefijo seguido de un
+/// espacio (`tipo: tema`) se une con el termino siguiente.
 fn separar_terminos(texto: &str) -> Vec<String> {
     let mut terminos = Vec::new();
     let mut actual = String::new();
     let mut entre_comillas = false;
+    // Largo de lo juntado al abrir las comillas: si no crecio, estaban vacias.
+    let mut largo_al_abrir = 0;
     for caracter in texto.chars() {
         match caracter {
-            '"' | '«' | '»' | '“' | '”' => entre_comillas = !entre_comillas,
+            '"' | '«' | '»' | '“' | '”' => {
+                if entre_comillas && actual.len() == largo_al_abrir {
+                    actual.push(VALOR_VACIO);
+                }
+                entre_comillas = !entre_comillas;
+                largo_al_abrir = actual.len();
+            }
             espacio if espacio.is_whitespace() && !entre_comillas => {
                 if !actual.is_empty() {
                     terminos.push(std::mem::take(&mut actual));
@@ -267,7 +298,25 @@ fn separar_terminos(texto: &str) -> Vec<String> {
     if !actual.trim().is_empty() {
         terminos.push(actual);
     }
-    terminos
+    unir_prefijos_sueltos(terminos)
+}
+
+/// `tipo:` seguido de un espacio toma como valor el termino siguiente.
+fn unir_prefijos_sueltos(terminos: Vec<String>) -> Vec<String> {
+    let mut unidos: Vec<String> = Vec::with_capacity(terminos.len());
+    let mut terminos = terminos.into_iter().peekable();
+    while let Some(termino) = terminos.next() {
+        let nombre = termino.trim_start_matches('-').strip_suffix(':');
+        let es_prefijo_suelto = nombre.is_some_and(|nombre| prefijo(&simplificar(nombre)).is_some());
+        match terminos.peek() {
+            Some(siguiente) if es_prefijo_suelto && !siguiente.starts_with('-') => {
+                let valor = terminos.next().unwrap_or_default();
+                unidos.push(termino + &valor);
+            }
+            _ => unidos.push(termino),
+        }
+    }
+    unidos
 }
 
 /// Comparacion escrita: `=v`, `>v`, `>=v`, `<v`, `<=v` o un tramo `a..b`.
@@ -360,10 +409,10 @@ fn interpretar_numero(campo: CampoNumerico, valor: &str) -> Result<Intervalo, St
     intervalo_de(separar_comparacion(valor, true), leer).ok_or_else(|| {
         let ejemplo = match campo {
             CampoNumerico::Posicion => tr!("#508 o #10..20"),
-            CampoNumerico::Anio => tr!("anio:1995, anio:>=2000 o anio:1990..1999"),
+            CampoNumerico::Anio => tr!("año:1995, año:>=2000 o año:1990..1999"),
             CampoNumerico::Ranking => tr!("ranking:5 o ranking:>=4"),
             CampoNumerico::Bpm => tr!("bpm:120 o bpm:118..126"),
-            CampoNumerico::Duracion => tr!("duracion:<3:30 o duracion:3..5 (minutos)"),
+            CampoNumerico::Duracion => tr!("duración:<3:30 o duración:3..5 (minutos)"),
         };
         tr!("No se entiende «{valor}» para {}; por ejemplo: {ejemplo}", campo.nombre(), valor = valor, ejemplo = ejemplo)
     })
@@ -631,5 +680,36 @@ mod pruebas {
         assert_ne!(dia("11/03/2026", FormatoDeFecha::DiaMesAnio), tres_de_noviembre, "en dia/mes es el 11 de marzo");
         assert_eq!(dia("2026-11-03", FormatoDeFecha::AnioMesDia), tres_de_noviembre);
         assert_eq!(dia("13/25/2026", FormatoDeFecha::MesDiaAnio), None);
+    }
+
+    #[test]
+    fn las_comillas_vacias_buscan_el_dato_sin_valor() {
+        let sin_genero = DatosDelTema { titulo: "A", tipo: "tema", anio: None, ranking: Some(0), ..DatosDelTema::default() };
+        let con_genero = DatosDelTema { titulo: "B", genero: "Rock", tipo: "tema", anio: Some(1999), ranking: Some(4), ..DatosDelTema::default() };
+        let sin_tipo = DatosDelTema { titulo: "C", genero: "Pop", ..DatosDelTema::default() };
+        let consulta = |texto: &str| ConsultaDeTemas::nueva(texto).unwrap().unwrap();
+        assert!(consulta("genero:\"\"").coincide(&sin_genero));
+        assert!(!consulta("genero:\"\"").coincide(&con_genero));
+        assert!(consulta("-genero:\"\"").coincide(&con_genero), "negado: los que tienen genero");
+        assert!(consulta("tipo:tema genero:\"\"").coincide(&sin_genero));
+        assert!(consulta("tipo:\"\"").coincide(&sin_tipo), "sin clasificar");
+        assert!(!consulta("tipo:\"\"").coincide(&sin_genero));
+        assert!(consulta("anio:\"\"").coincide(&sin_genero));
+        assert!(!consulta("anio:\"\"").coincide(&con_genero));
+        assert!(consulta("ranking:\"\"").coincide(&sin_genero), "sin estrellas");
+        assert!(!consulta("ranking:\"\"").coincide(&con_genero));
+        assert!(consulta("sonado:\"\"").coincide(&sin_genero), "nunca sono");
+        // Unas comillas vacias sueltas no exigen nada.
+        assert!(consulta("\"\" a").coincide(&sin_genero));
+    }
+
+    #[test]
+    fn un_espacio_despues_de_los_dos_puntos_no_cambia_la_busqueda() {
+        let consulta = |texto: &str| ConsultaDeTemas::nueva(texto).unwrap().unwrap();
+        assert_eq!(consulta("tipo: tema genero: \"\""), consulta("tipo:tema genero:\"\""));
+        assert_eq!(consulta("artista: \"los piojos\""), consulta("artista:\"los piojos\""));
+        assert_eq!(consulta("-genero: rock"), consulta("-genero:rock"));
+        // Si no es un prefijo, sigue siendo texto suelto.
+        assert_eq!(separar_terminos("hola: chau"), vec!["hola:".to_string(), "chau".to_string()]);
     }
 }

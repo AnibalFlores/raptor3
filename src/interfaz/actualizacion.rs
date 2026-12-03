@@ -42,7 +42,7 @@ pub(super) struct ActualizacionDelCatalogo {
 impl ActualizacionDelCatalogo {
     pub(super) fn nueva() -> Result<Self, String> {
         let ventana = ActualizacionDeDatos::new()
-            .map_err(|error| tr!("No se pudo crear la ventana de actualizacion de datos: {error}", error = error))?;
+            .map_err(|error| tr!("No se pudo crear la ventana de actualización de datos: {error}", error = error))?;
         let modelo = Rc::new(VecModel::default());
         ventana.set_cambios(ModelRc::from(modelo.clone()));
         ventana.on_elegir(|indice, elegido| con_controlador(|c| c.elegir_cambio(indice, elegido)));
@@ -123,7 +123,7 @@ impl Controlador {
         let (generacion, cancelar) = self.comenzar_actualizacion(
             OrigenDeLosDatos::Etiquetas,
             archivos.len(),
-            tr!("Etiquetas de los archivos: lo que escribio en ellos otro programa (Picard, Mp3tag...). Los datos que usted corrigio a mano no se marcan solos."),
+            tr!("Etiquetas de los archivos: lo que escribió en ellos otro programa (Picard, Mp3tag...). Los datos que usted corrigió a mano no se marcan solos."),
         );
         let lanzado = std::thread::Builder::new().name("releer-etiquetas".into()).spawn(move || {
             let mut lecturas = Vec::new();
@@ -262,7 +262,7 @@ impl Controlador {
             });
         });
         if let Err(error) = lanzado {
-            self.terminar_actualizacion_con_error(&tr!("No se pudo iniciar la busqueda: {error}", error = error));
+            self.terminar_actualizacion_con_error(&tr!("No se pudo iniciar la búsqueda: {error}", error = error));
         }
     }
 
@@ -325,7 +325,7 @@ impl Controlador {
         if entrega.terminado {
             actualizacion.ventana.set_trabajando(false);
             if let Some(error) = actualizacion.errores.last() {
-                let aviso = tr!("{} error(es); el ultimo: {error}", actualizacion.errores.len(), error = error);
+                let aviso = tr!("{} error(es); el último: {error}", actualizacion.errores.len(), error = error);
                 actualizacion.ventana.set_aviso(aviso.into());
             }
         }
@@ -382,7 +382,7 @@ impl Controlador {
         };
         self.actualizacion.propuestas = restantes;
         self.actualizacion.modelo.set_vec(filas);
-        let aviso = tr!("Se actualizaron {cambiados} dato(s) en {} tema(s) del catalogo.", temas.len(), cambiados = cambiados);
+        let aviso = tr!("Se actualizaron {cambiados} dato(s) en {} tema(s) del catálogo.", temas.len(), cambiados = cambiados);
         self.actualizacion.ventana.set_aviso(aviso.clone().into());
         self.refrescar_resumen_de_actualizacion();
         self.refrescar_filas();
@@ -390,7 +390,7 @@ impl Controlador {
         for archivo in &temas {
             self.refrescar_datos_del_editor(archivo);
         }
-        log::info!("Actualizacion de datos ({origen:?}): {cambiados} dato(s) en {} tema(s)", temas.len());
+        log::info!("Actualización de datos ({origen:?}): {cambiados} dato(s) en {} tema(s)", temas.len());
         self.mostrar_estado(&aviso);
     }
 

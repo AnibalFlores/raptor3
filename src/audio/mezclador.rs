@@ -250,11 +250,11 @@ impl Mezclador {
     pub fn abrir_en(salida: Option<&str>, cantidad_de_voces: usize) -> Result<(Self, Vec<Arc<Voz>>), String> {
         let host = elegir_host();
         let dispositivo = match salida {
-            None => host.default_output_device().ok_or_else(|| tr!("No se encontro un dispositivo de salida de audio"))?,
+            None => host.default_output_device().ok_or_else(|| tr!("No se encontró un dispositivo de salida de audio"))?,
             Some(id) => {
                 let id: cpal::DeviceId =
-                    id.parse().map_err(|error| tr!("Identificador de salida invalido ({id}): {error}", id = id, error = error))?;
-                host.device_by_id(&id).ok_or_else(|| tr!("La salida de audio elegida no esta conectada"))?
+                    id.parse().map_err(|error| tr!("Identificador de salida inválido ({id}): {error}", id = id, error = error))?;
+                host.device_by_id(&id).ok_or_else(|| tr!("La salida de audio elegida no está conectada"))?
             }
         };
         let configuracion = dispositivo
@@ -318,7 +318,7 @@ fn elegir_host() -> cpal::Host {
         asegurar_cookie_de_pulseaudio();
         match cpal::host_from_id(cpal::HostId::PulseAudio) {
             Ok(host) => return host,
-            Err(error) => log::warn!("PulseAudio no esta disponible ({error}); se usa ALSA"),
+            Err(error) => log::warn!("PulseAudio no está disponible ({error}); se usa ALSA"),
         }
     }
     cpal::default_host()

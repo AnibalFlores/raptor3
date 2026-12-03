@@ -19,6 +19,7 @@ use slint::{CloseRequestResponse, ComponentHandle, Model, ModelRc, Timer, TimerM
 
 #[cfg(test)]
 mod capturas;
+mod dialogos;
 mod actualizacion;
 mod buscador;
 mod caratula;
@@ -175,7 +176,7 @@ use hth::{
     FRANJA_DEL_ANUNCIO_HTH, TIPO_DEL_ANUNCIO_HTH, titulo_del_anuncio_hth, elegir_carpeta_de_locuciones_con_dialogo, es_anuncio_hth,
     es_base_hth, es_base_hth_en, insertar_anuncio_hth_con_dialogo,
 };
-use marcadores::{TIPO_DEL_MARCADOR, ayuda_del_marcador, es_marcador, marcador_de, titulo_del_marcador};
+use marcadores::{TIPO_DEL_MARCADOR, es_marcador, marcador_de};
 use crate::dominio::{
     AudiosDeCarpeta, audios_de_carpeta,
     Duplicado, EXTENSIONES_SOPORTADAS, ListaDeReproduccion, MarcadorDeBloque, Pista, PuntosDeMezcla, buscar_duplicados, clave_de_tema,
@@ -379,7 +380,6 @@ pub struct Controlador {
     // Al aire, se detuvo con el boton: al quedar detenida se pregunta si
     // salir del modo AL AIRE (la pregunta queda pendiente para el ciclo).
     detenida_al_aire: bool,
-    pregunta_de_salir_del_aire: bool,
     // Forma de onda del ultimo tema sobre el que sono un efecto, para medir
     // como suena la musica en ese tramo.
     onda_de_musica: RefCell<Option<(PathBuf, Rc<FormaDeOnda>)>>,
@@ -454,7 +454,7 @@ pub fn conectar(
     let editor = EditorDePista::new().map_err(|error| tr!("No se pudo crear el editor de pistas: {error}", error = error))?;
     editor::cablear(&editor);
     let ventana_de_mantenimiento = MantenimientoDelCatalogo::new()
-        .map_err(|error| tr!("No se pudo crear la ventana de mantenimiento del catalogo: {error}", error = error))?;
+        .map_err(|error| tr!("No se pudo crear la ventana de mantenimiento del catálogo: {error}", error = error))?;
     mantenimiento::cablear(&ventana_de_mantenimiento);
     let modelo_de_mantenimiento = Rc::new(VecModel::default());
     ventana_de_mantenimiento.set_fichas(ModelRc::from(modelo_de_mantenimiento.clone()));
@@ -531,7 +531,6 @@ pub fn conectar(
         filas_por_refrescar: false,
         fila_centrada: None,
         detenida_al_aire: false,
-        pregunta_de_salir_del_aire: false,
         onda_de_musica: RefCell::default(),
         onda_del_detalle: RefCell::default(),
         generacion_de_barras: Cell::new(0),
@@ -558,19 +557,8 @@ pub fn conectar(
     cablear_callbacks(ventana)?;
 
     let temporizador = Timer::default();
-    let debil = ventana.as_weak();
     temporizador.start(TimerMode::Repeated, INTERVALO_DEL_CICLO, move || {
-        let mut preguntar = false;
-        con_controlador(|c| {
-            c.ciclo();
-            preguntar = std::mem::take(&mut c.pregunta_de_salir_del_aire);
-        });
-        // El dialogo va fuera de este ciclo: mientras esta abierto, el
-        // temporizador sigue andando.
-        if preguntar {
-            let debil = debil.clone();
-            Timer::single_shot(Duration::ZERO, move || preguntar_si_salir_del_aire(&debil, true));
-        }
+        con_controlador(Controlador::ciclo);
     });
     Ok(temporizador)
 }
@@ -667,14 +655,43 @@ impl Controlador {
     }
 }
 
+/// Avisa un error inesperado sin frenar el programa (el dialogo no detiene
+/// la emision mientras esta abierto).
 pub fn mostrar_error(mensaje: &str) {
+    log::error!("{mensaje}");
+    let principal = CONTROLADOR.with(|celda| {
+        celda.borrow().as_ref().and_then(|controlador| controlador.try_borrow().ok().map(|controlador| controlador.ventana.clone()))
+    });
+    let Some(principal) = principal else { return };
+    let aviso = dialogos::Pregunta::new(
+        &principal,
+        dialogos::Nivel::Error,
+        tr!("Error de la aplicación"),
+        tr!("Ocurrió un problema inesperado\n\n{mensaje}", mensaje = mensaje),
+        dialogos::Botones::Aceptar,
+    );
+    dialogos::sin_bloquear(async move {
+        aviso.show().await;
+    });
+}
+
+/// Avisa un error cuando la interfaz ya no corre (al no poder arrancar).
+pub fn mostrar_error_al_terminar(mensaje: &str) {
     log::error!("{mensaje}");
     rfd::MessageDialog::new()
         .set_level(rfd::MessageLevel::Error)
-        .set_title(&tr!("Error de la aplicacion"))
-        .set_description(tr!("Ocurrio un problema inesperado\n\n{mensaje}", mensaje = mensaje))
+        .set_title(&tr!("Error de la aplicación"))
+        .set_description(tr!("Ocurrió un problema inesperado\n\n{mensaje}", mensaje = mensaje))
         .set_buttons(rfd::MessageButtons::Ok)
         .show();
+}
+
+/// Libera el controlador al terminar el bucle de la interfaz, antes de que
+/// el programa termine: al soltarse cierra las salidas de audio, cuyos hilos
+/// tienen que seguir vivos para despedirse bien.
+pub fn liberar_controlador() {
+    let controlador = CONTROLADOR.with(|celda| celda.borrow_mut().take());
+    drop(controlador);
 }
 
 /// Ejecuta una tarea en el hilo de la interfaz y espera su resultado. La usan
@@ -684,8 +701,8 @@ pub fn ejecutar_en_interfaz<T: Send + 'static>(
 ) -> Result<T, String> {
     let (emisor, receptor) = mpsc::channel();
     slint::invoke_from_event_loop(move || intentar_en_interfaz(tarea, emisor))
-        .map_err(|error| tr!("La interfaz no esta disponible: {error}", error = error))?;
-    receptor.recv_timeout(ESPERA_DE_LA_INTERFAZ).map_err(|_| tr!("La interfaz no respondio a tiempo"))
+        .map_err(|error| tr!("La interfaz no está disponible: {error}", error = error))?;
+    receptor.recv_timeout(ESPERA_DE_LA_INTERFAZ).map_err(|_| tr!("La interfaz no respondió a tiempo"))
 }
 
 /// Como `ejecutar_en_interfaz`, pero sin esperar el resultado.
@@ -775,25 +792,84 @@ fn analizar_mezcla_en_segundo_plano(archivos: Vec<PathBuf>) {
     }
 }
 
-fn elegir_audios(ventana: &slint::Weak<VentanaPrincipal>, titulo: &str, filtro: &str) -> rfd::FileDialog {
-    let mut dialogo = rfd::FileDialog::new().set_title(titulo).add_filter(filtro, EXTENSIONES_SOPORTADAS);
+fn elegir_audios(ventana: &slint::Weak<VentanaPrincipal>, titulo: &str, filtro: &str) -> rfd::AsyncFileDialog {
+    let mut dialogo = rfd::AsyncFileDialog::new().set_title(titulo).add_filter(filtro, EXTENSIONES_SOPORTADAS);
     if let Some(ventana) = ventana.upgrade() {
         dialogo = dialogo.set_parent(&ventana.window().window_handle());
     }
     dialogo
 }
 
-/// Pregunta antes de cerrar si hay musica sonando.
-fn confirmar_salida(ventana: &slint::Weak<VentanaPrincipal>) -> bool {
-    let mut dialogo = rfd::MessageDialog::new()
-        .set_level(rfd::MessageLevel::Warning)
-        .set_title(&tr!("Salir de MCP Raptor Player"))
-        .set_description(&tr!("Hay musica sonando. ¿Desea salir del programa?"))
-        .set_buttons(rfd::MessageButtons::YesNo);
-    if let Some(ventana) = ventana.upgrade() {
-        dialogo = dialogo.set_parent(&ventana.window().window_handle());
+/// Guarda lo que hace falta, cierra las ventanas hijas y termina.
+fn terminar_el_programa(_ventana: &slint::Weak<VentanaPrincipal>) {
+    con_controlador(|c| {
+        c.registrar_fin_de_reproduccion();
+        c.guardar_lista();
+        // Ninguna ventana hija queda abierta mientras el programa termina.
+        let cerradas = c.cerrar_ventanas_hijas();
+        log::info!("Al salir se cerraron {cerradas} ventana(s) hija(s)");
+    });
+    let _ = slint::quit_event_loop();
+}
+
+/// Encolar como siguiente; si el tema sale de un bloque fijo, primero se
+/// pregunta (sin frenar la emision mientras se decide).
+async fn encolar_como_siguiente_con_dialogo(ventana: &slint::Weak<VentanaPrincipal>, indice: i32) {
+    let indice = indice as usize;
+    // Si el tema sale de un bloque fijo, se pregunta antes (sin tomar el
+    // controlador mientras el dialogo esta abierto).
+    let mut aviso = None;
+    con_controlador(|c| aviso = c.aviso_de_salida_de_bloque(indice));
+    if let Some(aviso) = aviso {
+        let dialogo = dialogos::Pregunta::new(
+        &ventana,
+        dialogos::Nivel::Advertencia,
+        &tr!("Sacar del bloque fijo"),
+        aviso,
+        dialogos::Botones::AceptarCancelar,
+    );
+        if dialogo.show().await != dialogos::Respuesta::Si {
+            con_controlador(|c| c.mostrar_estado(&tr!("Encolar cancelado: el tema sigue en su bloque fijo")));
+            return;
+        }
     }
-    dialogo.show() == rfd::MessageDialogResult::Yes
+    con_controlador(|c| {
+        if let Err(error) = c.encolar_como_siguiente(indice) {
+            c.mostrar_estado(&error);
+        }
+    })
+}
+
+/// Quitar la hoja de efectos a la vista; con efectos asignados, pregunta.
+async fn quitar_hoja_con_dialogo(ventana: &slint::Weak<VentanaPrincipal>) {
+    let mut hoja_y_asignados = None;
+    con_controlador(|c| {
+        let hoja = c.repositorio_de_botonera.hoja_actual();
+        hoja_y_asignados = Some((hoja, c.repositorio_de_botonera.asignados_en(hoja)));
+    });
+    let Some((hoja, asignados)) = hoja_y_asignados else {
+        return;
+    };
+    if asignados > 0 && !confirmar_quitar_hoja(ventana, hoja, asignados).await {
+        return;
+    }
+    con_controlador(|c| {
+        if let Err(error) = c.hojas_de_efectos(AccionDeHoja::Quitar(hoja)) {
+            c.aviso_de_botonera = Some((error, Instant::now()));
+        }
+    });
+}
+
+/// Pregunta antes de cerrar si hay musica sonando.
+async fn confirmar_salida(ventana: &slint::Weak<VentanaPrincipal>) -> bool {
+    let dialogo = dialogos::Pregunta::new(
+        &ventana,
+        dialogos::Nivel::Advertencia,
+        &tr!("Salir de MCP Raptor Player"),
+        &tr!("Hay música sonando. ¿Desea salir del programa?"),
+        dialogos::Botones::SiNo,
+    );
+    dialogo.show().await == dialogos::Respuesta::Si
 }
 
 fn cablear_callbacks(ventana: &VentanaPrincipal) -> Result<(), String> {
@@ -801,18 +877,22 @@ fn cablear_callbacks(ventana: &VentanaPrincipal) -> Result<(), String> {
     ventana.window().on_close_requested(move || {
         let mut sonando = false;
         con_controlador(|c| sonando = c.gestor.esta_reproduciendo());
-        if sonando && !confirmar_salida(&debil) {
-            return CloseRequestResponse::KeepWindowShown;
+        if !sonando {
+            terminar_el_programa(&debil);
+            return CloseRequestResponse::HideWindow;
         }
-        con_controlador(|c| {
-            c.registrar_fin_de_reproduccion();
-            c.guardar_lista();
-            // Ninguna ventana hija queda abierta mientras el programa termina.
-            let cerradas = c.cerrar_ventanas_hijas();
-            log::info!("Al salir se cerraron {cerradas} ventana(s) hija(s)");
+        // Con musica sonando se pregunta, sin cortar la emision mientras se
+        // decide; si se confirma, se termina desde ahi.
+        let debil = debil.clone();
+        dialogos::sin_bloquear(async move {
+            if confirmar_salida(&debil).await {
+                if let Some(ventana) = debil.upgrade() {
+                    let _ = ventana.hide();
+                }
+                terminar_el_programa(&debil);
+            }
         });
-        let _ = slint::quit_event_loop();
-        CloseRequestResponse::HideWindow
+        CloseRequestResponse::KeepWindowShown
     });
 
     let acerca = AcercaDe::new().map_err(|error| tr!("No se pudo crear la ventana Acerca de: {error}", error = error))?;
@@ -842,11 +922,20 @@ fn cablear_callbacks(ventana: &VentanaPrincipal) -> Result<(), String> {
     });
     ventana.on_acerca_de(move || con_controlador(|c| c.abrir_acerca_de(&acerca)));
     let debil = ventana.as_weak();
-    ventana.on_abrir_manual(move || abrir_manual(&debil));
+    ventana.on_abrir_manual(move || {
+        let debil = debil.clone();
+        dialogos::sin_bloquear(async move { abrir_manual(&debil).await });
+    });
     ventana.on_traer_editor(|| con_controlador(|c| c.traer_ventanas()));
     ventana.on_alternar_editor_centrado(|| con_controlador(|c| c.alternar_editor_centrado()));
     ventana.on_alternar_ocultar_textos(|| con_controlador(|c| c.alternar_ocultar_textos()));
     ventana.on_alternar_caratulas_de_internet(|| con_controlador(|c| c.alternar_caratulas_de_internet()));
+    ventana.on_alternar_tandas_solo_al_aire(|| con_controlador(|c| c.alternar_tandas_solo_al_aire()));
+    let debil = ventana.as_weak();
+    ventana.on_quitar_tandas_encoladas(move || {
+        let debil = debil.clone();
+        dialogos::sin_bloquear(async move { quitar_tandas_con_confirmacion(&debil).await });
+    });
     ventana.on_alternar_vista_del_detalle(|| con_controlador(Controlador::alternar_vista_del_detalle));
     ventana.on_elegir_idioma(|indice| con_controlador(|c| c.elegir_idioma(indice)));
     ventana.on_elegir_formato_de_fecha(|indice| con_controlador(|c| c.elegir_formato_de_fecha(indice)));
@@ -887,57 +976,54 @@ fn cablear_callbacks(ventana: &VentanaPrincipal) -> Result<(), String> {
     });
     let debil = ventana.as_weak();
     ventana.on_encolar_como_siguiente(move |indice| {
-        let indice = indice as usize;
-        // Si el tema sale de un bloque fijo, se pregunta antes (sin tomar el
-        // controlador mientras el dialogo esta abierto).
-        let mut aviso = None;
-        con_controlador(|c| aviso = c.aviso_de_salida_de_bloque(indice));
-        if let Some(aviso) = aviso {
-            let mut dialogo = rfd::MessageDialog::new()
-                .set_level(rfd::MessageLevel::Warning)
-                .set_title(&tr!("Sacar del bloque fijo"))
-                .set_description(aviso)
-                .set_buttons(rfd::MessageButtons::OkCancel);
-            if let Some(ventana) = debil.upgrade() {
-                dialogo = dialogo.set_parent(&ventana.window().window_handle());
-            }
-            if dialogo.show() != rfd::MessageDialogResult::Ok {
-                con_controlador(|c| c.mostrar_estado(&tr!("Encolar cancelado: el tema sigue en su bloque fijo")));
-                return;
-            }
-        }
-        con_controlador(|c| {
-            if let Err(error) = c.encolar_como_siguiente(indice) {
-                c.mostrar_estado(&error);
-            }
-        })
+        let debil = debil.clone();
+        dialogos::sin_bloquear(async move { encolar_como_siguiente_con_dialogo(&debil, indice).await });
     });
     ventana.on_subir_seleccionada(|| con_controlador(|c| c.mover_seleccionada(-1)));
     ventana.on_bajar_seleccionada(|| con_controlador(|c| c.mover_seleccionada(1)));
 
     let debil = ventana.as_weak();
     ventana.on_agregar_archivos(move || {
-        let filtro = tr!("Audio ({})", EXTENSIONES_SOPORTADAS.join(", "));
-        let Some(archivos) = elegir_audios(&debil, &tr!("Seleccionar archivos de audio"), &filtro).pick_files() else {
-            return;
-        };
-        let mut nuevas = Vec::new();
-        con_controlador(|c| nuevas = c.agregar_y_resumir(archivos, ""));
-        revisar_duplicados_agregados(debil.clone(), nuevas);
+        let debil = debil.clone();
+        dialogos::sin_bloquear(async move {
+            let filtro = tr!("Audio ({})", EXTENSIONES_SOPORTADAS.join(", "));
+            let elegidos = elegir_audios(&debil, &tr!("Seleccionar archivos de audio"), &filtro).pick_files().await;
+            let Some(archivos) = dialogos::rutas(elegidos) else {
+                return;
+            };
+            let mut nuevas = Vec::new();
+            con_controlador(|c| nuevas = c.agregar_y_resumir(archivos, ""));
+            revisar_duplicados_agregados(debil.clone(), nuevas);
+        });
     });
     let debil = ventana.as_weak();
-    ventana.on_agregar_carpeta(move || agregar_carpeta_con_dialogo(&debil));
+    ventana.on_agregar_carpeta(move || {
+        let debil = debil.clone();
+        dialogos::sin_bloquear(async move { agregar_carpeta_con_dialogo(&debil).await });
+    });
     let debil = ventana.as_weak();
-    ventana.on_validar_lista(move || validar_lista_con_dialogos(&debil));
+    ventana.on_validar_lista(move || {
+        let debil = debil.clone();
+        dialogos::sin_bloquear(async move { validar_lista_con_dialogos(&debil).await });
+    });
     let debil = ventana.as_weak();
-    ventana.on_cargar_lista(move || cargar_lista_con_dialogo(&debil));
+    ventana.on_cargar_lista(move || {
+        let debil = debil.clone();
+        dialogos::sin_bloquear(async move { cargar_lista_con_dialogo(&debil).await });
+    });
     let debil = ventana.as_weak();
     ventana.on_guardar_lista(move || {
-        guardar_lista_con_dialogo(&debil, false);
+        let debil = debil.clone();
+        dialogos::sin_bloquear(async move {
+            guardar_lista_con_dialogo(&debil, false).await;
+        });
     });
     let debil = ventana.as_weak();
     ventana.on_guardar_lista_como(move || {
-        guardar_lista_con_dialogo(&debil, true);
+        let debil = debil.clone();
+        dialogos::sin_bloquear(async move {
+            guardar_lista_con_dialogo(&debil, true).await;
+        });
     });
     let debil = ventana.as_weak();
     ventana.on_quitar_seleccionadas(move || {
@@ -947,10 +1033,14 @@ fn cablear_callbacks(ventana: &VentanaPrincipal) -> Result<(), String> {
             con_controlador(|c| c.mostrar_estado(&tr!("Seleccione una pista para quitarla")));
             return;
         }
-        quitar_con_confirmacion(&debil, posiciones);
+        let debil = debil.clone();
+        dialogos::sin_bloquear(async move { quitar_con_confirmacion(&debil, posiciones).await });
     });
     let debil = ventana.as_weak();
-    ventana.on_limpiar_lista(move || limpiar_con_confirmacion(&debil));
+    ventana.on_limpiar_lista(move || {
+        let debil = debil.clone();
+        dialogos::sin_bloquear(async move { limpiar_con_confirmacion(&debil).await });
+    });
     ventana.on_editar_pista(|indice| con_controlador(|c| c.editar_pista_desde_la_lista(indice)));
     let debil = ventana.as_weak();
     ventana.on_quitar_fila(move |indice| {
@@ -963,10 +1053,14 @@ fn cablear_callbacks(ventana: &VentanaPrincipal) -> Result<(), String> {
                 posiciones = c.seleccion.iter().copied().collect();
             }
         });
-        quitar_con_confirmacion(&debil, posiciones);
+        let debil = debil.clone();
+        dialogos::sin_bloquear(async move { quitar_con_confirmacion(&debil, posiciones).await });
     });
     let debil = ventana.as_weak();
-    ventana.on_descatalogar_fila(move |indice| descatalogar_con_dialogo(&debil, indice as usize));
+    ventana.on_descatalogar_fila(move |indice| {
+        let debil = debil.clone();
+        dialogos::sin_bloquear(async move { descatalogar_con_dialogo(&debil, indice as usize).await });
+    });
     ventana.on_actualizar_datos_de_fila(|indice, origen| {
         con_controlador(|c| {
             let archivos = c.archivos_para_actualizar(indice as usize);
@@ -1022,17 +1116,18 @@ fn cablear_callbacks(ventana: &VentanaPrincipal) -> Result<(), String> {
         }
     });
     ventana.on_desplazar_cambiado(|activo| con_controlador(|c| c.cambiar_desplazar(activo)));
-    // Entrar al aire es inmediato; salir pide confirmacion (como al Detener).
-    let debil = ventana.as_weak();
+    // Entrar al aire es inmediato; salir pide confirmacion (como al Detener),
+    // con una tarjeta en la ventana que no detiene nada.
     ventana.on_al_aire_cambiado(move |al_aire| {
-        if al_aire {
-            con_controlador(|c| {
+        con_controlador(|c| {
+            if al_aire {
                 c.cambiar_modo_de_operacion(ModoDeOperacion::AlAire);
-            });
-        } else {
-            preguntar_si_salir_del_aire(&debil, false);
-        }
+            } else {
+                c.preguntar_si_salir_del_aire(false);
+            }
+        });
     });
+    ventana.on_respuesta_salir_del_aire(|salir| con_controlador(|c| c.responder_salir_del_aire(salir)));
     ventana.on_volumen_cambiado(|volumen| con_controlador(|c| c.ajustar_volumen(volumen as f64)));
     ventana.on_volumen_por_defecto(|| con_controlador(|c| c.cambiar_volumen(VOLUMEN_POR_DEFECTO)));
     ventana.on_fader_cambiado(|segundos| con_controlador(|c| c.guardar_fader(segundos.round() as u8)));
@@ -1071,7 +1166,8 @@ fn cablear_callbacks(ventana: &VentanaPrincipal) -> Result<(), String> {
         let mut sin_archivo = false;
         con_controlador(|c| sin_archivo = c.pulsar_efecto(None, indice).is_err());
         if sin_archivo {
-            asignar_efecto_con_dialogo(&debil, indice);
+            let debil = debil.clone();
+            dialogos::sin_bloquear(async move { asignar_efecto_con_dialogo(&debil, indice).await });
         }
     });
     ventana.on_tecla_de_efecto(|indice| {
@@ -1082,7 +1178,10 @@ fn cablear_callbacks(ventana: &VentanaPrincipal) -> Result<(), String> {
         })
     });
     let debil = ventana.as_weak();
-    ventana.on_asignar_efecto(move |indice| asignar_efecto_con_dialogo(&debil, indice as usize));
+    ventana.on_asignar_efecto(move |indice| {
+        let debil = debil.clone();
+        dialogos::sin_bloquear(async move { asignar_efecto_con_dialogo(&debil, indice as usize).await });
+    });
     ventana.on_quitar_efecto(|indice| {
         con_controlador(|c| {
             let hoja = c.repositorio_de_botonera.hoja_actual();
@@ -1103,29 +1202,21 @@ fn cablear_callbacks(ventana: &VentanaPrincipal) -> Result<(), String> {
     });
     let debil = ventana.as_weak();
     ventana.on_quitar_hoja(move || {
-        let mut hoja_y_asignados = None;
-        con_controlador(|c| {
-            let hoja = c.repositorio_de_botonera.hoja_actual();
-            hoja_y_asignados = Some((hoja, c.repositorio_de_botonera.asignados_en(hoja)));
-        });
-        let Some((hoja, asignados)) = hoja_y_asignados else {
-            return;
-        };
-        if asignados > 0 && !confirmar_quitar_hoja(&debil, hoja, asignados) {
-            return;
-        }
-        con_controlador(|c| {
-            if let Err(error) = c.hojas_de_efectos(AccionDeHoja::Quitar(hoja)) {
-                c.aviso_de_botonera = Some((error, Instant::now()));
-            }
-        });
+        let debil = debil.clone();
+        dialogos::sin_bloquear(async move { quitar_hoja_con_dialogo(&debil).await });
     });
     ventana.on_insertar_efecto(|indice| con_controlador(|c| c.insertar_efecto_en_la_lista(indice as usize)));
     let para_hth = ventana.as_weak();
-    ventana.on_insertar_hth(move || insertar_anuncio_hth_con_dialogo(&para_hth));
+    ventana.on_insertar_hth(move || {
+        let debil = para_hth.clone();
+        dialogos::sin_bloquear(async move { insertar_anuncio_hth_con_dialogo(&debil).await });
+    });
     let para_locuciones = ventana.as_weak();
     ventana.on_elegir_locuciones(move || {
-        elegir_carpeta_de_locuciones_con_dialogo(&para_locuciones);
+        let debil = para_locuciones.clone();
+        dialogos::sin_bloquear(async move {
+            elegir_carpeta_de_locuciones_con_dialogo(&debil).await;
+        });
     });
     ventana.on_cambiar_localidad_del_clima(|| con_controlador(Controlador::abrir_selector_de_localidad));
     ventana.on_actualizar_clima(|| con_controlador(Controlador::actualizar_clima_ahora));
@@ -1213,7 +1304,7 @@ fn ubicaciones_del_manual(nombre: &str) -> Vec<PathBuf> {
 
 /// Abre el manual en PDF del idioma de la interfaz (o, si falta, el de otro
 /// idioma) con el visor del sistema, o avisa donde ponerlo.
-fn abrir_manual(ventana: &slint::Weak<VentanaPrincipal>) {
+async fn abrir_manual(ventana: &slint::Weak<VentanaPrincipal>) {
     let encontrado = manuales_en_orden(crate::idioma::actual())
         .iter()
         .flat_map(|nombre| ubicaciones_del_manual(nombre))
@@ -1221,15 +1312,14 @@ fn abrir_manual(ventana: &slint::Weak<VentanaPrincipal>) {
     let Some(manual) = encontrado.as_deref() else {
         let preferido = nombre_del_manual(crate::idioma::actual());
         let buscado: Vec<String> = ubicaciones_del_manual(&preferido).iter().map(|ubicacion| format!("- {}", ubicacion.display())).collect();
-        let mut dialogo = rfd::MessageDialog::new()
-            .set_level(rfd::MessageLevel::Info)
-            .set_title("Manual")
-            .set_description(tr!("No se encontro {MANUAL}. Copielo junto al programa. Se busco en:\n{}", buscado.join("\n"), MANUAL = preferido))
-            .set_buttons(rfd::MessageButtons::Ok);
-        if let Some(ventana) = ventana.upgrade() {
-            dialogo = dialogo.set_parent(&ventana.window().window_handle());
-        }
-        dialogo.show();
+        let dialogo = dialogos::Pregunta::new(
+        &ventana,
+        dialogos::Nivel::Informacion,
+        "Manual",
+        tr!("No se encontró {MANUAL}. Cópielo junto al programa. Se buscó en:\n{}", buscado.join("\n"), MANUAL = preferido),
+        dialogos::Botones::Aceptar,
+    );
+        dialogo.show().await;
         return;
     };
     if let Err(error) = abrir_con_el_sistema(manual) {
@@ -1263,21 +1353,20 @@ fn abrir_enlace(direccion: &str) -> std::io::Result<()> {
 }
 
 /// Pide confirmacion antes de quitar una hoja que tiene efectos asignados.
-fn confirmar_quitar_hoja(ventana: &slint::Weak<VentanaPrincipal>, hoja: usize, asignados: usize) -> bool {
-    let mut dialogo = rfd::MessageDialog::new()
-        .set_level(rfd::MessageLevel::Warning)
-        .set_title(&tr!("Quitar hoja de efectos"))
-        .set_description(tr!("La hoja {} tiene {asignados} efecto(s) asignado(s). ¿Quitarla? Los archivos no se borran.", hoja + 1, asignados = asignados))
-        .set_buttons(rfd::MessageButtons::YesNo);
-    if let Some(ventana) = ventana.upgrade() {
-        dialogo = dialogo.set_parent(&ventana.window().window_handle());
-    }
-    dialogo.show() == rfd::MessageDialogResult::Yes
+async fn confirmar_quitar_hoja(ventana: &slint::Weak<VentanaPrincipal>, hoja: usize, asignados: usize) -> bool {
+    let dialogo = dialogos::Pregunta::new(
+        &ventana,
+        dialogos::Nivel::Advertencia,
+        &tr!("Quitar hoja de efectos"),
+        tr!("La hoja {} tiene {asignados} efecto(s) asignado(s). ¿Quitarla? Los archivos no se borran.", hoja + 1, asignados = asignados),
+        dialogos::Botones::SiNo,
+    );
+    dialogo.show().await == dialogos::Respuesta::Si
 }
 
-fn asignar_efecto_con_dialogo(ventana: &slint::Weak<VentanaPrincipal>, indice: usize) {
-    let titulo = tr!("Archivo de sonido para el boton {indice}", indice = indice);
-    let Some(archivo) = elegir_audios(ventana, &titulo, "Audio").pick_file() else {
+async fn asignar_efecto_con_dialogo(ventana: &slint::Weak<VentanaPrincipal>, indice: usize) {
+    let titulo = tr!("Archivo de sonido para el botón {indice}", indice = indice);
+    let Some(archivo) = dialogos::ruta(elegir_audios(ventana, &titulo, "Audio").pick_file().await) else {
         return;
     };
     let mut rechazo = None;
@@ -1286,24 +1375,23 @@ fn asignar_efecto_con_dialogo(ventana: &slint::Weak<VentanaPrincipal>, indice: u
         rechazo = c.asignar_efecto(hoja, indice, &archivo).err();
     });
     if let Some(motivo) = rechazo {
-        let mut dialogo = rfd::MessageDialog::new()
-            .set_level(rfd::MessageLevel::Warning)
-            .set_title(&tr!("Efecto repetido"))
-            .set_description(tr!("{motivo}\nCada efecto puede estar en un solo boton de la hoja.", motivo = motivo))
-            .set_buttons(rfd::MessageButtons::Ok);
-        if let Some(ventana) = ventana.upgrade() {
-            dialogo = dialogo.set_parent(&ventana.window().window_handle());
-        }
-        dialogo.show();
+        let dialogo = dialogos::Pregunta::new(
+        &ventana,
+        dialogos::Nivel::Advertencia,
+        &tr!("Efecto repetido"),
+        tr!("{motivo}\nCada efecto puede estar en un solo botón de la hoja.", motivo = motivo),
+        dialogos::Botones::Aceptar,
+    );
+        dialogo.show().await;
     }
 }
 
 /// Dialogo de listas: arranca en la carpeta de listas y acepta las del
 /// reproductor y las M3U.
-fn dialogo_de_listas(ventana: &slint::Weak<VentanaPrincipal>, titulo: &str) -> rfd::FileDialog {
+fn dialogo_de_listas(ventana: &slint::Weak<VentanaPrincipal>, titulo: &str) -> rfd::AsyncFileDialog {
     let carpeta = carpeta_de_listas();
     let _ = std::fs::create_dir_all(&carpeta);
-    let mut dialogo = rfd::FileDialog::new()
+    let mut dialogo = rfd::AsyncFileDialog::new()
         .set_title(titulo)
         .set_directory(&carpeta)
         .add_filter(&tr!("Lista de MCP Raptor Player"), &["json"])
@@ -1314,21 +1402,20 @@ fn dialogo_de_listas(ventana: &slint::Weak<VentanaPrincipal>, titulo: &str) -> r
     dialogo
 }
 
-fn avisar_error(ventana: &slint::Weak<VentanaPrincipal>, titulo: &str, mensaje: &str) {
-    let mut dialogo = rfd::MessageDialog::new()
-        .set_level(rfd::MessageLevel::Error)
-        .set_title(titulo)
-        .set_description(mensaje)
-        .set_buttons(rfd::MessageButtons::Ok);
-    if let Some(ventana) = ventana.upgrade() {
-        dialogo = dialogo.set_parent(&ventana.window().window_handle());
-    }
-    dialogo.show();
+async fn avisar_error(ventana: &slint::Weak<VentanaPrincipal>, titulo: &str, mensaje: &str) {
+    let dialogo = dialogos::Pregunta::new(
+        &ventana,
+        dialogos::Nivel::Error,
+        titulo,
+        mensaje,
+        dialogos::Botones::Aceptar,
+    );
+    dialogo.show().await;
 }
 
 /// Guarda la lista con su nombre o, si no tiene (o `como`), pide uno.
 /// Devuelve si quedo guardada.
-fn guardar_lista_con_dialogo(ventana: &slint::Weak<VentanaPrincipal>, como: bool) -> bool {
+async fn guardar_lista_con_dialogo(ventana: &slint::Weak<VentanaPrincipal>, como: bool) -> bool {
     let mut destino = None;
     con_controlador(|c| destino = c.archivo_de_lista.clone().filter(|_| !como));
     let destino = match destino {
@@ -1340,7 +1427,7 @@ fn guardar_lista_con_dialogo(ventana: &slint::Weak<VentanaPrincipal>, como: bool
                     nombre = nombre_de_archivo(actual);
                 }
             });
-            match dialogo_de_listas(ventana, &tr!("Guardar lista como")).set_file_name(&nombre).save_file() {
+            match dialogos::ruta(dialogo_de_listas(ventana, &tr!("Guardar lista como")).set_file_name(&nombre).save_file().await) {
                 Some(destino) if destino.extension().is_none() => destino.with_extension("json"),
                 Some(destino) => destino,
                 None => return false,
@@ -1352,14 +1439,14 @@ fn guardar_lista_con_dialogo(ventana: &slint::Weak<VentanaPrincipal>, como: bool
     match resultado {
         Ok(_) => true,
         Err(error) => {
-            avisar_error(ventana, &tr!("Guardar lista"), &error);
+            avisar_error(ventana, &tr!("Guardar lista"), &error).await;
             false
         }
     }
 }
 
 /// Carga una lista; si la actual tiene cambios sin guardar, primero pregunta.
-fn cargar_lista_con_dialogo(ventana: &slint::Weak<VentanaPrincipal>) {
+async fn cargar_lista_con_dialogo(ventana: &slint::Weak<VentanaPrincipal>) {
     let mut admitida = false;
     con_controlador(|c| admitida = c.admitida_o_avisar(OperacionSobreLaSecuencia::CargarLista));
     if !admitida {
@@ -1368,91 +1455,91 @@ fn cargar_lista_con_dialogo(ventana: &slint::Weak<VentanaPrincipal>) {
     let mut modificada = false;
     con_controlador(|c| modificada = c.lista_modificada() && !c.lista.esta_vacia());
     if modificada {
-        let mut dialogo = rfd::MessageDialog::new()
-            .set_level(rfd::MessageLevel::Warning)
-            .set_title(&tr!("Cargar lista"))
-            .set_description(&tr!("La lista actual tiene cambios sin guardar. ¿Guardarla antes de cargar otra?"))
-            .set_buttons(rfd::MessageButtons::YesNoCancel);
-        if let Some(ventana) = ventana.upgrade() {
-            dialogo = dialogo.set_parent(&ventana.window().window_handle());
-        }
-        match dialogo.show() {
-            rfd::MessageDialogResult::Yes => {
-                if !guardar_lista_con_dialogo(ventana, false) {
+        let dialogo = dialogos::Pregunta::new(
+        &ventana,
+        dialogos::Nivel::Advertencia,
+        &tr!("Cargar lista"),
+        &tr!("La lista actual tiene cambios sin guardar. ¿Guardarla antes de cargar otra?"),
+        dialogos::Botones::SiNoCancelar,
+    );
+        match dialogo.show().await {
+            dialogos::Respuesta::Si => {
+                if !guardar_lista_con_dialogo(ventana, false).await {
                     return;
                 }
             }
-            rfd::MessageDialogResult::No => {}
+            dialogos::Respuesta::No => {}
             _ => return,
         }
     }
-    let Some(archivo) = dialogo_de_listas(ventana, &tr!("Cargar lista")).pick_file() else {
+    let Some(archivo) = dialogos::ruta(dialogo_de_listas(ventana, &tr!("Cargar lista")).pick_file().await) else {
         return;
     };
     let mut resultado = Ok(String::new());
     con_controlador(|c| resultado = c.cargar_lista_desde(&archivo));
     if let Err(error) = resultado {
-        avisar_error(ventana, &tr!("Cargar lista"), &error);
+        avisar_error(ventana, &tr!("Cargar lista"), &error).await;
     }
 }
 
-/// Pregunta si salir del modo AL AIRE y pasar a EDITOR: despues de Detener
-/// al aire (`detenida`) o al pulsar el boton rojo AL AIRE. Si no, sigue al
-/// aire.
-fn preguntar_si_salir_del_aire(ventana: &slint::Weak<VentanaPrincipal>, detenida: bool) {
-    let (titulo, pregunta) = if detenida {
-        (
-            tr!("Reproduccion detenida"),
-            tr!("La reproducción se detuvo en modo AL AIRE. ¿Salir del modo AL AIRE y pasar a modo EDITOR?\n\nSí: todos los comandos quedan habilitados.\nNo: sigue AL AIRE para cuando se vuelva a reproducir."),
-        )
-    } else {
-        (
-            tr!("Modo AL AIRE"),
-            tr!("¿Salir del modo AL AIRE y pasar a modo EDITOR?\n\nSí: todos los comandos quedan habilitados.\nNo: sigue AL AIRE."),
-        )
-    };
-    let mut dialogo = rfd::MessageDialog::new()
-        .set_level(rfd::MessageLevel::Info)
-        .set_title(&titulo)
-        .set_description(pregunta)
-        .set_buttons(rfd::MessageButtons::YesNo);
-    if let Some(ventana) = ventana.upgrade() {
-        dialogo = dialogo.set_parent(&ventana.window().window_handle());
-    }
-    let salir = dialogo.show() == rfd::MessageDialogResult::Yes;
+/// Quita las tandas encoladas despues de confirmar, diciendo cuantas son.
+async fn quitar_tandas_con_confirmacion(ventana: &slint::Weak<VentanaPrincipal>) {
+    let mut cuantas = None;
     con_controlador(|c| {
-        // Si mientras tanto volvio a sonar o ya se cambio el modo, no se toca.
-        if !c.modo_de_operacion().al_aire() {
+        if let Err(aviso) = c.admitida(OperacionSobreLaSecuencia::QuitarTandas) {
+            c.mostrar_estado(&aviso);
             return;
         }
-        if salir {
-            c.cambiar_modo_de_operacion(ModoDeOperacion::Editor);
-        } else {
-            c.mostrar_estado(&tr!("Sigue en modo AL AIRE"));
+        let bloques = c.bloques_de_tanda();
+        if bloques.is_empty() {
+            c.mostrar_estado(&tr!("No hay tandas encoladas en la lista"));
+            return;
         }
+        let avisos = bloques.iter().map(|&(desde, hasta)| hasta - desde - 1).sum::<usize>();
+        cuantas = Some((bloques.len(), avisos));
     });
+    let Some((tandas, avisos)) = cuantas else { return };
+    let respuesta = dialogos::Pregunta::new(
+        ventana,
+        dialogos::Nivel::Advertencia,
+        tr!("Quitar las tandas encoladas"),
+        tr!(
+            "¿Quitar de la lista {tandas} tanda(s) encolada(s) ({avisos} aviso(s))?\n\nLa que está sonando queda. Los avisos de órdenes que no sonaron se reponen en la próxima tanda al aire.",
+            tandas = tandas,
+            avisos = avisos
+        ),
+        dialogos::Botones::SiNo,
+    )
+    .show()
+    .await;
+    if respuesta == dialogos::Respuesta::Si {
+        con_controlador(|c| {
+            if let Err(aviso) = c.quitar_tandas_encoladas() {
+                c.mostrar_estado(&aviso);
+            }
+        });
+    }
 }
 
 /// Vacia la lista despues de confirmar: no se puede deshacer.
-fn limpiar_con_confirmacion(ventana: &slint::Weak<VentanaPrincipal>) {
+async fn limpiar_con_confirmacion(ventana: &slint::Weak<VentanaPrincipal>) {
     let mut cuantas = None;
     con_controlador(|c| {
         if c.lista.esta_vacia() {
-            c.mostrar_estado(&tr!("La lista esta vacia"));
+            c.mostrar_estado(&tr!("La lista está vacía"));
         } else if c.admitida_o_avisar(OperacionSobreLaSecuencia::Limpiar) {
             cuantas = Some(c.lista.tamano());
         }
     });
     let Some(cuantas) = cuantas else { return };
-    let mut dialogo = rfd::MessageDialog::new()
-        .set_level(rfd::MessageLevel::Warning)
-        .set_title(&tr!("Limpiar la lista"))
-        .set_description(tr!("¿Quitar las {} pistas de la lista y detener la reproducción? No se puede deshacer (los archivos y sus datos guardados no se borran).", cuantas))
-        .set_buttons(rfd::MessageButtons::YesNo);
-    if let Some(ventana) = ventana.upgrade() {
-        dialogo = dialogo.set_parent(&ventana.window().window_handle());
-    }
-    if dialogo.show() == rfd::MessageDialogResult::Yes {
+    let dialogo = dialogos::Pregunta::new(
+        &ventana,
+        dialogos::Nivel::Advertencia,
+        &tr!("Limpiar la lista"),
+        tr!("¿Quitar las {} pistas de la lista y detener la reproducción? No se puede deshacer (los archivos y sus datos guardados no se borran).", cuantas),
+        dialogos::Botones::SiNo,
+    );
+    if dialogo.show().await == dialogos::Respuesta::Si {
         con_controlador(Controlador::limpiar_lista);
     }
 }
@@ -1460,7 +1547,7 @@ fn limpiar_con_confirmacion(ventana: &slint::Weak<VentanaPrincipal>) {
 /// Quita las pistas de esas posiciones; si son mas de una, pide confirmacion.
 /// La que suena no se quita y, si hay marcadores de bloque entre temas, la
 /// primera vez solo se quitan los marcadores.
-fn quitar_con_confirmacion(ventana: &slint::Weak<VentanaPrincipal>, posiciones: Vec<usize>) {
+async fn quitar_con_confirmacion(ventana: &slint::Weak<VentanaPrincipal>, posiciones: Vec<usize>) {
     let mut por_quitar = (Vec::new(), false);
     con_controlador(|c| por_quitar = c.preparar_quitar(&posiciones));
     let (posiciones, quedo_la_que_suena) = por_quitar;
@@ -1473,29 +1560,28 @@ fn quitar_con_confirmacion(ventana: &slint::Weak<VentanaPrincipal>, posiciones: 
         return;
     }
     if posiciones.len() > 1 {
-        let mut dialogo = rfd::MessageDialog::new()
-            .set_level(rfd::MessageLevel::Warning)
-            .set_title(&tr!("Quitar de la lista"))
-            .set_description(tr!("¿Quitar {} pistas de la lista? Los archivos y sus datos guardados no se borran.", posiciones.len()))
-            .set_buttons(rfd::MessageButtons::YesNo);
-        if let Some(ventana) = ventana.upgrade() {
-            dialogo = dialogo.set_parent(&ventana.window().window_handle());
-        }
-        if dialogo.show() != rfd::MessageDialogResult::Yes {
+        let dialogo = dialogos::Pregunta::new(
+        &ventana,
+        dialogos::Nivel::Advertencia,
+        &tr!("Quitar de la lista"),
+        tr!("¿Quitar {} pistas de la lista? Los archivos y sus datos guardados no se borran.", posiciones.len()),
+        dialogos::Botones::SiNo,
+    );
+        if dialogo.show().await != dialogos::Respuesta::Si {
             return;
         }
     }
     con_controlador(|c| {
         c.quitar_posiciones(&posiciones);
         if quedo_la_que_suena {
-            c.mostrar_estado(&tr!("Se quitaron {} pista(s); la que suena quedo en la lista ({} pista(s))", posiciones.len(), c.lista.tamano()));
+            c.mostrar_estado(&tr!("Se quitaron {} pista(s); la que suena quedó en la lista ({} pista(s))", posiciones.len(), c.lista.tamano()));
         }
     });
 }
 
 /// Pregunta si descatalogar la pista de esa fila y, si se confirma, la quita
 /// de la lista y borra sus datos guardados.
-fn descatalogar_con_dialogo(ventana: &slint::Weak<VentanaPrincipal>, indice: usize) {
+async fn descatalogar_con_dialogo(ventana: &slint::Weak<VentanaPrincipal>, indice: usize) {
     let mut elegida = None;
     con_controlador(|c| {
         elegida = c.lista.pista_en(indice).cloned().map(|pista| {
@@ -1510,36 +1596,35 @@ fn descatalogar_con_dialogo(ventana: &slint::Weak<VentanaPrincipal>, indice: usi
         con_controlador(|c| c.mostrar_estado(&motivo));
         return;
     }
-    let mut dialogo = rfd::MessageDialog::new()
-        .set_level(rfd::MessageLevel::Warning)
-        .set_title("Descatalogar")
-        .set_description(format!(
+    let dialogo = dialogos::Pregunta::new(
+        &ventana,
+        dialogos::Nivel::Advertencia,
+        "Descatalogar",
+        format!(
             "{tema}\n{}\n\nSe quitara de la lista y se borraran sus datos guardados: puntos de mezcla, \
              overlay, titulo, artista, genero, ranking, BPM y ultima reproduccion. El archivo de audio no se borra.\n\n\
              ¿Descatalogar este tema?",
             pista.archivo().display()
-        ))
-        .set_buttons(rfd::MessageButtons::YesNo);
-    if let Some(ventana) = ventana.upgrade() {
-        dialogo = dialogo.set_parent(&ventana.window().window_handle());
-    }
-    if dialogo.show() == rfd::MessageDialogResult::Yes {
+        ),
+        dialogos::Botones::SiNo,
+    );
+    if dialogo.show().await == dialogos::Respuesta::Si {
         con_controlador(|c| c.descatalogar(&pista));
     }
 }
 
 /// Valida la lista: ofrece quitar los archivos que ya no existen y despues
 /// pregunta, uno por uno, si quitar cada tema repetido.
-fn validar_lista_con_dialogos(ventana: &slint::Weak<VentanaPrincipal>) {
+async fn validar_lista_con_dialogos(ventana: &slint::Weak<VentanaPrincipal>) {
     let mut faltantes = Vec::new();
     con_controlador(|c| faltantes = c.pistas_faltantes());
     let mut quitadas_por_faltar = 0;
-    if !faltantes.is_empty() && confirmar_quitar_faltantes(ventana, &faltantes) {
+    if !faltantes.is_empty() && confirmar_quitar_faltantes(ventana, &faltantes).await {
         con_controlador(|c| quitadas_por_faltar = c.quitar_pistas(&faltantes));
     }
     let mut duplicados = Vec::new();
     con_controlador(|c| duplicados = c.temas_repetidos(&HashSet::new(), false, &HashMap::new()));
-    let revision = preguntar_por_duplicados(ventana, &duplicados, false);
+    let revision = preguntar_por_duplicados(ventana, &duplicados, false).await;
     let archivos = match faltantes.len() {
         0 => tr!("todos los archivos existen"),
         cantidad => tr!("{cantidad} archivo(s) inexistente(s), {quitadas_por_faltar} quitado(s)", cantidad = cantidad, quitadas_por_faltar = quitadas_por_faltar),
@@ -1548,7 +1633,7 @@ fn validar_lista_con_dialogos(ventana: &slint::Weak<VentanaPrincipal>) {
         0 => tr!("sin temas repetidos"),
         cantidad => tr!("{cantidad} tema(s) repetido(s), {} quitado(s)", revision.quitados, cantidad = cantidad),
     };
-    let cancelada = if revision.cancelada { tr!(" (revision cancelada)") } else { String::new() };
+    let cancelada = if revision.cancelada { tr!(" (revisión cancelada)") } else { String::new() };
     let mensaje = tr!("Lista validada: {archivos}; {repetidos}{cancelada}", archivos = archivos, repetidos = repetidos, cancelada = cancelada);
     con_controlador(|c| c.mostrar_estado(&mensaje));
 }
@@ -1558,12 +1643,12 @@ fn validar_lista_con_dialogos(ventana: &slint::Weak<VentanaPrincipal>) {
 /// Agregar una carpeta con sus subcarpetas: se elige la carpeta, se recorre
 /// en otro hilo (puede ser grande o estar en la red) y se pide confirmacion
 /// con lo que se encontro antes de agregar.
-fn agregar_carpeta_con_dialogo(ventana: &slint::Weak<VentanaPrincipal>) {
-    let mut dialogo = rfd::FileDialog::new().set_title(&tr!("Carpeta para agregar a la lista (con sus subcarpetas)"));
+async fn agregar_carpeta_con_dialogo(ventana: &slint::Weak<VentanaPrincipal>) {
+    let mut dialogo = rfd::AsyncFileDialog::new().set_title(&tr!("Carpeta para agregar a la lista (con sus subcarpetas)"));
     if let Some(principal) = ventana.upgrade() {
         dialogo = dialogo.set_parent(&principal.window().window_handle());
     }
-    let Some(carpeta) = dialogo.pick_folder() else {
+    let Some(carpeta) = dialogos::ruta(dialogo.pick_folder().await) else {
         return;
     };
     con_controlador(|c| c.mostrar_estado(&tr!("Buscando archivos de audio en {} y sus subcarpetas...", carpeta.display())));
@@ -1571,7 +1656,9 @@ fn agregar_carpeta_con_dialogo(ventana: &slint::Weak<VentanaPrincipal>) {
     let lanzado = std::thread::Builder::new().name("recorrido-de-carpeta".into()).spawn(move || {
         fijar_prioridad_del_hilo_actual(PrioridadDeHilo::Fondo);
         let encontrados = audios_de_carpeta(&carpeta, true);
-        let _ = slint::invoke_from_event_loop(move || confirmar_y_agregar_carpeta(&ventana, &carpeta, encontrados));
+        let _ = slint::invoke_from_event_loop(move || {
+            dialogos::sin_bloquear(async move { confirmar_y_agregar_carpeta(&ventana, &carpeta, encontrados).await });
+        });
     });
     if let Err(error) = lanzado {
         mostrar_error(&tr!("No se pudo recorrer la carpeta: {error}", error = error));
@@ -1579,7 +1666,7 @@ fn agregar_carpeta_con_dialogo(ventana: &slint::Weak<VentanaPrincipal>) {
 }
 
 /// Muestra lo que se encontro en la carpeta y, si se confirma, lo agrega.
-fn confirmar_y_agregar_carpeta(
+async fn confirmar_y_agregar_carpeta(
     ventana: &slint::Weak<VentanaPrincipal>,
     carpeta: &Path,
     encontrados: std::io::Result<AudiosDeCarpeta>,
@@ -1597,33 +1684,38 @@ fn confirmar_y_agregar_carpeta(
         0 => String::new(),
         cantidad => tr!("\n\n{cantidad} subcarpeta(s) no se pudieron leer y se saltearon.", cantidad = cantidad),
     };
-    let mut dialogo = rfd::MessageDialog::new().set_title(&tr!("Agregar carpeta"));
-    if let Some(principal) = ventana.upgrade() {
-        dialogo = dialogo.set_parent(&principal.window().window_handle());
-    }
+    let titulo = tr!("Agregar carpeta");
     if encontrados.archivos.is_empty() {
         con_controlador(|c| c.mostrar_estado(&tr!("No hay archivos de audio en {}", carpeta.display())));
-        dialogo
-            .set_level(rfd::MessageLevel::Info)
-            .set_description(tr!("No se encontraron archivos de audio en {} ni en sus {subcarpetas} subcarpeta(s).{ilegibles}", carpeta.display(), subcarpetas = subcarpetas, ilegibles = ilegibles))
-            .set_buttons(rfd::MessageButtons::Ok)
-            .show();
+        dialogos::Pregunta::new(
+            ventana,
+            dialogos::Nivel::Informacion,
+            &titulo,
+            tr!("No se encontraron archivos de audio en {} ni en sus {subcarpetas} subcarpeta(s).{ilegibles}", carpeta.display(), subcarpetas = subcarpetas, ilegibles = ilegibles),
+            dialogos::Botones::Aceptar,
+        )
+        .show()
+        .await;
         return;
     }
-    let confirmado = dialogo
-        .set_level(rfd::MessageLevel::Info)
-        .set_description(format!(
+    let confirmado = dialogos::Pregunta::new(
+        ventana,
+        dialogos::Nivel::Informacion,
+        &titulo,
+        format!(
             "Se encontraron {} archivo(s) de audio en {} y sus {subcarpetas} subcarpeta(s).{ilegibles}\n\n\
              Se insertan despues de la pista seleccionada (o al final de la lista), carpeta por carpeta y por \
              nombre. Los que ya estan en la lista se omiten y los de tipo Efecto quedan afuera.\n\n¿Agregarlos?",
             encontrados.archivos.len(),
             carpeta.display()
-        ))
-        .set_buttons(rfd::MessageButtons::YesNo)
-        .show()
-        == rfd::MessageDialogResult::Yes;
+        ),
+        dialogos::Botones::SiNo,
+    )
+    .show()
+    .await
+        == dialogos::Respuesta::Si;
     if !confirmado {
-        con_controlador(|c| c.mostrar_estado(&tr!("No se agrego la carpeta")));
+        con_controlador(|c| c.mostrar_estado(&tr!("No se agregó la carpeta")));
         return;
     }
     let origen = format!(" de {}", carpeta.display());
@@ -1643,14 +1735,16 @@ fn revisar_duplicados_agregados(ventana: slint::Weak<VentanaPrincipal>, nuevas: 
             .filter_map(|pista| Some((pista.archivo().to_path_buf(), Decodificador::etiquetas(pista.archivo()).ok()?)))
             .collect();
         let _ = slint::invoke_from_event_loop(move || {
-            let nuevas: HashSet<Pista> = nuevas.into_iter().collect();
-            let mut duplicados = Vec::new();
-            con_controlador(|c| duplicados = c.temas_repetidos(&nuevas, true, &etiquetas));
-            let revision = preguntar_por_duplicados(&ventana, &duplicados, true);
-            if revision.encontrados > 0 {
-                let mensaje = tr!("{} tema(s) agregado(s) ya estaban en la lista; {} quitado(s)", revision.encontrados, revision.quitados);
-                con_controlador(|c| c.mostrar_estado(&mensaje));
-            }
+            dialogos::sin_bloquear(async move {
+                let nuevas: HashSet<Pista> = nuevas.into_iter().collect();
+                let mut duplicados = Vec::new();
+                con_controlador(|c| duplicados = c.temas_repetidos(&nuevas, true, &etiquetas));
+                let revision = preguntar_por_duplicados(&ventana, &duplicados, true).await;
+                if revision.encontrados > 0 {
+                    let mensaje = tr!("{} tema(s) agregado(s) ya estaban en la lista; {} quitado(s)", revision.encontrados, revision.quitados);
+                    con_controlador(|c| c.mostrar_estado(&mensaje));
+                }
+            });
         });
     });
     if let Err(error) = lanzado {
@@ -1666,7 +1760,7 @@ struct RevisionDeDuplicados {
 }
 
 /// Pregunta por cada tema repetido si quitar la copia; Cancelar termina.
-fn preguntar_por_duplicados(
+async fn preguntar_por_duplicados(
     ventana: &slint::Weak<VentanaPrincipal>,
     duplicados: &[Duplicado],
     al_agregar: bool,
@@ -1678,21 +1772,20 @@ fn preguntar_por_duplicados(
         // Una de las dos ya se quito al responder por otra copia.
         let Some(descripcion) = descripcion else { continue };
         revision.encontrados += 1;
-        let mut dialogo = rfd::MessageDialog::new()
-            .set_level(rfd::MessageLevel::Warning)
-            .set_title(&tr!("Tema repetido"))
-            .set_description(descripcion)
-            .set_buttons(rfd::MessageButtons::YesNoCancel);
-        if let Some(ventana) = ventana.upgrade() {
-            dialogo = dialogo.set_parent(&ventana.window().window_handle());
-        }
-        match dialogo.show() {
-            rfd::MessageDialogResult::Yes => {
+        let dialogo = dialogos::Pregunta::new(
+        &ventana,
+        dialogos::Nivel::Advertencia,
+        &tr!("Tema repetido"),
+        descripcion,
+        dialogos::Botones::SiNoCancelar,
+    );
+        match dialogo.show().await {
+            dialogos::Respuesta::Si => {
                 let mut quitadas = 0;
                 con_controlador(|c| quitadas = c.quitar_pistas(std::slice::from_ref(&duplicado.quitar)));
                 revision.quitados += quitadas;
             }
-            rfd::MessageDialogResult::No => {}
+            dialogos::Respuesta::No => {}
             _ => {
                 revision.cancelada = true;
                 break;
@@ -1703,22 +1796,21 @@ fn preguntar_por_duplicados(
 }
 
 /// Pregunta si quitar de la lista los archivos que ya no existen.
-fn confirmar_quitar_faltantes(ventana: &slint::Weak<VentanaPrincipal>, faltantes: &[Pista]) -> bool {
+async fn confirmar_quitar_faltantes(ventana: &slint::Weak<VentanaPrincipal>, faltantes: &[Pista]) -> bool {
     const MOSTRADOS: usize = 15;
     let mut detalle: Vec<String> =
         faltantes.iter().take(MOSTRADOS).map(|pista| pista.archivo().display().to_string()).collect();
     if faltantes.len() > MOSTRADOS {
-        detalle.push(tr!("... y {} mas", faltantes.len() - MOSTRADOS));
+        detalle.push(tr!("... y {} más", faltantes.len() - MOSTRADOS));
     }
-    let mut dialogo = rfd::MessageDialog::new()
-        .set_level(rfd::MessageLevel::Warning)
-        .set_title(&tr!("Archivos inexistentes"))
-        .set_description(tr!("{} archivo(s) de la lista ya no existe(n):\n\n{}\n\n¿Quitarlos de la lista?", faltantes.len(), detalle.join("\n")))
-        .set_buttons(rfd::MessageButtons::YesNo);
-    if let Some(ventana) = ventana.upgrade() {
-        dialogo = dialogo.set_parent(&ventana.window().window_handle());
-    }
-    dialogo.show() == rfd::MessageDialogResult::Yes
+    let dialogo = dialogos::Pregunta::new(
+        &ventana,
+        dialogos::Nivel::Advertencia,
+        &tr!("Archivos inexistentes"),
+        tr!("{} archivo(s) de la lista ya no existe(n):\n\n{}\n\n¿Quitarlos de la lista?", faltantes.len(), detalle.join("\n")),
+        dialogos::Botones::SiNo,
+    );
+    dialogo.show().await == dialogos::Respuesta::Si
 }
 
 /// Pistas que cambian de orden al mezclar u ordenar: toda la lista o el
@@ -2060,6 +2152,7 @@ impl Controlador {
         ventana.set_editor_centrado(self.repositorio_de_preferencias.editor_centrado());
         ventana.set_ocultar_textos(self.repositorio_de_preferencias.ocultar_textos());
         ventana.set_caratulas_de_internet(self.repositorio_de_preferencias.caratulas_de_internet());
+        ventana.set_tandas_solo_al_aire(self.repositorio_de_preferencias.tandas_solo_al_aire());
         ventana.set_ver_onda(self.repositorio_de_preferencias.ver_onda());
         ventana.set_controles_visibles(self.repositorio_de_preferencias.controles_visibles());
         ventana.set_ajustes_de_efectos_visibles(self.repositorio_de_preferencias.ajustes_de_efectos_visibles());
@@ -2285,7 +2378,7 @@ impl Controlador {
         // Un aviso de una orden que salio cortado se repone hoy.
         if let Some(orden) = origen.orden.filter(|_| !completa) {
             self.agregar_reposicion(&orden, pista.archivo().to_path_buf());
-            self.mostrar_estado(&tr!("El aviso de la orden «{orden}» salio cortado: se repone en la proxima tanda posible", orden = orden));
+            self.mostrar_estado(&tr!("El aviso de la orden «{orden}» salió cortado: se repone en la próxima tanda posible", orden = orden));
         }
     }
 
@@ -2390,7 +2483,7 @@ impl Controlador {
         self.refrescar_titulo();
         self.refrescar_interfaz();
         let nombre = self.archivo_de_lista.as_deref().map_or_else(String::new, |lista| format!(" ({})", nombre_de_archivo(lista)));
-        let mut mensaje = tr!("Se recupero la lista anterior{nombre}: {} pista(s)", self.lista.tamano(), nombre = nombre);
+        let mut mensaje = tr!("Se recuperó la lista anterior{nombre}: {} pista(s)", self.lista.tamano(), nombre = nombre);
         if faltan > 0 {
             mensaje.push_str(&tr!(" ({faltan} archivo(s) ya no existen)", faltan = faltan));
         }
@@ -2408,6 +2501,27 @@ impl Controlador {
         self.refrescar_titulo();
     }
 
+    /// La lista como se guarda con nombre: sin las tandas que encolo la pauta
+    /// (son de la emision, no de la programacion musical). La actual, si
+    /// estaba en una tanda, pasa a la primera que sigue fuera de ella.
+    fn lista_sin_tandas(&self) -> ListaGuardada {
+        let en_tanda = self.posiciones_en_tandas();
+        let queda = |indice: usize| !en_tanda.get(indice).copied().unwrap_or(false);
+        let pistas: Vec<PathBuf> =
+            self.lista.pistas().iter().enumerate().filter(|(indice, _)| queda(*indice)).map(|(_, pista)| pista.archivo().to_path_buf()).collect();
+        let actual = self.lista.indice_actual().and_then(|actual| {
+            let primera = (actual..self.lista.tamano()).find(|&indice| queda(indice))?;
+            Some((0..primera).filter(|&indice| queda(indice)).count())
+        });
+        ListaGuardada { pistas, actual, repetir: self.lista.repite() }
+    }
+
+    /// Las pistas de la lista sin las tandas encoladas.
+    fn pistas_sin_tandas(&self) -> Vec<Pista> {
+        let en_tanda = self.posiciones_en_tandas();
+        self.lista.pistas().iter().enumerate().filter(|(indice, _)| !en_tanda[*indice]).map(|(_, pista)| pista.clone()).collect()
+    }
+
     fn lista_para_guardar(&self) -> ListaGuardada {
         ListaGuardada {
             pistas: self.lista.pistas().iter().map(|pista| pista.archivo().to_path_buf()).collect(),
@@ -2419,7 +2533,8 @@ impl Controlador {
     /// Si la lista cambio desde que se cargo o se guardo con nombre (una
     /// lista sin nombre y no vacia cuenta como cambiada).
     pub fn lista_modificada(&self) -> bool {
-        self.lista.pistas() != self.contenido_guardado.as_slice()
+        // Las tandas encoladas no cuentan: no se guardan con la lista.
+        self.pistas_sin_tandas() != self.contenido_guardado
     }
 
     /// Nombre de la lista en el titulo de la ventana, con * si hay cambios.
@@ -2493,8 +2608,8 @@ impl Controlador {
 
     /// Guarda la lista con ese nombre; queda como la lista abierta.
     pub fn guardar_lista_en(&mut self, archivo: &Path) -> Result<String, String> {
-        escribir_lista(archivo, &self.lista_para_guardar())?;
-        self.contenido_guardado = self.lista.pistas().to_vec();
+        escribir_lista(archivo, &self.lista_sin_tandas())?;
+        self.contenido_guardado = self.pistas_sin_tandas();
         self.archivo_de_lista = Some(archivo.to_path_buf());
         self.repositorio_de_preferencias.guardar_ultima_lista(Some(archivo));
         self.refrescar_titulo();
@@ -2506,7 +2621,7 @@ impl Controlador {
     /// Lleva el selector a la pista que suena y la deja a la vista.
     fn ir_a_pista_actual(&mut self) {
         let Some(indice) = self.lista.indice_actual().filter(|_| self.gestor.hay_pista_cargada()) else {
-            self.mostrar_estado(&tr!("No hay una pista en reproduccion"));
+            self.mostrar_estado(&tr!("No hay una pista en reproducción"));
             return;
         };
         self.seleccionar_solo(indice);
@@ -2541,11 +2656,11 @@ impl Controlador {
             }
             AccionDeHoja::Agregar => {
                 let hoja = repositorio.agregar_hoja();
-                tr!("Se agrego la hoja de efectos {}.", hoja + 1)
+                tr!("Se agregó la hoja de efectos {}.", hoja + 1)
             }
             AccionDeHoja::Quitar(hoja) => {
                 repositorio.quitar_hoja(hoja)?;
-                tr!("Se quito la hoja {}; quedan {}.", hoja + 1, repositorio.cantidad_de_hojas())
+                tr!("Se quitó la hoja {}; quedan {}.", hoja + 1, repositorio.cantidad_de_hojas())
             }
             AccionDeHoja::Renombrar(hoja, nombre) => {
                 let hoja = hoja.unwrap_or(repositorio.hoja_actual());
@@ -2599,7 +2714,7 @@ impl Controlador {
             texto.push_str(&tr!("  ·  Restante {}", formatear_duracion(restante)));
         }
         if sin_duracion > 0 {
-            texto.push_str(&tr!("  (+{sin_duracion} sin duracion)", sin_duracion = sin_duracion));
+            texto.push_str(&tr!("  (+{sin_duracion} sin duración)", sin_duracion = sin_duracion));
         }
         self.con_ventana(|ventana| ventana.set_total_de_lista(texto.into()));
     }
@@ -2660,7 +2775,7 @@ impl Controlador {
     /// una posicion arriba (-1) o abajo (+1); la seleccion las sigue.
     fn mover_seleccionada(&mut self, desplazamiento: i32) {
         if self.seleccion.is_empty() {
-            self.mostrar_estado(&tr!("Seleccione una o mas pistas para moverlas"));
+            self.mostrar_estado(&tr!("Seleccione una o más pistas para moverlas"));
             return;
         }
         if !self.admitida_o_avisar(OperacionSobreLaSecuencia::Mover(self.seleccion.len())) {
@@ -2669,7 +2784,7 @@ impl Controlador {
         let abajo = desplazamiento > 0;
         let posiciones: Vec<usize> = self.seleccion.iter().copied().collect();
         let Some(nuevas) = self.lista.desplazar(&posiciones, abajo) else {
-            self.mostrar_estado(&if abajo { tr!("Ya esta al final de la lista") } else { tr!("Ya esta al principio de la lista") });
+            self.mostrar_estado(&if abajo { tr!("Ya está al final de la lista") } else { tr!("Ya está al principio de la lista") });
             return;
         };
         let correr = |posicion: usize| if abajo { posicion + 1 } else { posicion - 1 };
@@ -2696,7 +2811,7 @@ impl Controlador {
     /// final de la actual se mezcla con ella. Lo demas sigue en su orden.
     pub fn encolar_como_siguiente(&mut self, indice: usize) -> Result<String, String> {
         let pista = self.lista.pista_en(indice).cloned().ok_or_else(|| {
-            tr!("Posicion fuera de la lista (1 a {}).", self.lista.tamano())
+            tr!("Posición fuera de la lista (1 a {}).", self.lista.tamano())
         })?;
         if es_marcador(pista.archivo()) {
             return Err(tr!("Los marcadores de bloque fijo no se encolan.").into());
@@ -2723,7 +2838,7 @@ impl Controlador {
             Some(saliente) if suena_sin_mezcla(&self.repositorio_de_canciones, saliente)
                 || suena_sin_mezcla(&self.repositorio_de_canciones, &pista) => tr!("sin mezcla (no es un Tema)"),
             Some(_) if self.gestor.hay_pista_cargada() => tr!("mezclada con el final de la actual"),
-            _ => tr!("a continuacion"),
+            _ => tr!("a continuación"),
         };
         let mensaje = if destino == indice {
             tr!("{nombre} ya es la siguiente: suena {como}", nombre = nombre, como = como)
@@ -2738,7 +2853,7 @@ impl Controlador {
     pub fn mover_pista(&mut self, desde: usize, hasta: usize) -> Result<String, String> {
         let tamano = self.lista.tamano();
         if !self.lista.mover(desde, hasta) {
-            return Err(tr!("Posicion fuera de la lista (1 a {tamano}).", tamano = tamano));
+            return Err(tr!("Posición fuera de la lista (1 a {tamano}).", tamano = tamano));
         }
         self.seleccionar_solo(hasta);
         self.guardar_lista();
@@ -2956,7 +3071,7 @@ impl Controlador {
             return;
         }
         log::warn!("Se saltearon pistas cuyo archivo no existe: {}", nombres.join(", "));
-        self.mostrar_estado(&tr!("Se salteo {} porque el archivo no existe (Validar ofrece quitarlo de la lista)", nombres.join(", ")));
+        self.mostrar_estado(&tr!("Se salteó {} porque el archivo no existe (Validar ofrece quitarlo de la lista)", nombres.join(", ")));
     }
 
     /// Precalcula lo que ahorra cada mezcla y lo que falta sonar desde cada
@@ -2989,7 +3104,7 @@ impl Controlador {
         self.pedir_datos_de_mezcla();
         self.refrescar_filas();
         self.mostrar_estado(&if activo {
-            tr!("Crossfade inteligente: saltea silencios, adapta la duracion, usa curvas de potencia y alinea los golpes")
+            tr!("Crossfade inteligente: saltea silencios, adapta la duración, usa curvas de potencia y alinea los golpes")
         } else {
             tr!("Crossfade inteligente desactivado: se mezclan los segundos de intro y outro")
         });
@@ -3039,7 +3154,7 @@ impl Controlador {
         let mensaje = if self.nivelar_volumen() {
             tr!("Nivelar volumen: cada tema se lleva a {}", objetivo.descripcion())
         } else {
-            tr!("Objetivo de nivelacion: {} LUFS (active Nivelar volumen para aplicarlo)", objetivo.lufs())
+            tr!("Objetivo de nivelación: {} LUFS (active Nivelar volumen para aplicarlo)", objetivo.lufs())
         };
         self.mostrar_estado(&mensaje);
     }
@@ -3290,7 +3405,7 @@ impl Controlador {
     pub fn validar_tipo(&self, pista: &Pista, tipo: Option<TipoDeElemento>) -> Result<(), String> {
         self.validar_que_no_sea_el_anuncio_hth(pista)?;
         if tipo.solo_para_la_botonera() && self.lista.indice_de(pista).is_some() {
-            return Err(tr!("{} esta en la lista y el tipo Efecto es solo para la botonera: quitelo de la lista antes de darle ese tipo.", pista.nombre()));
+            return Err(tr!("{} está en la lista y el tipo Efecto es solo para la botonera: quítelo de la lista antes de darle ese tipo.", pista.nombre()));
         }
         Ok(())
     }
@@ -3362,7 +3477,7 @@ impl Controlador {
     fn describir_duplicado(&self, duplicado: &Duplicado, al_agregar: bool) -> Option<String> {
         let describir = |pista: &Pista| -> Option<String> {
             let posicion = self.lista.indice_de(pista)? + 1;
-            let duracion = self.duracion_de(pista).map_or_else(|| tr!("duracion desconocida").into(), formatear_duracion);
+            let duracion = self.duracion_de(pista).map_or_else(|| tr!("duración desconocida").into(), formatear_duracion);
             Some(format!("# {posicion}  {}  ({duracion})", pista.archivo().display()))
         };
         let (conservar, quitar) = (describir(&duplicado.conservar)?, describir(&duplicado.quitar)?);
@@ -3370,11 +3485,11 @@ impl Controlador {
         let titulo = ficha.and_then(|ficha| ficha.titulo.clone()).unwrap_or_else(|| duplicado.conservar.nombre());
         let artista = ficha.and_then(|ficha| ficha.artista.clone()).map_or_else(String::new, |artista| format!(" de {artista}"));
         let (rotulo_conservar, rotulo_quitar, pregunta) = if al_agregar {
-            (tr!("Ya estaba"), tr!("Recien agregada"), tr!("¿Quitar de la lista la pista recien agregada?"))
+            (tr!("Ya estaba"), tr!("Recién agregada"), tr!("¿Quitar de la lista la pista recién agregada?"))
         } else {
             (tr!("Se conserva"), tr!("Repetida"), tr!("¿Quitar de la lista la pista repetida?"))
         };
-        Some(tr!("\"{titulo}\"{artista} esta mas de una vez en la lista.\n\n{rotulo_conservar}: {conservar}\n{rotulo_quitar}: {quitar}\n\n{pregunta}\n(Cancelar termina la revision.)", titulo = titulo, artista = artista, rotulo_conservar = rotulo_conservar, conservar = conservar, rotulo_quitar = rotulo_quitar, quitar = quitar, pregunta = pregunta))
+        Some(tr!("\"{titulo}\"{artista} está más de una vez en la lista.\n\n{rotulo_conservar}: {conservar}\n{rotulo_quitar}: {quitar}\n\n{pregunta}\n(Cancelar termina la revisión.)", titulo = titulo, artista = artista, rotulo_conservar = rotulo_conservar, conservar = conservar, rotulo_quitar = rotulo_quitar, quitar = quitar, pregunta = pregunta))
     }
 
     /// Inserta en la lista el archivo de un boton de la hoja a la vista. Un
@@ -3390,7 +3505,7 @@ impl Controlador {
         }
         let reservado = self.puede_repetirse(&Pista::new(&archivo), &HashMap::new());
         if self.insertar_pistas(vec![archivo.clone()], None, reservado).is_empty() {
-            self.mostrar_estado(&tr!("{} ya esta en la lista", nombre_de_archivo(&archivo)));
+            self.mostrar_estado(&tr!("{} ya está en la lista", nombre_de_archivo(&archivo)));
         }
     }
 
@@ -3430,7 +3545,7 @@ impl Controlador {
         let quedo_la_que_suena = suena.is_some_and(|actual| posiciones.contains(&actual));
         if quitables.is_empty() {
             if quedo_la_que_suena {
-                self.mostrar_estado(&tr!("La pista que suena no se quita: detengala o pase a otra antes"));
+                self.mostrar_estado(&tr!("La pista que suena no se quita: deténgala o pase a otra antes"));
             }
             return (Vec::new(), false);
         }
@@ -3540,7 +3655,7 @@ impl Controlador {
     /// queda marcada como la proxima del boton Siguiente.
     pub fn seleccionar_posicion(&mut self, indice: usize) -> Result<String, String> {
         if indice >= self.lista.tamano() {
-            return Err(tr!("Posicion {} fuera de la lista (1 a {}).", indice + 1, self.lista.tamano()));
+            return Err(tr!("Posición {} fuera de la lista (1 a {}).", indice + 1, self.lista.tamano()));
         }
         self.seleccionar_solo(indice);
         self.refrescar_filas();
@@ -3649,7 +3764,7 @@ impl Controlador {
         let sonando = self.gestor.esta_reproduciendo() || self.gestor.esta_pausado();
         match self.gestor.pista_actual().filter(|_| self.gestor.hay_pista_cargada()) {
             Some(pista) if !sonando => {
-                texto.push_str(&tr!("Ultima pista: {} (detenida)\n", etiqueta(&self.lista, pista)));
+                texto.push_str(&tr!("Última pista: {} (detenida)\n", etiqueta(&self.lista, pista)));
             }
             Some(pista) => {
                 let total = self.gestor.duracion_total().unwrap_or(0.0);
@@ -3659,31 +3774,31 @@ impl Controlador {
         }
         if self.gestor.hay_transicion_en_curso() {
             match self.gestor.detalle_de_transicion() {
-                "" => texto.push_str(&tr!("Mezcla en curso: si\n")),
+                "" => texto.push_str(&tr!("Mezcla en curso: sí\n")),
                 detalle => texto.push_str(&tr!("Mezcla en curso: {detalle}\n", detalle = detalle)),
             }
         }
         match self.marcador().and_then(|indice| self.lista.pista_en(indice)) {
-            Some(pista) => texto.push_str(&tr!("Proxima con Siguiente (selector): {}\n", etiqueta(&self.lista, pista))),
+            Some(pista) => texto.push_str(&tr!("Próxima con Siguiente (selector): {}\n", etiqueta(&self.lista, pista))),
             None => {
                 let natural = self.lista.indice_siguiente(self.lista.indice_actual()).and_then(|i| self.lista.pista_en(i));
                 let natural = natural.map_or_else(|| "ninguna".to_string(), |pista| etiqueta(&self.lista, pista));
-                texto.push_str(&tr!("Proxima con Siguiente: {natural}\n", natural = natural));
+                texto.push_str(&tr!("Próxima con Siguiente: {natural}\n", natural = natural));
             }
         }
         let visible = self.ventana.upgrade().is_some_and(|ventana| ventana.get_botonera_visible());
         let efecto = self.overlay.ajustes();
         let (total, restante, sin_duracion) = self.totales();
-        texto.push_str(&tr!("Duracion total de la lista: {} | Restante: {}{}\n", formatear_duracion(total), restante.map_or_else(|| "-".into(), formatear_duracion), if sin_duracion > 0 { format!(" ({sin_duracion} pista(s) sin duracion)") } else { String::new() }));
+        texto.push_str(&tr!("Duración total de la lista: {} | Restante: {}{}\n", formatear_duracion(total), restante.map_or_else(|| "-".into(), formatear_duracion), if sin_duracion > 0 { format!(" ({sin_duracion} pista(s) sin duracion)") } else { String::new() }));
         texto.push_str(&tr!("Modo: {}\n", if self.modo_de_operacion().al_aire() { tr!("AL AIRE") } else { tr!("EDITOR") }));
         texto.push_str(&tr!("Volumen: {} % | Fader: {} s | Repetir lista: {} | Pistas en la lista: {}\n", (self.volumen_seleccionado * 100.0).round(), self.fader(), si_no(self.lista.repite()), self.lista.tamano()));
         texto.push_str(&tr!("Crossfade inteligente: {} | Nivelar volumen: {} (a {} LUFS){}\n", si_no(self.crossfade_inteligente()), si_no(self.nivelar_volumen()), self.objetivo_de_sonoridad().lufs(), match self.analisis_pedidos.len() {
                 0 => String::new(),
                 pendientes => tr!(" | Analizando {pendientes} tema(s)", pendientes = pendientes),
             }));
-        texto.push_str(&tr!("Botonera visible: {} | Modo libre: {} | Volumen de los efectos: {:+.1} dB | Bajar la musica durante el efecto: {} | Ajuste inteligente: {} | Musica al {} % (sin ajuste inteligente) | Atenua en: {:.2} s | Recuperacion: {:.1} s\n", si_no(visible), si_no(self.repositorio_de_botonera.modo() == ModoDeOverlay::Libre), efecto.volumen_db, si_no(efecto.atenuar), si_no(efecto.inteligente), (efecto.nivel_de_musica * 100.0).round(), efecto.anticipacion, efecto.recuperacion));
+        texto.push_str(&tr!("Botonera visible: {} | Modo libre: {} | Volumen de los efectos: {:+.1} dB | Bajar la música durante el efecto: {} | Ajuste inteligente: {} | Música al {} % (sin ajuste inteligente) | Atenúa en: {:.2} s | Recuperación: {:.1} s\n", si_no(visible), si_no(self.repositorio_de_botonera.modo() == ModoDeOverlay::Libre), efecto.volumen_db, si_no(efecto.atenuar), si_no(efecto.inteligente), (efecto.nivel_de_musica * 100.0).round(), efecto.anticipacion, efecto.recuperacion));
         if let Some(plan) = self.overlay.ultimo_plan() {
-            texto.push_str(&tr!("Ultimo efecto: {}\n", plan.descripcion()));
+            texto.push_str(&tr!("Último efecto: {}\n", plan.descripcion()));
         }
         let repositorio = &self.repositorio_de_botonera;
         // Numero de la hoja (desde 1) seguido de su nombre propio, si tiene.
@@ -3740,9 +3855,9 @@ impl Controlador {
         let nombre = etiqueta(&self.lista, pista);
         self.quitar_pistas(std::slice::from_ref(pista));
         let mensaje = if self.repositorio_de_canciones.olvidar(pista.archivo()) {
-            tr!("{nombre} descatalogada: se quito de la lista y se borraron sus datos", nombre = nombre)
+            tr!("{nombre} descatalogada: se quitó de la lista y se borraron sus datos", nombre = nombre)
         } else {
-            tr!("{nombre} se quito de la lista (no tenia datos guardados)", nombre = nombre)
+            tr!("{nombre} se quitó de la lista (no tenía datos guardados)", nombre = nombre)
         };
         self.mostrar_estado(&mensaje);
     }
@@ -3756,7 +3871,7 @@ impl Controlador {
         self.limpiar_seleccion();
         self.guardar_lista();
         self.refrescar_interfaz();
-        self.mostrar_estado(&tr!("Lista vacia"));
+        self.mostrar_estado(&tr!("Lista vacía"));
     }
 
     fn clic_en_fila(&mut self, indice: usize, control: bool, mayusculas: bool) {
@@ -3795,7 +3910,7 @@ impl Controlador {
             0 => tr!("sin mezcla"),
             segundos => tr!("mezcla de {segundos} s", segundos = segundos),
         };
-        self.mostrar_estado(&tr!("Proxima con Siguiente: {} ({como})", etiqueta(&self.lista, pista), como = como));
+        self.mostrar_estado(&tr!("Próxima con Siguiente: {} ({como})", etiqueta(&self.lista, pista), como = como));
     }
 
     fn seleccionar_solo(&mut self, indice: usize) {
@@ -3862,7 +3977,7 @@ impl Controlador {
         } else if !self.lista.esta_vacia() {
             self.reproducir_pista(0);
         } else {
-            self.mostrar_estado(&tr!("La lista esta vacia"));
+            self.mostrar_estado(&tr!("La lista está vacía"));
         }
         self.refrescar_interfaz();
     }
@@ -3918,7 +4033,7 @@ impl Controlador {
             if self.gestor.detener_con_fundido(fader) {
                 self.tras_el_fundido = Some((destino, pista.clone()));
                 self.refrescar_interfaz();
-                self.mostrar_estado(&tr!("Fundido de salida de {} s y despues {} (tipo sin mezcla: sin mezcla)", self.fader(), etiqueta(&self.lista, &pista)));
+                self.mostrar_estado(&tr!("Fundido de salida de {} s y después {} (tipo sin mezcla: sin mezcla)", self.fader(), etiqueta(&self.lista, &pista)));
             } else {
                 self.reproducir_pista(destino);
             }
@@ -3936,7 +4051,7 @@ impl Controlador {
                 self.mostrar_estado(&tr!("Mezclando hacia {} ({} s)", etiqueta(&self.lista, &pista), self.fader()));
             }
             Err(error) => {
-                self.mostrar_estado(&tr!("Pista invalida: {error}", error = error));
+                self.mostrar_estado(&tr!("Pista inválida: {error}", error = error));
                 self.errores.push(error.to_string());
             }
         }
@@ -3989,10 +4104,10 @@ impl Controlador {
         self.con_ventana(|ventana| ventana.set_progreso(0.0));
         self.refrescar_etiqueta_de_tiempo();
         self.refrescar_interfaz();
-        self.mostrar_estado(&tr!("Reproduccion detenida"));
+        self.mostrar_estado(&tr!("Reproducción detenida"));
         // Detenida con el boton estando al aire: se pregunta si salir.
         if std::mem::take(&mut self.detenida_al_aire) && self.modo_de_operacion().al_aire() {
-            self.pregunta_de_salir_del_aire = true;
+            self.preguntar_si_salir_del_aire(true);
         }
     }
 
@@ -4059,7 +4174,7 @@ impl Controlador {
                 if salteadas.is_empty() {
                     self.mostrar_estado(&tr!("Secuencia finalizada"));
                 } else {
-                    self.mostrar_estado(&tr!("Secuencia finalizada: los archivos que seguian en la lista no existen"));
+                    self.mostrar_estado(&tr!("Secuencia finalizada: los archivos que seguían en la lista no existen"));
                 }
             }
         }
@@ -4107,7 +4222,7 @@ impl Controlador {
                     self.lista.seleccionar_indice(indice);
                     self.reproducir_pista_actual();
                 }
-                None => self.mostrar_estado(&tr!("Los marcadores de bloque fijo no suenan y no hay temas despues")),
+                None => self.mostrar_estado(&tr!("Los marcadores de bloque fijo no suenan y no hay temas después")),
             }
             return;
         }
@@ -4141,7 +4256,7 @@ impl Controlador {
                 self.al_empezar_pista(&pista);
             }
             Err(error) => {
-                self.mostrar_estado(&tr!("Pista invalida: {error}", error = error));
+                self.mostrar_estado(&tr!("Pista inválida: {error}", error = error));
                 self.errores.push(error.to_string());
             }
         }
@@ -4492,8 +4607,8 @@ impl Controlador {
                     en_bloque_fijo: en_bloque_fijo.get(indice).copied().unwrap_or(false),
                 };
                 if let Some(marcador) = marcador {
-                    fila.titulo = titulo_del_marcador(marcador).into();
-                    fila.artista = ayuda_del_marcador().into();
+                    fila.titulo = marcadores::titulo_de_la_fila_del_marcador(pista.archivo(), marcador).into();
+                    fila.artista = marcadores::ayuda_de_la_fila_del_marcador(pista.archivo()).into();
                     fila.tipo = TIPO_DEL_MARCADOR.into();
                     fila.genero = "".into();
                     fila.ranking = "".into();
@@ -4521,6 +4636,8 @@ impl Controlador {
             ventana.set_resultado_de_busqueda(resultado.into());
         });
         actualizar_modelo(&self.filas, filas);
+        let hay_tandas = !self.bloques_de_tanda().is_empty();
+        self.con_ventana(|ventana| ventana.set_hay_tandas_encoladas(hay_tandas));
         // El boton Siguiente tambien depende del selector.
         let hay_siguiente = self.marcada_para_siguiente().is_some() || self.lista.indice_siguiente(self.lista.indice_actual()).is_some();
         let hay_seleccion = !self.seleccion.is_empty();
@@ -4543,12 +4660,12 @@ impl Controlador {
             return Err(tr!("No existe la hoja {} (hay {}).", hoja + 1, self.repositorio_de_botonera.cantidad_de_hojas()));
         }
         let Some(archivo) = self.repositorio_de_botonera.archivo(hoja, indice).map(Path::to_path_buf) else {
-            return Err(tr!("El boton {indice} de la hoja {} esta vacio.", hoja + 1, indice = indice));
+            return Err(tr!("El botón {indice} de la hoja {} está vacío.", hoja + 1, indice = indice));
         };
         if self.overlay.en_espera() == Some(archivo.as_path()) {
             self.overlay.cancelar_espera();
             self.refrescar_botones();
-            return Ok(tr!("Se cancelo el efecto en espera del boton {indice}.", indice = indice));
+            return Ok(tr!("Se canceló el efecto en espera del botón {indice}.", indice = indice));
         }
         if !archivo.is_file() {
             let aviso = tr!("No se encuentra {}", nombre_de_archivo(&archivo));
@@ -4605,14 +4722,14 @@ impl Controlador {
         let ventana_de = |pista: &Pista| lista.puntos_de(pista).overlay();
         Ok(match self.overlay.estado_de_espera(&self.gestor, &ventana_de) {
             Some(EstadoDeEspera::Faltan(segundos)) => {
-                tr!("Boton {indice}: {nombre} espera la ventana de overlay (faltan {:.1} s).", segundos, indice = indice, nombre = nombre)
+                tr!("Botón {indice}: {nombre} espera la ventana de overlay (faltan {:.1} s).", segundos, indice = indice, nombre = nombre)
             }
             Some(EstadoDeEspera::ProximaPista) => {
-                tr!("Boton {indice}: {nombre} ya no cabe en la ventana; espera la de la proxima pista.", indice = indice, nombre = nombre)
+                tr!("Botón {indice}: {nombre} ya no cabe en la ventana; espera la de la próxima pista.", indice = indice, nombre = nombre)
             }
             None => {
                 let plan = self.overlay.ultimo_plan().map(|plan| format!(" ({})", plan.descripcion())).unwrap_or_default();
-                tr!("Boton {indice}: sonando {nombre}{plan}.", indice = indice, nombre = nombre, plan = plan)
+                tr!("Botón {indice}: sonando {nombre}{plan}.", indice = indice, nombre = nombre, plan = plan)
             }
         })
     }
@@ -4811,7 +4928,7 @@ impl Controlador {
         } else if let Some(en_espera) = self.overlay.en_espera() {
             let detalle = match self.overlay.estado_de_espera(&self.gestor, &ventana_de) {
                 Some(EstadoDeEspera::Faltan(segundos)) => tr!(" (faltan {:.1} s)", segundos.max(0.0)),
-                Some(EstadoDeEspera::ProximaPista) => tr!(" (espera la ventana de la proxima pista)").into(),
+                Some(EstadoDeEspera::ProximaPista) => tr!(" (espera la ventana de la próxima pista)").into(),
                 None => String::new(),
             };
             tr!("En espera: {}{detalle}", nombre_sin_extension(en_espera), detalle = detalle)
@@ -4822,7 +4939,7 @@ impl Controlador {
         };
         // La actividad tambien se ve junto al boton Efectos, por si el panel
         // esta oculto; sin actividad, el panel muestra una ayuda.
-        let texto = if actividad.is_empty() { tr!("Clic derecho en un boton para cambiar su archivo").into() } else { actividad.clone() };
+        let texto = if actividad.is_empty() { tr!("Clic derecho en un botón para cambiar su archivo").into() } else { actividad.clone() };
         self.con_ventana(|ventana| {
             ventana.set_estado_de_botonera(texto.into());
             ventana.set_actividad_de_efectos(actividad.into());

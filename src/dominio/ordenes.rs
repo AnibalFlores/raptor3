@@ -39,7 +39,7 @@ impl Frecuencia {
         match self {
             Self::CadaMinutos(minutos) if minutos % 60 == 0 => tr!("cada {} h", minutos / 60),
             Self::CadaMinutos(minutos) => tr!("cada {minutos} min", minutos = minutos),
-            Self::VecesPorDia(veces) => tr!("{veces} por dia", veces = veces),
+            Self::VecesPorDia(veces) => tr!("{veces} por día", veces = veces),
             Self::EnHorarios(horarios) => {
                 tr!("a las {}", horarios.iter().map(|horario| formatear_hora(*horario)).collect::<Vec<_>>().join(", "))
             }
@@ -85,17 +85,17 @@ impl OrdenDePublicidad {
             return Err(tr!("La vigencia termina antes de empezar.").into());
         }
         if !self.dias.contains(&true) {
-            return Err(tr!("Elija al menos un dia de la semana.").into());
+            return Err(tr!("Elija al menos un día de la semana.").into());
         }
         let (inicio, fin) = self.franja;
         if fin <= inicio || fin >= SEGUNDOS_POR_DIA {
-            return Err(tr!("La franja horaria debe terminar despues de empezar (de 00:00 a 23:59).").into());
+            return Err(tr!("La franja horaria debe terminar después de empezar (de 00:00 a 23:59).").into());
         }
         match &self.frecuencia {
             Frecuencia::CadaMinutos(minutos) if !(5..=1_440).contains(minutos) => {
-                return Err(tr!("El intervalo va de 5 minutos a 1440 (un dia).").into());
+                return Err(tr!("El intervalo va de 5 minutos a 1440 (un día).").into());
             }
-            Frecuencia::VecesPorDia(veces) if !(1..=96).contains(veces) => return Err(tr!("Las veces por dia van de 1 a 96.").into()),
+            Frecuencia::VecesPorDia(veces) if !(1..=96).contains(veces) => return Err(tr!("Las veces por día van de 1 a 96.").into()),
             Frecuencia::EnHorarios(horarios) if horarios.is_empty() => return Err(tr!("Indique al menos un horario.").into()),
             _ => {}
         }
@@ -337,7 +337,7 @@ pub fn repartir(
                     return false;
                 }
                 if huecos[hueco].capacidad.is_some_and(|capacidad| ocupado[hueco] + segundos > capacidad + 0.5) {
-                    motivo = tr!("las tandas posibles estan llenas").into();
+                    motivo = tr!("las tandas posibles están llenas").into();
                     return false;
                 }
                 true
@@ -537,7 +537,7 @@ mod pruebas {
         // Tanda de 60 s con 40 ya ocupados: un aviso de 30 s no entra.
         let llena = vec![Hueco { capacidad: Some(60.0), ocupado: 40.0, ..una_tanda[0].clone() }];
         let pauta = repartir(fecha, &[a], llena, &[], &|_| 30.0);
-        assert_eq!(pauta.sin_ubicar[0].motivo, "las tandas posibles estan llenas");
+        assert_eq!(pauta.sin_ubicar[0].motivo, "las tandas posibles están llenas");
     }
 
     #[test]
@@ -580,7 +580,7 @@ mod pruebas {
         assert!(sol.validar().is_ok());
         assert!(OrdenDePublicidad { franja: (hora("20:00"), hora("08:00")), ..sol.clone() }.validar().is_err());
         assert!(OrdenDePublicidad { avisos: Vec::new(), ..sol.clone() }.validar().is_err());
-        assert_eq!(sol.describir(), "2 por dia de 08:00 a 20:00, lun a vie, del 2026-11-01 al 2026-11-30");
+        assert_eq!(sol.describir(), "2 por día de 08:00 a 20:00, lun a vie, del 2026-11-01 al 2026-11-30");
         assert!(sol.admite_tanda("cualquiera"));
         let solo_a = OrdenDePublicidad { tandas: vec!["Tanda A".into()], ..sol };
         assert!(solo_a.admite_tanda("tanda a") && !solo_a.admite_tanda("Tanda B"));

@@ -71,9 +71,9 @@ pub struct LocalidadEncontrada {
 /// Sin coincidencias la respuesta no trae `results`.
 pub fn interpretar_localidades(texto: &str) -> Result<Vec<LocalidadEncontrada>, String> {
     let raiz: Value =
-        serde_json::from_str(texto).map_err(|error| tr!("Respuesta de la busqueda de localidades ilegible: {error}", error = error))?;
+        serde_json::from_str(texto).map_err(|error| tr!("Respuesta de la búsqueda de localidades ilegible: {error}", error = error))?;
     if let Some(motivo) = raiz.get("reason").and_then(Value::as_str) {
-        return Err(tr!("La busqueda de localidades fallo: {motivo}", motivo = motivo));
+        return Err(tr!("La búsqueda de localidades falló: {motivo}", motivo = motivo));
     }
     let Some(resultados) = raiz.get("results").and_then(Value::as_array) else {
         return Ok(Vec::new());
@@ -119,7 +119,7 @@ pub fn buscar_localidades(nombre: &str) -> Result<Vec<LocalidadEncontrada>, Stri
         .map_err(|error| tr!("No se pudo buscar la localidad: {error}", error = error))?
         .body_mut()
         .read_to_string()
-        .map_err(|error| tr!("No se pudo leer la busqueda de localidades: {error}", error = error))?;
+        .map_err(|error| tr!("No se pudo leer la búsqueda de localidades: {error}", error = error))?;
     interpretar_localidades(&texto)
 }
 

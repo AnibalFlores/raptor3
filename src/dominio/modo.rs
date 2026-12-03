@@ -37,6 +37,8 @@ pub enum OperacionSobreLaSecuencia {
     /// Cambiar la localidad del HTH: cambia la hora de referencia del reloj
     /// y de los horarios de la lista.
     CambiarLocalidad,
+    /// Quitar de la lista las tandas encoladas por la pauta.
+    QuitarTandas,
 }
 
 impl ModoDeOperacion {
@@ -51,7 +53,7 @@ impl ModoDeOperacion {
             Self::Editor => true,
             Self::AlAire => match operacion {
                 Quitar(cantidad) | Mover(cantidad) => cantidad <= 1,
-                Adelantar | Anterior | SaltarA | SiguienteMarcada | Reordenar | Limpiar | CargarLista | CambiarLocalidad => false,
+                Adelantar | Anterior | SaltarA | SiguienteMarcada | Reordenar | Limpiar | CargarLista | CambiarLocalidad | QuitarTandas => false,
             },
         }
     }
@@ -64,7 +66,7 @@ mod pruebas {
 
     #[test]
     fn en_modo_editor_todo_se_admite() {
-        for operacion in [Adelantar, Anterior, SaltarA, SiguienteMarcada, Reordenar, Limpiar, CargarLista, CambiarLocalidad, Quitar(30), Mover(5)] {
+        for operacion in [Adelantar, Anterior, SaltarA, SiguienteMarcada, Reordenar, Limpiar, CargarLista, CambiarLocalidad, QuitarTandas, Quitar(30), Mover(5)] {
             assert!(ModoDeOperacion::Editor.admite(operacion), "{operacion:?}");
         }
         assert_eq!(ModoDeOperacion::default(), ModoDeOperacion::Editor);
@@ -75,7 +77,7 @@ mod pruebas {
         let al_aire = ModoDeOperacion::AlAire;
         assert!(al_aire.admite(Quitar(1)) && al_aire.admite(Mover(1)));
         assert!(!al_aire.admite(Quitar(2)) && !al_aire.admite(Mover(3)));
-        for operacion in [Adelantar, Anterior, SaltarA, SiguienteMarcada, Reordenar, Limpiar, CargarLista, CambiarLocalidad] {
+        for operacion in [Adelantar, Anterior, SaltarA, SiguienteMarcada, Reordenar, Limpiar, CargarLista, CambiarLocalidad, QuitarTandas] {
             assert!(!al_aire.admite(operacion), "{operacion:?}");
         }
     }

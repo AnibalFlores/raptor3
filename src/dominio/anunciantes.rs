@@ -58,10 +58,10 @@ impl Anunciante {
             self.cuit = normalizar_cuit(&self.cuit)?;
         }
         if !self.correo.is_empty() && !correo_valido(&self.correo) {
-            return Err(tr!("El correo «{}» no es valido (ejemplo: ventas@empresa.com).", self.correo));
+            return Err(tr!("El correo «{}» no es válido (ejemplo: ventas@empresa.com).", self.correo));
         }
         if !self.telefono.is_empty() && !telefono_valido(&self.telefono) {
-            return Err(tr!("El telefono «{}» solo puede tener numeros, espacios, guiones, parentesis y +.", self.telefono));
+            return Err(tr!("El teléfono «{}» solo puede tener números, espacios, guiones, paréntesis y +.", self.telefono));
         }
         Ok(self)
     }
@@ -70,13 +70,13 @@ impl Anunciante {
     pub fn faltantes(&self) -> Vec<String> {
         let mut faltan = Vec::new();
         if self.razon_social.is_empty() {
-            faltan.push(tr!("razon social"));
+            faltan.push(tr!("razón social"));
         }
         if self.cuit.is_empty() {
             faltan.push("CUIT".into());
         }
         if self.telefono.is_empty() && self.correo.is_empty() {
-            faltan.push(tr!("telefono o correo"));
+            faltan.push(tr!("teléfono o correo"));
         }
         faltan
     }
@@ -85,18 +85,18 @@ impl Anunciante {
 /// Valida un CUIT/CUIL (11 digitos con digito verificador, con o sin
 /// guiones ni espacios) y lo devuelve como "30-71234567-1".
 pub fn normalizar_cuit(texto: &str) -> Result<String, String> {
-    let digitos: Vec<u32> = texto.chars().filter(|letra| !matches!(letra, '-' | ' ' | '.')).map(|letra| letra.to_digit(10).ok_or(())).collect::<Result<_, _>>().map_err(|()| tr!("El CUIT «{texto}» solo puede tener numeros y guiones.", texto = texto))?;
+    let digitos: Vec<u32> = texto.chars().filter(|letra| !matches!(letra, '-' | ' ' | '.')).map(|letra| letra.to_digit(10).ok_or(())).collect::<Result<_, _>>().map_err(|()| tr!("El CUIT «{texto}» solo puede tener números y guiones.", texto = texto))?;
     if digitos.len() != 11 {
-        return Err(tr!("El CUIT «{texto}» debe tener 11 digitos (tiene {}).", digitos.len(), texto = texto));
+        return Err(tr!("El CUIT «{texto}» debe tener 11 dígitos (tiene {}).", digitos.len(), texto = texto));
     }
     let suma: u32 = digitos.iter().zip(PESOS_DEL_CUIT).map(|(digito, peso)| digito * peso).sum();
     let esperado = match 11 - suma % 11 {
         11 => 0,
-        10 => return Err(tr!("El CUIT «{texto}» no es valido: revise los numeros.", texto = texto)),
+        10 => return Err(tr!("El CUIT «{texto}» no es válido: revise los números.", texto = texto)),
         resto => resto,
     };
     if digitos[10] != esperado {
-        return Err(tr!("El CUIT «{texto}» no es valido: el digito verificador deberia ser {esperado}.", texto = texto, esperado = esperado));
+        return Err(tr!("El CUIT «{texto}» no es válido: el dígito verificador debería ser {esperado}.", texto = texto, esperado = esperado));
     }
     let texto: String = digitos.iter().map(|digito| char::from_digit(*digito, 10).unwrap_or('0')).collect();
     Ok(format!("{}-{}-{}", &texto[..2], &texto[2..10], &texto[10..]))
@@ -126,9 +126,9 @@ mod pruebas {
         assert_eq!(normalizar_cuit("20-12345678-6"), Ok("20-12345678-6".into()));
         assert_eq!(normalizar_cuit("20123456786"), Ok("20-12345678-6".into()));
         assert_eq!(normalizar_cuit(" 30 71234567 1 "), Ok("30-71234567-1".into()));
-        assert!(normalizar_cuit("20-12345678-5").unwrap_err().contains("deberia ser 6"));
-        assert!(normalizar_cuit("20-1234567-6").unwrap_err().contains("11 digitos"));
-        assert!(normalizar_cuit("20-ABCDEFGH-6").unwrap_err().contains("solo puede tener numeros"));
+        assert!(normalizar_cuit("20-12345678-5").unwrap_err().contains("debería ser 6"));
+        assert!(normalizar_cuit("20-1234567-6").unwrap_err().contains("11 dígitos"));
+        assert!(normalizar_cuit("20-ABCDEFGH-6").unwrap_err().contains("solo puede tener números"));
     }
 
     #[test]
@@ -144,7 +144,7 @@ mod pruebas {
         .validado()
         .unwrap();
         assert_eq!((ficha.nombre.as_str(), ficha.cuit.as_str()), ("Supermercado Sol", "30-71234567-1"));
-        assert_eq!(ficha.faltantes(), ["razon social"]);
+        assert_eq!(ficha.faltantes(), ["razón social"]);
         assert!(ficha.se_llama("supermercado SOL"));
 
         let sin_nombre = Anunciante { nombre: " ".into(), ..Anunciante::default() };
@@ -155,6 +155,6 @@ mod pruebas {
         }
         let telefono = Anunciante { nombre: "X".into(), telefono: "llamar".into(), ..Anunciante::default() };
         assert!(telefono.validado().is_err());
-        assert_eq!(Anunciante { nombre: "X".into(), ..Anunciante::default() }.faltantes(), ["razon social", "CUIT", "telefono o correo"]);
+        assert_eq!(Anunciante { nombre: "X".into(), ..Anunciante::default() }.faltantes(), ["razón social", "CUIT", "teléfono o correo"]);
     }
 }

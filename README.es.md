@@ -2,7 +2,7 @@
 
 **Español** · [English](README.md)
 
-**Versión 1.1.0** · [Novedades](#novedades-de-la-versión-110)
+**Versión 1.2.0** · [Novedades](#novedades-de-la-versión-120)
 
 **MCP Radioautomation Software.** Reproductor de escritorio para automatización de radio, escrito en Rust con interfaz [Slint](https://slint.dev), con un **servidor MCP** integrado para que un asistente de IA pueda manejarlo.
 
@@ -42,6 +42,49 @@ El ejecutable de Windows no está firmado digitalmente, así que SmartScreen pue
 ```bash
 xattr -dr com.apple.quarantine "/Applications/MCP Raptor Player.app"
 ```
+
+## Novedades de la versión 1.2.0
+
+Cambios desde la 1.1.0. En inglés: [release notes](docs/release-notes-v1.2.0.md).
+
+### Funciones nuevas
+
+#### Tandas solo al aire
+- Nueva preferencia **Ventana › Tandas automáticas**: **solo al aire** (por defecto) o **siempre**.
+- Con **solo al aire**, la lista tiene solo música:
+  - en modo EDITOR la pauta no encola tandas, y las salidas que pasan mientras tanto no cuentan como perdidas;
+  - en modo AL AIRE cada tanda entra a su hora, en el corte natural entre temas.
+- Cada tanda encolada va entre los nuevos marcadores **Inicio de tanda** y **Fin de tanda**, que funcionan como un bloque fijo.
+- Al salir de AL AIRE se quitan las tandas encoladas que todavía no sonaron.
+- También se pueden quitar a mano, en modo EDITOR, con clic derecho › **Quitar las tandas encoladas**. La opción está siempre en el menú, deshabilitada cuando no hay nada que quitar, y pide confirmación. Los avisos de órdenes que no salieron se reponen en la próxima tanda al aire.
+- Las listas guardadas nunca incluyen las tandas encoladas, y las tandas no cuentan como un cambio sin guardar. Si el programa se cierra estando al aire, la tanda ya encolada vuelve al abrirlo.
+- Nueva herramienta MCP `quitar_tandas_encoladas`, que quita las tandas encoladas en modo EDITOR.
+
+#### Preguntas dentro de la ventana
+- Todas las confirmaciones y avisos aparecen ahora como una tarjeta dentro de la ventana que pregunta. Por ejemplo: limpiar la lista, quitar pistas, descatalogar, salir con música sonando, quitar una tanda o una orden.
+- La tarjeta oscurece la ventana y tiene el borde de color: azul para información, naranja para advertencias, rojo para errores. Enter elige el botón principal y Escape cancela.
+- Mientras la pregunta está abierta siguen funcionando la lista, el reloj, las tandas, los efectos y el MCP. La tarjeta no puede quedar tapada por otra ventana.
+- Los selectores de archivos y carpetas siguen siendo los del sistema, pero ya no frenan el programa mientras están abiertos.
+
+#### Búsqueda
+- Las comillas vacías buscan lo que no tiene ese dato. `género:""` encuentra los temas sin género y `tipo:""` lo que está sin clasificar; `-género:""` encuentra lo contrario.
+- Se admite un espacio después de los dos puntos: `tipo: tema` es lo mismo que `tipo:tema`.
+
+#### Efectos
+- Nuevos valores por defecto del panel de efectos: efecto a +3 dB, separación de 10 dB, atenúa en 0,24 s y vuelve en 1,2 s. El doble clic en cada control vuelve a su valor por defecto.
+
+### Correcciones
+- **Detener en modo AL AIRE congelaba el programa.** Después del fundido, la pregunta para salir de AL AIRE frenaba todo. Ahora es una tarjeta dentro de la ventana, y la emisión sigue mientras usted decide.
+- **Error al cerrar el programa** con el audio abierto: corregido. Los registros de errores ahora incluyen la traza.
+- **Avisos repetidos en una tanda.** Un aviso salía dos veces si era fijo de la tanda y además lo asignaba una orden. Ahora sale una vez y cuenta para la orden. Si otra orden pide el mismo archivo, se agrega otra salida.
+- **Panel de efectos cortado** en el margen derecho en pantallas Full HD.
+- **Ortografía en español.** La interfaz en español, los textos del MCP, la bitácora y el manual llevan las tildes correctas: música, catálogo, título, próxima, sábado y otras. La búsqueda acepta los prefijos con o sin tilde: `año:1997` y `anio:1997` funcionan igual.
+- **Días de la semana** en tandas y órdenes: siguen el idioma de la interfaz (en inglés, Mon, Wed, Sat) en lugar de mostrarse siempre en español.
+- **Textos en español con la interfaz en inglés:** la ayuda de la salida de preescucha y el «recién» del clima.
+- Los archivos mensuales nuevos del registro de comerciales usan los nombres de columna con tilde. Los archivos anteriores conservan su encabezado.
+
+### Documentación
+- Los manuales (español e inglés, HTML y PDF), sus capturas y la guía de conexión MCP se actualizaron con todo lo anterior.
 
 ## Novedades de la versión 1.1.0
 

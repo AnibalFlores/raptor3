@@ -73,7 +73,7 @@ fn mudar_si_falta(anterior: &Path, nuevo: &Path) {
     }
     let mudado = nuevo.parent().map_or(Ok(()), fs::create_dir_all).and_then(|_| fs::rename(anterior, nuevo));
     match mudado {
-        Ok(()) => log::info!("{} se movio a {}", anterior.display(), nuevo.display()),
+        Ok(()) => log::info!("{} se movió a {}", anterior.display(), nuevo.display()),
         Err(error) => log::warn!("No se pudo mover {} a {}: {error}", anterior.display(), nuevo.display()),
     }
 }
@@ -663,7 +663,7 @@ impl RepositorioDeCanciones {
             Err(error) => {
                 // Un archivo danado no debe impedir usar el reproductor; se
                 // respalda para no perderlo al guardar de nuevo.
-                log::warn!("No se pudo leer {}: {error}; se respalda y se empieza vacio", self.archivo.display());
+                log::warn!("No se pudo leer {}: {error}; se respalda y se empieza vacío", self.archivo.display());
                 if let Err(error) = fs::rename(&self.archivo, agregar_sufijo(&self.archivo, ".danado")) {
                     log::warn!("No se pudo respaldar {}: {error}", self.archivo.display());
                 }
@@ -683,7 +683,7 @@ impl RepositorioDeCanciones {
         }
         let clasificadas = self.fichas.values().filter(|ficha| ficha.tipo.is_some()).count();
         log::info!(
-            "Catalogo: {migradas} ficha(s) de una version anterior; {clasificadas} quedaron con tipo segun su genero (copia en {})",
+            "Catálogo: {migradas} ficha(s) de una versión anterior; {clasificadas} quedaron con tipo según su género (copia en {})",
             respaldo.display()
         );
         self.escribir();
@@ -700,7 +700,7 @@ impl RepositorioDeCanciones {
             log::warn!("No se pudo respaldar {}: {error}; no se pasan a Tema los elementos sin clasificar", self.archivo.display());
             return;
         }
-        log::info!("Catalogo: {migradas} elemento(s) sin clasificar pasaron a Tema (copia en {})", respaldo.display());
+        log::info!("Catálogo: {migradas} elemento(s) sin clasificar pasaron a Tema (copia en {})", respaldo.display());
         self.escribir();
     }
 
@@ -844,6 +844,8 @@ pub struct RepositorioDePreferencias {
     controles_visibles: bool,
     ver_onda: bool,
     caratulas_de_internet: bool,
+    // La pauta encola las tandas solo en modo AL AIRE (si no, tambien en EDITOR).
+    tandas_solo_al_aire: bool,
     salida_de_preescucha: Option<SalidaDeAudio>,
     volumen_de_preescucha: f64,
     carpeta_de_locuciones: Option<PathBuf>,
@@ -908,6 +910,7 @@ impl RepositorioDePreferencias {
         let ocultar_textos = valor("ocultarTextos").and_then(Value::as_bool).unwrap_or(false);
         let ver_onda = valor("verOnda").and_then(Value::as_bool).unwrap_or(false);
         let caratulas_de_internet = valor("caratulasDeInternet").and_then(Value::as_bool).unwrap_or(false);
+        let tandas_solo_al_aire = valor("tandasSoloAlAire").and_then(Value::as_bool).unwrap_or(true);
         let controles_visibles = valor("controlesVisibles").and_then(Value::as_bool).unwrap_or(true);
         let ajustes_de_efectos_visibles = valor("ajustesDeEfectosVisibles").and_then(Value::as_bool).unwrap_or(false);
         let salida_de_preescucha = valor("salidaDePreescucha").and_then(|salida| {
@@ -952,6 +955,7 @@ impl RepositorioDePreferencias {
             controles_visibles,
             ver_onda,
             caratulas_de_internet,
+            tandas_solo_al_aire,
             salida_de_preescucha,
             volumen_de_preescucha,
             carpeta_de_locuciones,
@@ -1143,6 +1147,18 @@ impl RepositorioDePreferencias {
     /// Buscar en internet (Deezer, iTunes, MusicBrainz) la carátula de los
     /// temas que no la traen ni la tienen en su carpeta. Apagado de entrada:
     /// manda el artista y el album a esos servicios.
+    /// Si la pauta encola las tandas solo en modo AL AIRE.
+    pub fn tandas_solo_al_aire(&self) -> bool {
+        self.tandas_solo_al_aire
+    }
+
+    pub fn guardar_tandas_solo_al_aire(&mut self, activo: bool) {
+        if activo != self.tandas_solo_al_aire {
+            self.tandas_solo_al_aire = activo;
+            self.escribir();
+        }
+    }
+
     pub fn caratulas_de_internet(&self) -> bool {
         self.caratulas_de_internet
     }
@@ -1253,6 +1269,7 @@ impl RepositorioDePreferencias {
             "ocultarTextos": self.ocultar_textos,
             "verOnda": self.ver_onda,
             "caratulasDeInternet": self.caratulas_de_internet,
+            "tandasSoloAlAire": self.tandas_solo_al_aire,
             "controlesVisibles": self.controles_visibles,
             "ajustesDeEfectosVisibles": self.ajustes_de_efectos_visibles,
             "salidaDePreescucha": self.salida_de_preescucha.as_ref().map(|salida| json!({
@@ -1390,7 +1407,7 @@ fn campos_csv(linea: &str) -> Vec<String> {
 }
 
 impl RegistroDeComerciales {
-    const ENCABEZADO: &'static str = "Inicio;Fin;Segundos emitidos;Duracion;Completo;Titulo;Artista;Genero;Archivo;Tanda;Orden;Tipo";
+    const ENCABEZADO: &'static str = "Inicio;Fin;Segundos emitidos;Duración;Completo;Título;Artista;Género;Archivo;Tanda;Orden;Tipo";
 
     /// Registro en esa carpeta, conservando esa cantidad de meses. Si existe
     /// `anterior` (el registro unico de las versiones previas), lo reparte
@@ -1441,7 +1458,7 @@ impl RegistroDeComerciales {
         let copia = agregar_sufijo(anterior, SUFIJO_DEL_REGISTRO_MIGRADO);
         fs::rename(anterior, &copia)?;
         log::info!(
-            "Registro de comerciales: {cantidad} linea(s) repartidas en {} archivo(s) por mes; el original quedo en {}",
+            "Registro de comerciales: {cantidad} línea(s) repartidas en {} archivo(s) por mes; el original quedó en {}",
             por_mes.len(),
             copia.display()
         );
@@ -1607,7 +1624,7 @@ impl RepositorioDeTandas {
             Ok(texto) => match leer_tandas(&texto) {
                 Ok(tandas) => tandas,
                 Err(error) => {
-                    log::warn!("{} esta danado ({error}); se respalda y se empieza sin tandas", archivo.display());
+                    log::warn!("{} está dañado ({error}); se respalda y se empieza sin tandas", archivo.display());
                     if let Err(error) = fs::rename(&archivo, agregar_sufijo(&archivo, ".danado")) {
                         log::warn!("No se pudo respaldar {}: {error}", archivo.display());
                     }
@@ -1760,7 +1777,7 @@ impl RepositorioDeOrdenes {
             Ok(texto) => match leer_ordenes(&texto) {
                 Ok(ordenes) => ordenes,
                 Err(error) => {
-                    log::warn!("{} esta danado ({error}); se respalda y se empieza sin ordenes", archivo.display());
+                    log::warn!("{} está dañado ({error}); se respalda y se empieza sin órdenes", archivo.display());
                     if let Err(error) = fs::rename(&archivo, agregar_sufijo(&archivo, ".danado")) {
                         log::warn!("No se pudo respaldar {}: {error}", archivo.display());
                     }
@@ -1779,7 +1796,7 @@ impl RepositorioDeOrdenes {
     fn escribir(&self) {
         let ordenes: Vec<Value> = self.ordenes.iter().map(orden_a_json).collect();
         if let Err(error) = escribir_json(&self.archivo, &json!({ "ordenes": ordenes })) {
-            log::warn!("No se pudieron guardar las ordenes en {}: {error}", self.archivo.display());
+            log::warn!("No se pudieron guardar las órdenes en {}: {error}", self.archivo.display());
         }
     }
 }
@@ -1831,7 +1848,7 @@ impl RepositorioDeAnunciantes {
             Ok(texto) => match leer_anunciantes(&texto) {
                 Ok(anunciantes) => anunciantes,
                 Err(error) => {
-                    log::warn!("{} esta danado ({error}); se respalda y se empieza sin anunciantes", archivo.display());
+                    log::warn!("{} está dañado ({error}); se respalda y se empieza sin anunciantes", archivo.display());
                     if let Err(error) = fs::rename(&archivo, agregar_sufijo(&archivo, ".danado")) {
                         log::warn!("No se pudo respaldar {}: {error}", archivo.display());
                     }
@@ -1975,7 +1992,7 @@ fn orden_a_json(orden: &OrdenDePublicidad) -> Value {
 
 fn leer_ordenes(texto: &str) -> Result<Vec<OrdenDePublicidad>, String> {
     let datos: Value = serde_json::from_str(texto).map_err(|error| error.to_string())?;
-    let ordenes = datos.get("ordenes").and_then(Value::as_array).ok_or_else(|| tr!("falta la lista 'ordenes'"))?;
+    let ordenes = datos.get("ordenes").and_then(Value::as_array).ok_or_else(|| tr!("falta la lista 'órdenes'"))?;
     ordenes.iter().map(orden_desde_json).collect()
 }
 
@@ -2313,10 +2330,10 @@ impl RepositorioDeBotonera {
             .enumerate()
             .position(|(otro, archivo)| otro != boton && archivo.as_deref().is_some_and(|archivo| misma_ruta(archivo, &audio)))
         {
-            return Err(tr!("{} ya esta asignado al boton {repetido} de la hoja {}.", nombre_de_archivo(&audio), hoja + 1, repetido = repetido));
+            return Err(tr!("{} ya está asignado al botón {repetido} de la hoja {}.", nombre_de_archivo(&audio), hoja + 1, repetido = repetido));
         }
         let Some(lugar) = botones.get_mut(boton) else {
-            return Err(tr!("No existe el boton {boton}.", boton = boton));
+            return Err(tr!("No existe el botón {boton}.", boton = boton));
         };
         *lugar = Some(audio);
         self.escribir();
@@ -2354,7 +2371,7 @@ impl RepositorioDeBotonera {
             return;
         }
         if let Err(error) = self.leer() {
-            log::warn!("No se pudo leer {}: {error}; se empieza con la botonera vacia", self.archivo.display());
+            log::warn!("No se pudo leer {}: {error}; se empieza con la botonera vacía", self.archivo.display());
             self.hojas = vec![Hoja::default()];
             self.nombres = vec![None];
             self.hoja_actual = 0;
@@ -2378,7 +2395,7 @@ impl RepositorioDeBotonera {
             raiz.get(clave).map(|valor| valor.as_bool().ok_or(tr!("{clave} debe ser booleano", clave = clave))).transpose()
         };
         let numero = |clave: &str| -> Result<Option<f64>, String> {
-            raiz.get(clave).map(|valor| valor.as_f64().ok_or(tr!("{clave} debe ser numerico", clave = clave))).transpose()
+            raiz.get(clave).map(|valor| valor.as_f64().ok_or(tr!("{clave} debe ser numérico", clave = clave))).transpose()
         };
         let por_defecto = ajustes_de_efecto_por_defecto();
         self.efecto = acotar_ajustes(AjustesDeEfecto {
@@ -2394,7 +2411,7 @@ impl RepositorioDeBotonera {
             (Some(Value::Array(hojas)), _) => hojas.iter().collect(),
             (None, Some(botones)) => vec![botones],
             (None, None) => Vec::new(),
-            (Some(otro), _) => return Err(tr!("hojas invalidas: {otro}", otro = otro)),
+            (Some(otro), _) => return Err(tr!("hojas inválidas: {otro}", otro = otro)),
         };
         let mut leidas = Vec::new();
         for hoja in hojas {
@@ -2404,7 +2421,7 @@ impl RepositorioDeBotonera {
                 leida[indice] = match valor {
                     Value::Null => None,
                     Value::String(ruta) => Some(PathBuf::from(ruta)),
-                    otro => return Err(tr!("boton invalido: {otro}", otro = otro)),
+                    otro => return Err(tr!("botón inválido: {otro}", otro = otro)),
                 };
             }
             leidas.push(leida);
@@ -2603,7 +2620,7 @@ pub fn leer_lista(archivo: &Path) -> Result<ListaGuardada, String> {
     }
     let texto = fs::read_to_string(archivo).map_err(error_de_lectura)?;
     let raiz: Value =
-        serde_json::from_str(&texto).map_err(|error| tr!("{} no es una lista valida: {error}", archivo.display(), error = error))?;
+        serde_json::from_str(&texto).map_err(|error| tr!("{} no es una lista válida: {error}", archivo.display(), error = error))?;
     let pistas: Vec<PathBuf> = raiz
         .get("pistas")
         .and_then(Value::as_array)
@@ -2869,11 +2886,13 @@ mod pruebas {
     fn el_registro_conserva_solo_los_ultimos_meses() {
         let carpeta = carpeta_temporal("comerciales-rotacion").join("comerciales");
         fs::create_dir_all(&carpeta).unwrap();
+        // Al crearse rota con la fecha de hoy: los archivos van despues, asi
+        // la prueba no depende del dia en que se corre.
+        let registro = RegistroDeComerciales::new(carpeta.clone(), None, 3);
         for mes in ["2026-07", "2026-08", "2026-09", "2026-10", "2026-11"] {
             fs::write(carpeta.join(format!("{mes}.csv")), "x").unwrap();
         }
         fs::write(carpeta.join("notas.csv"), "no es de un mes").unwrap();
-        let registro = RegistroDeComerciales::new(carpeta.clone(), None, 3);
         registro.rotar(jiff::civil::date(2026, 11, 7));
         let mut quedan: Vec<String> = fs::read_dir(&carpeta).unwrap().flatten().map(|entrada| entrada.file_name().to_string_lossy().into_owned()).collect();
         quedan.sort();
@@ -3160,7 +3179,7 @@ mod pruebas {
         let mut repositorio = RepositorioDeBotonera::new(archivo);
         repositorio.asignar(0, 2, &efecto).unwrap();
         let error = repositorio.asignar(0, 5, &efecto).unwrap_err();
-        assert!(error.contains("boton 2"), "{error}");
+        assert!(error.contains("botón 2"), "{error}");
         assert_eq!(repositorio.archivo(0, 5), None);
         // Reasignarlo al mismo boton no es repetirlo.
         repositorio.asignar(0, 2, &efecto).unwrap();
@@ -3420,6 +3439,9 @@ mod pruebas {
         assert!(leidas.ocultar_textos() && leidas.editor_centrado());
         assert!(!leidas.ajustes_de_efectos_visibles());
         assert!(!leidas.caratulas_de_internet(), "no sale a internet sin que se pida");
+        assert!(leidas.tandas_solo_al_aire(), "por defecto las tandas salen solo al aire");
+        RepositorioDePreferencias::new(archivo.clone()).guardar_tandas_solo_al_aire(false);
+        assert!(!RepositorioDePreferencias::new(archivo.clone()).tandas_solo_al_aire());
         RepositorioDePreferencias::new(archivo.clone()).guardar_caratulas_de_internet(true);
         assert!(RepositorioDePreferencias::new(archivo.clone()).caratulas_de_internet());
         RepositorioDePreferencias::new(archivo.clone()).guardar_ajustes_de_efectos_visibles(true);

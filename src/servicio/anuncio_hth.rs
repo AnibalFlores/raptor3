@@ -202,16 +202,16 @@ pub fn armar(
         let tomas = locuciones.tomas(pieza);
         if tomas.is_empty() {
             if pieza.es_imprescindible() {
-                return Err(tr!("Falta la locucion {}/{}.mp3 en {}", pieza.carpeta(), pieza.nombre(), locuciones.carpeta().display()));
+                return Err(tr!("Falta la locución {}/{}.mp3 en {}", pieza.carpeta(), pieza.nombre(), locuciones.carpeta().display()));
             }
-            log::warn!("Sin locucion para {pieza:?}: el anuncio sale sin ese dato");
+            log::warn!("Sin locución para {pieza:?}: el anuncio sale sin ese dato");
             continue;
         }
         let toma = &tomas[elegir(tomas.len()).min(tomas.len() - 1)];
         let (frecuencia_de_la_toma, muestras) = decodificar(toma)?;
         let frecuencia = *frecuencia.get_or_insert(frecuencia_de_la_toma);
         if frecuencia_de_la_toma != frecuencia {
-            return Err(tr!("{} esta a {frecuencia_de_la_toma} Hz y las demas locuciones a {frecuencia} Hz", toma.display(), frecuencia_de_la_toma = frecuencia_de_la_toma, frecuencia = frecuencia));
+            return Err(tr!("{} está a {frecuencia_de_la_toma} Hz y las demás locuciones a {frecuencia} Hz", toma.display(), frecuencia_de_la_toma = frecuencia_de_la_toma, frecuencia = frecuencia));
         }
         agregar_silencio(&mut audio, frecuencia, pausa_pendiente);
         let mut voz = recortar_silencio(&muestras, frecuencia).to_vec();

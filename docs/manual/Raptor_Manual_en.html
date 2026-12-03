@@ -51,7 +51,7 @@
   <svg class="logo" viewBox="0 0 24 24" fill="#fd7e14" xmlns="http://www.w3.org/2000/svg"><path d="M12 2c5.523 0 10 4.477 10 10s-4.477 10 -10 10s-10 -4.477 -10 -10s4.477 -10 10 -10m0 5h-2a1 1 0 0 0 -1 1v8a1 1 0 0 0 1 1l.117 -.007a1 1 0 0 0 .883 -.993v-2.332l2.2 2.932a1 1 0 0 0 1.4 .2l.096 -.081a1 1 0 0 0 .104 -1.319l-1.903 -2.538l.115 -.037a3.001 3.001 0 0 0 -1.012 -5.825m0 2a1 1 0 0 1 0 2h-1v-2z"/></svg>
   <h1>MCP Raptor Player</h1>
   <div class="sub">User manual</div>
-  <div class="datos">Version 1.1.0 · November 2026<br>Windows 10/11, Linux and macOS</div>
+  <div class="datos">Version 1.2.0 · December 2026<br>Windows 10/11, Linux and macOS</div>
 </section>
 
 <h1>A bit of history</h1>
@@ -403,6 +403,7 @@
   <tr><td><code>encolar_tanda</code></td><td>Queues a scheduled break right away at the next cut, outside its time.</td></tr>
   <tr><td><code>listar_tandas</code></td><td>The scheduled breaks with their rule, their spots, the next airing and the last one handled.</td></tr>
   <tr><td><code>quitar_tanda</code></td><td>Removes a break from the schedule (what was already queued stays in the playlist).</td></tr>
+  <tr><td><code>quitar_tandas_encoladas</code></td><td>In EDITOR mode, removes from the playlist the breaks queued by the schedule (except the one playing); order spots that did not air are made up in the next break on air.</td></tr>
   <tr><td><code>registro_de_comerciales</code></td><td>On-air airings between two dates, with their break and their order; it can be filtered by advertiser, title or break.</td></tr>
   <tr><td><code>programar_orden</code></td><td>Loads an advertising order (or replaces the one with the same name): advertiser, sector, validity, days, time slot, a frequency (<code>cada_minutos</code>, <code>veces_por_dia</code> or <code>horarios</code>), spots, allowed breaks and priority.</td></tr>
   <tr><td><code>listar_ordenes</code></td><td>The orders with how many of the airings they ask for were placed today.</td></tr>
@@ -434,7 +435,9 @@
 <h3>On opening</h3>
 <p>The window is maximized and restores the last playlist, with the last song marked. If the MCP server cannot use its port, the player works anyway, without remote control.</p>
 <h3>On closing</h3>
-<p>When the main window is closed (if music is playing, after confirming) the playlist is saved and every open window is closed first: the editor (with its preview), the catalog (and its cover art download), the data update, maintenance, the schedule, the orders, the spots, the advertisers, the weather location and About.</p>
+<p>When the main window is closed (if music is playing, after confirming; the broadcast goes on while you decide) the playlist is saved and every open window is closed first: the editor (with its preview), the catalog (and its cover art download), the data update, maintenance, the schedule, the orders, the spots, the advertisers, the weather location and About.</p>
+<h3>Questions and notices</h3>
+<p>Confirmations (clearing the playlist, removing several tracks, removing from the catalog, exiting while music plays, removing a break or an order...) and notices appear as a <strong>card inside the window</strong> that asks, with the background dimmed and a blue (information), orange (warning) or red (error) border. <kbd>Enter</kbd> picks the first button and <kbd>Escape</kbd> cancels (or answers No). While the card is open the program keeps working: the broadcast, moving to the next song, the breaks, the clock and the MCP don't stop. Only choosing files or folders uses the system picker, which doesn't hold anything up either.</p>
 <h3>Language</h3>
 <p>The interface is available in <strong>Spanish</strong> and <strong>English</strong>. The first time, it opens in English if the system account is in English, and in Spanish otherwise. To change it, use <span class="ui">Window › Idioma / Language</span> (the menu has the same name in both languages, so you can find it even if you don't understand the current one). The change is immediate, without restarting, and is remembered for next time.</p>
 <ul>
@@ -591,6 +594,7 @@
       <li>A date: <code>played:2026-11-03</code>, <code>played:03/11/2026</code>, <code>played:3/11</code> (this year) or a whole month, <code>played:2026-11</code>. Dates with slashes are written in the order of the chosen date format (in month/day/year, <code>played:11/03/2026</code>), also with the short year as in the column (<code>played:03/11/26</code>); the day is the TTH locality's.</li>
       <li>Before or after a date, or between two: <code>played:&lt;01/10/2026</code>, <code>played:&gt;=2026-11-01</code>, <code>played:2026-10-01..2026-10-15</code>.</li>
     </ul></td></tr>
+  <tr><td>Empty quotes</td><td>What has no value for that field: <code>genre:""</code> (no genre), <code>type:""</code> (unclassified), <code>album:""</code>, <code>year:""</code>, <code>bpm:""</code>, <code>rating:""</code> (no stars). Negated, <code>-genre:""</code>, what does have it. A space after the colon changes nothing: <code>type: song genre: ""</code> is the same as <code>type:song genre:""</code>.</td></tr>
   <tr><td><code>-</code> in front</td><td>Negates any condition or word: <code>-genre:cumbia</code>, <code>-sanz</code>. <code>-played:&lt;30d</code> finds what did not play in the last 30 days, <strong>including what never played</strong> (whereas <code>played:&gt;30d</code> leaves out what never played).</td></tr>
 </table>
 <p>Numeric data is compared with <code>=</code>, <code>&gt;</code>, <code>&gt;=</code>, <code>&lt;</code> and <code>&lt;=</code>, or with a range <code>from..to</code> (one side can be left open: <code>year:..1979</code>, <code>bpm:130..</code>). A song without the data (no year, no BPM, never played) does not meet the condition. If a prefix has a value that cannot be understood, the search box shows <em>Invalid search</em> and the status bar explains what to write. A word with a colon that is not a prefix (<code>12:30</code>) is searched as text.</p>
@@ -619,8 +623,8 @@
 <ul>
   <li><strong>EDITOR</strong> (the usual one): everything is allowed.</li>
   <li><strong>ON AIR</strong> (in red) protects the sequence going on air. You can <span class="ui">Stop</span> and go on with <span class="ui">Next</span> using the fader seconds, and add or remove songs one at a time (also <span class="ui">Queue as next</span>). What alters it a lot or breaks it is not allowed: seeking forward or back within the song (the bar and the waveform do not respond, but they still show the progress and the overlay, outro and mix marks), <span class="ui">Previous</span>, jumping to another track with a double click or <span class="ui">Play</span> while one is playing, <span class="ui">Shuffle</span>, <span class="ui">BPM</span>, <span class="ui">Clear</span>, loading another playlist, and removing or moving several tracks at once. <span class="ui">Next</span> follows the playlist order, without jumping to the song marked with the selector, and the large line alternates the playing song with the next one, so you always know what comes. Each rejected command says why in the status line.</li>
-  <li>When <span class="ui">Stop</span> is pressed on air, once the fade ends the program asks whether to leave ON AIR mode: <strong>Yes</strong> switches to EDITOR; <strong>No</strong> stays ON AIR for when playback starts again.</li>
-  <li>Switching to ON AIR is immediate; a click on the red button asks whether to leave ON AIR mode, as when stopping: <strong>Yes</strong> switches to EDITOR and <strong>No</strong> stays ON AIR.</li>
+  <li>When <span class="ui">Stop</span> is pressed on air, once the fade ends a card appears in the window asking whether to leave ON AIR mode: <span class="ui">Switch to EDITOR</span> or <span class="ui">Stay ON AIR</span> (for when playback starts again). It is not a separate dialog: while you decide, the clock, the breaks, the effects board and the MCP keep working.</li>
+  <li>Switching to ON AIR is immediate; a click on the red button shows the same card as when stopping: <span class="ui">Switch to EDITOR</span> or <span class="ui">Stay ON AIR</span>.</li>
   <li>It also applies to MCP commands: <code>controlar_reproduccion</code> with <code>anterior</code>, <code>ordenar_lista</code>, <code>ajustar_controles</code> with <code>posicion_segundos</code> and <code>quitar_pistas</code> with more than one track answer with the reason. Through MCP, <code>detener</code> does not ask: it stays ON AIR, unless <code>salir_del_aire: true</code> is passed, which switches to EDITOR. <code>estado_del_reproductor</code> reports the mode.</li>
 </ul>
 
@@ -676,11 +680,11 @@
   <tr><td><span class="ui">Free mode</span></td><td>Two-state button, like the ON AIR one. In <strong>green</strong> (on): the effect plays when pressed. Gray (locked): it waits for the song's overlay window. Each click toggles it.</td></tr>
   <tr><td><span class="ui">Duck the music during the effect</span></td><td>Turns on music ducking.</td></tr>
   <tr><td><span class="ui">Smart adjustment</span></td><td>Matches the effect to the music and decides how much to duck it according to how loud that section is.</td></tr>
-  <tr><td><span class="ui">Effect</span> (dB)</td><td>Effect volume. With smart adjustment, 0 dB is the loudness of the music. Double-click: 0 dB.</td></tr>
-  <tr><td><span class="ui">Separation</span> (with smart adjustment)</td><td>How many dB below the effect the music stays: with more separation, the music goes down more. Depending on how loud the section is, it goes down by up to the separation plus 6 dB. It ranges from 4 to 24 dB; double-click: 12 dB. It also applies to the <strong>TTH announcement voice over its bed</strong>, which always ducks the bed with smart adjustment, even if the panel says otherwise: if the voice gets lost in the bed, raise the separation.</td></tr>
+  <tr><td><span class="ui">Effect</span> (dB)</td><td>Effect volume. With smart adjustment, 0 dB is the loudness of the music. Double-click: +3 dB.</td></tr>
+  <tr><td><span class="ui">Separation</span> (with smart adjustment)</td><td>How many dB below the effect the music stays: with more separation, the music goes down more. Depending on how loud the section is, it goes down by up to the separation plus 6 dB. It ranges from 4 to 24 dB; double-click: 10 dB. It also applies to the <strong>TTH announcement voice over its bed</strong>, which always ducks the bed with smart adjustment, even if the panel says otherwise: if the voice gets lost in the bed, raise the separation.</td></tr>
   <tr><td><span class="ui">Music at</span> (without smart adjustment)</td><td>Fixed level of the music during the effect. Double-click: 50 %. The same slider shows the separation or this level, depending on whether smart adjustment is on.</td></tr>
-  <tr><td><span class="ui">Ducks in</span></td><td>How long the music takes to go down; it ends right when the effect starts. Double-click: 40 ms.</td></tr>
-  <tr><td><span class="ui">Returns in</span></td><td>How long the music takes to come back after the effect. Double-click: 0.8 s.</td></tr>
+  <tr><td><span class="ui">Ducks in</span></td><td>How long the music takes to go down; it ends right when the effect starts. Double-click: 0.24 s.</td></tr>
+  <tr><td><span class="ui">Returns in</span></td><td>How long the music takes to come back after the effect. Double-click: 1.2 s.</td></tr>
 </table>
 
 <h2>15. The track editor</h2>
@@ -772,7 +776,16 @@
   <li><strong>Priority:</strong> from 1 to 9. If two breaks have the same time, the one with the higher priority airs first and the other goes right behind it.</li>
   <li><strong>Lost airings:</strong> if nothing is playing during a break's window (player stopped or paused, or the program closed), that airing is considered lost, a notice appears in the status bar and it is recorded in the log.</li>
 </ul>
-<p>Through MCP, <code>listar_tandas</code> shows each break with its next airing, <code>encolar_tanda</code> queues it right away and <code>quitar_tanda</code> removes it from the schedule.</p>
+<h3>Breaks on air only</h3>
+<p>Breaks belong to the broadcast, not to the music programming: the playlist is built with music only, and the breaks are fulfilled when going on air, following the schedule and the advertisers' orders. This is how it works with <span class="ui">Window › Automatic breaks: on air only</span> (the initial option):</p>
+<ul>
+  <li><strong>In EDITOR mode</strong> the schedule queues no breaks: you can build and sort the playlist without spots showing up. The airings that pass meanwhile don't count as lost, since nothing was being broadcast. <span class="ui">Queue now</span> still works by hand.</li>
+  <li><strong>In ON AIR mode</strong> each break goes in at its time, at the natural cut between songs, as explained above. It is enclosed between a <span class="ui">Break start</span> and a <span class="ui">Break end</span>, which work like a fixed block.</li>
+  <li><strong>When leaving ON AIR</strong> (to EDITOR mode) the queued breaks that haven't played yet are removed from the playlist. In EDITOR mode they can also be removed with right-click on any playlist row › <span class="ui">Remove the queued breaks</span> (always there; enabled in EDITOR mode when there are queued breaks), which first asks for confirmation, saying how many breaks and spots will be removed. Either way, the order spots that didn't air don't count as aired and are made up in the next break on air.</li>
+  <li><strong>Saving the playlist</strong> saves only the music: the queued breaks are never saved with it, and they don't count as a pending change. If the program is closed while on air, the break already queued is recovered when it is opened again.</li>
+</ul>
+<p>With <span class="ui">Automatic breaks: always</span>, the schedule also queues breaks in EDITOR mode, and they are not removed when leaving ON AIR.</p>
+<p>Through MCP, <code>listar_tandas</code> shows each break with its next airing, <code>encolar_tanda</code> queues it right away, <code>quitar_tanda</code> removes it from the schedule and <code>quitar_tandas_encoladas</code> removes the queued breaks from the playlist (in EDITOR mode).</p>
 <h3>Catalog spot selector</h3>
 <p>The spots of the breaks and the orders are chosen from the <strong>station catalog</strong> (everything that ever entered the playlist), not from the file browser. <span class="ui">Add from the catalog...</span>, in the schedule or in the orders, opens the selector for the break or order being edited.</p>
 <figure>

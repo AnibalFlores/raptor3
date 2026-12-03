@@ -39,7 +39,7 @@ pub(super) struct VentanaDeOrdenes {
 
 impl VentanaDeOrdenes {
     pub(super) fn nueva() -> Result<Self, String> {
-        let ventana = OrdenesDePublicidad::new().map_err(|error| tr!("No se pudo crear la ventana de ordenes: {error}", error = error))?;
+        let ventana = OrdenesDePublicidad::new().map_err(|error| tr!("No se pudo crear la ventana de órdenes: {error}", error = error))?;
         let (filas, avisos, lineas) = (Rc::new(VecModel::default()), Rc::new(VecModel::default()), Rc::new(VecModel::default()));
         ventana.set_ordenes(ModelRc::from(filas.clone()));
         ventana.set_avisos(ModelRc::from(avisos.clone()));
@@ -84,28 +84,30 @@ fn cablear(ventana: &OrdenesDePublicidad) {
     }));
     let debil = ventana.as_weak();
     ventana.on_quitar(move || {
-        let mut nombre = None;
-        con_controlador(|c| nombre = c.ventana_de_ordenes.elegida.clone());
-        let Some(nombre) = nombre else { return };
-        let mut dialogo = rfd::MessageDialog::new()
-            .set_level(rfd::MessageLevel::Warning)
-            .set_title(&tr!("Quitar orden"))
-            .set_description(tr!("¿Quitar la orden «{nombre}»?\n\nSus avisos dejan de repartirse; lo emitido queda en el registro.", nombre = nombre))
-            .set_buttons(rfd::MessageButtons::OkCancel);
-        if let Some(ventana) = debil.upgrade() {
-            dialogo = dialogo.set_parent(&ventana.window().window_handle());
-        }
-        if dialogo.show() == rfd::MessageDialogResult::Ok {
-            con_controlador(|c| {
-                let resultado = c.quitar_orden(&nombre);
-                let primera = c.ordenes.ordenes().first().cloned();
-                c.cargar_formulario_de_orden(primera.as_ref());
-                match resultado {
-                    Ok(mensaje) => c.avisar_en_ordenes(&mensaje, false),
-                    Err(error) => c.avisar_en_ordenes(&error, true),
-                }
-            });
-        }
+        let debil = debil.clone();
+        super::dialogos::sin_bloquear(async move {
+            let mut nombre = None;
+            con_controlador(|c| nombre = c.ventana_de_ordenes.elegida.clone());
+            let Some(nombre) = nombre else { return };
+            let dialogo = super::dialogos::Pregunta::new(
+        &debil,
+        super::dialogos::Nivel::Advertencia,
+        &tr!("Quitar orden"),
+        tr!("¿Quitar la orden «{nombre}»?\n\nSus avisos dejan de repartirse; lo emitido queda en el registro.", nombre = nombre),
+        super::dialogos::Botones::AceptarCancelar,
+    );
+            if dialogo.show().await == super::dialogos::Respuesta::Si {
+                con_controlador(|c| {
+                    let resultado = c.quitar_orden(&nombre);
+                    let primera = c.ordenes.ordenes().first().cloned();
+                    c.cargar_formulario_de_orden(primera.as_ref());
+                    match resultado {
+                        Ok(mensaje) => c.avisar_en_ordenes(&mensaje, false),
+                        Err(error) => c.avisar_en_ordenes(&error, true),
+                    }
+                });
+            }
+        });
     });
     ventana.on_certificado(|| con_controlador(Controlador::certificado_desde_la_ventana));
     ventana.on_anunciante_editado(|_| con_controlador(|c| c.refrescar_estado_del_anunciante(false)));
@@ -200,7 +202,7 @@ impl Controlador {
             }
             self.pauta_calculada = Some(PautaCalculada { fecha, pauta });
         }
-        &self.pauta_calculada.as_ref().expect("recien calculada").pauta
+        &self.pauta_calculada.as_ref().expect("recién calculada").pauta
     }
 
     /// Hay que volver a repartir (cambio una orden, una tanda o una reposicion).
@@ -283,10 +285,10 @@ impl Controlador {
             partes.push(tr!("{en_su_bloque} aviso(s) se sumaron a su tanda ya encolada", en_su_bloque = en_su_bloque));
         }
         if repuestos > 0 {
-            partes.push(tr!("{repuestos} aviso(s) de tandas que ya salieron se reponen en la proxima tanda posible", repuestos = repuestos));
+            partes.push(tr!("{repuestos} aviso(s) de tandas que ya salieron se reponen en la próxima tanda posible", repuestos = repuestos));
         }
         let resumen = partes.join("; ");
-        log::info!("Ordenes en tandas ya atendidas: {resumen}");
+        log::info!("Órdenes en tandas ya atendidas: {resumen}");
         Some(resumen)
     }
 
@@ -339,7 +341,7 @@ impl Controlador {
     pub fn describir_pauta_del_dia(&mut self, fecha: Date) -> String {
         let lineas = self.lineas_de_la_pauta(fecha);
         if lineas.is_empty() {
-            return tr!("El {fecha} no hay avisos de ordenes para repartir.", fecha = fecha);
+            return tr!("El {fecha} no hay avisos de órdenes para repartir.", fecha = fecha);
         }
         let mut texto = tr!("Pauta del {fecha}:\n", fecha = fecha);
         for (linea, _) in lineas {
@@ -368,7 +370,7 @@ impl Controlador {
             let detalle: Vec<String> = avisos
                 .iter()
                 .map(|asignacion| {
-                    let repuesto = if asignacion.reposicion { " (reposicion)" } else { "" };
+                    let repuesto = if asignacion.reposicion { " (reposición)" } else { "" };
                     format!("{} ({}){repuesto}", asignacion.orden, nombre_de_archivo(&asignacion.aviso))
                 })
                 .collect();
@@ -394,7 +396,7 @@ impl Controlador {
         // El anunciante: con ficha, toma su nombre y (si no indica otro) su rubro.
         let sin_ficha = match self.ficha_de_anunciante(&orden.anunciante).cloned() {
             Some(ficha) if !ficha.activo && !reemplaza => {
-                return Err(tr!("El anunciante «{}» esta inactivo: activelo en Anunciantes para cargarle ordenes.", ficha.nombre));
+                return Err(tr!("El anunciante «{}» está inactivo: actívelo en Anunciantes para cargarle órdenes.", ficha.nombre));
             }
             Some(ficha) => {
                 orden.anunciante = ficha.nombre;
@@ -411,12 +413,12 @@ impl Controlador {
             .filter_map(|aviso| if aviso.is_file() { self.motivo_para_no_ir_en_tanda(aviso) } else { Some(tr!("{}: no existe", aviso.display())) })
             .collect();
         if !problemas.is_empty() {
-            return Err(tr!("La orden no se cargo. {}.", problemas.join("; ")));
+            return Err(tr!("La orden no se cargó. {}.", problemas.join("; ")));
         }
         let desconocidas: Vec<&String> =
             orden.tandas.iter().filter(|nombre| !self.tandas.tandas().iter().any(|tanda| tanda.se_llama(nombre))).collect();
         if !desconocidas.is_empty() {
-            return Err(tr!("La orden no se cargo: no hay tandas llamadas {}.", desconocidas.iter().map(|nombre| format!("«{nombre}»")).collect::<Vec<_>>().join(", ")));
+            return Err(tr!("La orden no se cargó: no hay tandas llamadas {}.", desconocidas.iter().map(|nombre| format!("«{nombre}»")).collect::<Vec<_>>().join(", ")));
         }
         let (nombre, anunciante) = (orden.nombre.clone(), orden.anunciante.clone());
         self.ordenes.guardar_orden(orden);
@@ -427,7 +429,7 @@ impl Controlador {
             mensaje.push_str(&format!(". {completadas}"));
         }
         if sin_ficha {
-            mensaje.push_str(&tr!(". Atencion: «{anunciante}» no tiene ficha de anunciante; carguela en Archivo › Anunciantes (razon social, CUIT, contacto).", anunciante = anunciante));
+            mensaje.push_str(&tr!(". Atención: «{anunciante}» no tiene ficha de anunciante; cárguela en Archivo › Anunciantes (razón social, CUIT, contacto).", anunciante = anunciante));
         }
         if self.anunciantes_de_la_ventana.ventana().is_visible() {
             self.refrescar_tabla_de_anunciantes();
@@ -472,14 +474,14 @@ impl Controlador {
         };
         let (hoy, _) = self.estado_de_hoy(&orden);
         let tandas = if orden.tandas.is_empty() { tr!("cualquier tanda") } else { orden.tandas.join(", ") };
-        tr!("«{}» de {}{}: {}; {} aviso(s) en rotacion, en {tandas}; prioridad {} | hoy: {hoy}", orden.nombre, orden.anunciante, if orden.rubro.is_empty() { String::new() } else { format!(" ({})", orden.rubro) }, orden.describir(), orden.avisos.len(), orden.prioridad, tandas = tandas, hoy = hoy)
+        tr!("«{}» de {}{}: {}; {} aviso(s) en rotación, en {tandas}; prioridad {} | hoy: {hoy}", orden.nombre, orden.anunciante, if orden.rubro.is_empty() { String::new() } else { format!(" ({})", orden.rubro) }, orden.describir(), orden.avisos.len(), orden.prioridad, tandas = tandas, hoy = hoy)
     }
 
     /// Las ordenes cargadas, con su estado de hoy.
     pub fn describir_ordenes(&mut self) -> String {
         let nombres: Vec<String> = self.ordenes.ordenes().iter().map(|orden| orden.nombre.clone()).collect();
         if nombres.is_empty() {
-            return tr!("No hay ordenes de publicidad.").into();
+            return tr!("No hay órdenes de publicidad.").into();
         }
         let mut texto = format!("{} orden(es):\n", nombres.len());
         for (numero, nombre) in nombres.iter().enumerate() {
@@ -497,7 +499,7 @@ impl Controlador {
             self.ordenes.ordenes().iter().filter(|orden| simplificado(&orden.anunciante) == simplificado(anunciante)).cloned().collect();
         let ficha = self.ficha_de_anunciante(anunciante).cloned();
         if ordenes.is_empty() {
-            return Err(tr!("No hay ordenes del anunciante «{anunciante}».", anunciante = anunciante));
+            return Err(tr!("No hay órdenes del anunciante «{anunciante}».", anunciante = anunciante));
         }
         let emisiones: Vec<EmisionDeComercial> = self
             .registro_de_comerciales
@@ -505,12 +507,12 @@ impl Controlador {
             .into_iter()
             .filter(|emision| ordenes.iter().any(|orden| orden.se_llama(&emision.orden)))
             .collect();
-        let mut resumen = tr!("Certificado de emision de {} del {desde} al {hasta}:\n", ordenes[0].anunciante, desde = desde, hasta = hasta);
-        let mut lineas = vec![tr!("Certificado de emision;{};del {desde} al {hasta}", ordenes[0].anunciante, desde = desde, hasta = hasta)];
+        let mut resumen = tr!("Certificado de emisión de {} del {desde} al {hasta}:\n", ordenes[0].anunciante, desde = desde, hasta = hasta);
+        let mut lineas = vec![tr!("Certificado de emisión;{};del {desde} al {hasta}", ordenes[0].anunciante, desde = desde, hasta = hasta)];
         match &ficha {
             Some(ficha) => {
                 let campo = |valor: &str| valor.replace(';', ",");
-                lineas.push(tr!("Razon social;{};CUIT;{}", campo(&ficha.razon_social), campo(&ficha.cuit)));
+                lineas.push(tr!("Razón social;{};CUIT;{}", campo(&ficha.razon_social), campo(&ficha.cuit)));
                 lineas.push(format!("Contacto;{};Telefono;{};Correo;{}", campo(&ficha.contacto), campo(&ficha.telefono), campo(&ficha.correo)));
                 if !ficha.agencia.is_empty() {
                     lineas.push(format!("Agencia;{}", campo(&ficha.agencia)));
@@ -519,7 +521,7 @@ impl Controlador {
                     resumen.push_str(&format!("{} {}\n", ficha.razon_social, if ficha.cuit.is_empty() { String::new() } else { format!("CUIT {}", ficha.cuit) }));
                 }
             }
-            None => resumen.push_str(&tr!("(sin ficha de anunciante: faltan razon social y CUIT)\n")),
+            None => resumen.push_str(&tr!("(sin ficha de anunciante: faltan razón social y CUIT)\n")),
         }
         lineas.push(tr!("Orden;Contratadas;Emitidas completas;Cortadas;Cumplimiento").into());
         for orden in &ordenes {
@@ -700,7 +702,7 @@ impl Controlador {
         let nombre = ventana.get_anunciante().trim().to_string();
         let (estado, sin_ficha) = match self.ficha_de_anunciante(&nombre) {
             _ if nombre.is_empty() => (String::new(), false),
-            None => (tr!("Sin ficha de anunciante: use Ficha... para cargar razon social, CUIT y contacto"), true),
+            None => (tr!("Sin ficha de anunciante: use Ficha... para cargar razón social, CUIT y contacto"), true),
             Some(ficha) => {
                 if completar_rubro && ventana.get_rubro().trim().is_empty() && !ficha.rubro.is_empty() {
                     ventana.set_rubro(ficha.rubro.clone().into());
@@ -838,14 +840,56 @@ pub(super) struct OrigenDelAviso {
     pub orden: Option<String>,
 }
 
-/// Para cada aviso de una tanda (fijos y de ordenes), su orden.
+/// Para cada aviso de una tanda (fijos y de ordenes), su orden. Si una
+/// orden le asigna a la salida un aviso que la tanda ya lleva fijo, no se
+/// repite: el fijo sale una sola vez y cuenta para la orden (asi el mismo
+/// aviso no suena dos veces seguidas en la tanda y la orden queda cumplida).
 pub(super) fn avisos_con_su_orden(fijos: &[PathBuf], de_ordenes: &[Asignacion]) -> Vec<(PathBuf, Option<String>)> {
     let mut avisos: Vec<(PathBuf, Option<String>)> = fijos.iter().map(|archivo| (archivo.clone(), None)).collect();
-    avisos.extend(de_ordenes.iter().map(|asignacion| (asignacion.aviso.clone(), Some(asignacion.orden.clone()))));
+    for asignacion in de_ordenes {
+        let fijo_libre = avisos.iter_mut().find(|(archivo, orden)| orden.is_none() && *archivo == asignacion.aviso);
+        match fijo_libre {
+            Some((_, orden)) => *orden = Some(asignacion.orden.clone()),
+            None => avisos.push((asignacion.aviso.clone(), Some(asignacion.orden.clone()))),
+        }
+    }
     avisos
 }
 
 /// Mapa vacio de origenes (para construir el controlador).
 pub(super) fn sin_origenes() -> HashMap<crate::dominio::Pista, std::collections::VecDeque<OrigenDelAviso>> {
     HashMap::new()
+}
+
+#[cfg(test)]
+mod pruebas_de_los_avisos_de_la_tanda {
+    use super::*;
+
+    fn asignacion(orden: &str, aviso: &str) -> Asignacion {
+        Asignacion {
+            orden: orden.into(),
+            aviso: PathBuf::from(aviso),
+            tanda: "Tanda A".into(),
+            salida: jiff::civil::date(2026, 12, 1).at(6, 30, 0, 0),
+            reposicion: false,
+        }
+    }
+
+    #[test]
+    fn un_aviso_de_orden_que_la_tanda_ya_lleva_fijo_no_se_repite() {
+        let fijos = [PathBuf::from("C:/avisos/albion.flac"), PathBuf::from("C:/avisos/brahma.flac")];
+        let de_ordenes = [asignacion("Campaña Navidad", "C:/avisos/albion.flac"), asignacion("Otra", "C:/avisos/conway.flac")];
+        assert_eq!(
+            avisos_con_su_orden(&fijos, &de_ordenes),
+            vec![
+                (PathBuf::from("C:/avisos/albion.flac"), Some("Campaña Navidad".to_string())),
+                (PathBuf::from("C:/avisos/brahma.flac"), None),
+                (PathBuf::from("C:/avisos/conway.flac"), Some("Otra".to_string())),
+            ],
+            "el fijo cumple la orden y el aviso sale una sola vez"
+        );
+        // Un fijo cubre una sola asignacion: la segunda del mismo aviso se agrega.
+        let dos = [asignacion("A", "C:/avisos/albion.flac"), asignacion("B", "C:/avisos/albion.flac")];
+        assert_eq!(avisos_con_su_orden(&fijos[..1], &dos).len(), 2);
+    }
 }

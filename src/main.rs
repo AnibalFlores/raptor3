@@ -41,12 +41,15 @@ fn main() {
     bitacora::iniciar(&bitacora::carpeta_de_logs(&persistencia::carpeta_del_usuario()));
     let aviso_original = std::panic::take_hook();
     std::panic::set_hook(Box::new(move |informacion| {
-        log::error!("Error no controlado en la aplicacion: {informacion}");
+        // Con la traza, para saber de donde viene (tambien en una biblioteca).
+        let traza = std::backtrace::Backtrace::force_capture();
+        log::error!("Error no controlado en la aplicacion: {informacion}
+{traza}");
         aviso_original(informacion);
     }));
 
     if let Err(error) = ejecutar() {
-        interfaz::mostrar_error(&error);
+        interfaz::mostrar_error_al_terminar(&error);
         std::process::exit(1);
     }
 }
@@ -103,7 +106,12 @@ fn ejecutar() -> Result<(), String> {
             ventana.window().set_maximized(true);
         }
     });
-    ventana.run().map_err(|error| tr!("Fallo la ventana: {error}", error = error))
+    let resultado = ventana.run().map_err(|error| tr!("Falló la ventana: {error}", error = error));
+    // El controlador (con las salidas de audio) se libera aca, con sus hilos
+    // todavia vivos: si quedara para el final del programa, Windows ya habria
+    // terminado esos hilos y cpal entraria en panico al esperarlos.
+    interfaz::liberar_controlador();
+    resultado
 }
 
 /// Levanta el servidor MCP en el puerto de la variable RAPTOR_MCP_PUERTO (0 lo

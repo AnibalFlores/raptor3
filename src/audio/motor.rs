@@ -305,7 +305,7 @@ impl PedidoDeDecodificacion {
     fn abrir(self) -> Result<HiloDeDecodificacion, String> {
         let nombre = crate::dominio::nombre_de_archivo(&self.archivo);
         let mut decodificador = Decodificador::abrir(&self.archivo)
-            .map_err(|error| tr!("No se pudo iniciar la reproduccion de {nombre}: {error}", nombre = nombre, error = error))?;
+            .map_err(|error| tr!("No se pudo iniciar la reproducción de {nombre}: {error}", nombre = nombre, error = error))?;
         decodificador.buscar(self.desde).map_err(|error| format!("{nombre}: {error}"))?;
         Ok(HiloDeDecodificacion {
             decodificador,
@@ -447,7 +447,7 @@ impl Remuestreo {
                     salida.extend_from_slice(&datos[descartar * 2..]);
                 }
                 Err(error) => {
-                    log::warn!("Fallo el remuestreo: {error}");
+                    log::warn!("Falló el remuestreo: {error}");
                     self.pendiente.clear();
                     break;
                 }

@@ -5,6 +5,10 @@
 //! carpeta de datos (asi la lista lo guarda y lo recupera como cualquier
 //! otra pista). No suena: la reproduccion y las mezclas lo saltean, sin
 //! avisar, y no se analiza ni entra al catalogo.
+//!
+//! Las tandas que encola la pauta usan un par propio ("Inicio de tanda" y
+//! "Fin de tanda"): funcionan igual que un bloque fijo, pero se reconocen
+//! para no guardarlas con la lista y quitarlas al salir del aire.
 
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
@@ -31,23 +35,29 @@ pub(super) fn titulo_del_marcador(marcador: MarcadorDeBloque) -> String {
 /// Carpeta de los marcadores dentro de la carpeta de datos.
 const CARPETA_DE_MARCADORES: &str = "marcadores";
 
+/// Los cuatro marcadores: (inicio o fin, si es de una tanda encolada).
+const TODOS_LOS_MARCADORES: [(MarcadorDeBloque, bool); 4] = [
+    (MarcadorDeBloque::Inicio, false),
+    (MarcadorDeBloque::Fin, false),
+    (MarcadorDeBloque::Inicio, true),
+    (MarcadorDeBloque::Fin, true),
+];
+
 /// Nombre del archivo de cada marcador.
-fn nombre_del_marcador(marcador: MarcadorDeBloque) -> &'static str {
-    match marcador {
-        MarcadorDeBloque::Inicio => "Inicio de bloque fijo.marca",
-        MarcadorDeBloque::Fin => "Fin de bloque fijo.marca",
+fn nombre_del_marcador(marcador: MarcadorDeBloque, de_tanda: bool) -> &'static str {
+    match (marcador, de_tanda) {
+        (MarcadorDeBloque::Inicio, false) => "Inicio de bloque fijo.marca",
+        (MarcadorDeBloque::Fin, false) => "Fin de bloque fijo.marca",
+        (MarcadorDeBloque::Inicio, true) => "Inicio de tanda.marca",
+        (MarcadorDeBloque::Fin, true) => "Fin de tanda.marca",
     }
 }
 
 /// La pista de cada marcador: siempre el mismo archivo, en la carpeta de datos.
-fn pista_del_marcador(marcador: MarcadorDeBloque) -> &'static Pista {
-    static INICIO: OnceLock<Pista> = OnceLock::new();
-    static FIN: OnceLock<Pista> = OnceLock::new();
-    let celda = match marcador {
-        MarcadorDeBloque::Inicio => &INICIO,
-        MarcadorDeBloque::Fin => &FIN,
-    };
-    celda.get_or_init(|| Pista::new(carpeta_del_usuario().join(CARPETA_DE_MARCADORES).join(nombre_del_marcador(marcador))))
+fn pista_del_marcador(marcador: MarcadorDeBloque, de_tanda: bool) -> &'static Pista {
+    static PISTAS: [OnceLock<Pista>; 4] = [const { OnceLock::new() }; 4];
+    let indice = TODOS_LOS_MARCADORES.iter().position(|par| *par == (marcador, de_tanda)).expect("marcador conocido");
+    PISTAS[indice].get_or_init(|| Pista::new(carpeta_del_usuario().join(CARPETA_DE_MARCADORES).join(nombre_del_marcador(marcador, de_tanda))))
 }
 
 /// Si la ruta es la de un marcador guardado con otra carpeta de datos (otro
@@ -59,8 +69,8 @@ pub(super) fn marcador_en_esta_carpeta(ruta: &Path) -> Option<PathBuf> {
     if !carpeta.eq_ignore_ascii_case(CARPETA_DE_MARCADORES) {
         return None;
     }
-    let marcador = [MarcadorDeBloque::Inicio, MarcadorDeBloque::Fin].into_iter().find(|marcador| nombre_del_marcador(*marcador) == nombre)?;
-    Some(pista_del_marcador(marcador).archivo().to_path_buf())
+    let (marcador, de_tanda) = TODOS_LOS_MARCADORES.into_iter().find(|(marcador, de_tanda)| nombre_del_marcador(*marcador, *de_tanda) == nombre)?;
+    Some(pista_del_marcador(marcador, de_tanda).archivo().to_path_buf())
 }
 
 /// Ultima carpeta y nombre de archivo de una ruta, separada con / o con \
@@ -80,17 +90,44 @@ pub(super) fn marcador_de(archivo: &Path) -> Option<MarcadorDeBloque> {
         return None;
     }
     let pista = Pista::new(archivo);
-    [MarcadorDeBloque::Inicio, MarcadorDeBloque::Fin].into_iter().find(|marcador| *pista_del_marcador(*marcador) == pista)
+    TODOS_LOS_MARCADORES.into_iter().find(|(marcador, de_tanda)| *pista_del_marcador(*marcador, *de_tanda) == pista).map(|(marcador, _)| marcador)
 }
 
 pub(super) fn es_marcador(archivo: &Path) -> bool {
     marcador_de(archivo).is_some()
 }
 
+/// Si es el inicio o el fin de una tanda encolada por la pauta.
+pub(super) fn es_marcador_de_tanda(archivo: &Path) -> bool {
+    if archivo.extension().is_none_or(|extension| extension != "marca") {
+        return false;
+    }
+    let pista = Pista::new(archivo);
+    [MarcadorDeBloque::Inicio, MarcadorDeBloque::Fin].into_iter().any(|marcador| *pista_del_marcador(marcador, true) == pista)
+}
+
+/// Titulo de la fila de un marcador: de bloque fijo o de tanda.
+pub(super) fn titulo_de_la_fila_del_marcador(archivo: &Path, marcador: MarcadorDeBloque) -> String {
+    match (marcador, es_marcador_de_tanda(archivo)) {
+        (MarcadorDeBloque::Inicio, true) => tr!("Inicio de tanda"),
+        (MarcadorDeBloque::Fin, true) => tr!("Fin de tanda"),
+        _ => titulo_del_marcador(marcador),
+    }
+}
+
+/// Lo que se ve en la columna Artista de un marcador.
+pub(super) fn ayuda_de_la_fila_del_marcador(archivo: &Path) -> String {
+    if es_marcador_de_tanda(archivo) {
+        tr!("Tanda de la pauta: no se guarda con la lista y se quita al salir del aire")
+    } else {
+        ayuda_del_marcador()
+    }
+}
+
 /// Crea el archivo del marcador si falta (la lista solo recupera pistas
 /// cuyo archivo existe).
-fn asegurar_archivo(marcador: MarcadorDeBloque) -> Result<PathBuf, String> {
-    let archivo = pista_del_marcador(marcador).archivo().to_path_buf();
+fn asegurar_archivo(marcador: MarcadorDeBloque, de_tanda: bool) -> Result<PathBuf, String> {
+    let archivo = pista_del_marcador(marcador, de_tanda).archivo().to_path_buf();
     if !archivo.is_file() {
         if let Some(carpeta) = archivo.parent() {
             std::fs::create_dir_all(carpeta).map_err(|error| tr!("No se pudo crear {}: {error}", carpeta.display(), error = error))?;
@@ -104,10 +141,10 @@ impl Controlador {
     /// Inserta un marcador en la posicion indicada (desde 0) o, con None, en
     /// el punto de insercion (despues de la seleccionada).
     pub fn insertar_marcador(&mut self, marcador: MarcadorDeBloque, posicion: Option<usize>) -> Result<String, String> {
-        let archivo = asegurar_archivo(marcador)?;
+        let archivo = asegurar_archivo(marcador, false)?;
         let posicion = posicion.unwrap_or_else(|| self.punto_de_insercion()).min(self.lista.tamano());
         self.insertar_pistas(vec![archivo], Some(posicion), true);
-        let mensaje = tr!("{} en la posicion {}: Mezclar y BPM no cambian lo que queda entre el inicio y el fin", titulo_del_marcador(marcador), posicion + 1);
+        let mensaje = tr!("{} en la posición {}: Mezclar y BPM no cambian lo que queda entre el inicio y el fin", titulo_del_marcador(marcador), posicion + 1);
         self.mostrar_estado(&mensaje);
         Ok(mensaje)
     }
@@ -119,13 +156,49 @@ impl Controlador {
         if desde > hasta || hasta >= tamano {
             return Err(tr!("Indique un tramo de la lista: desde y hasta entre 1 y {tamano}, desde no mayor que hasta.", tamano = tamano));
         }
-        let (inicio, fin) = (asegurar_archivo(MarcadorDeBloque::Inicio)?, asegurar_archivo(MarcadorDeBloque::Fin)?);
+        let (inicio, fin) = (asegurar_archivo(MarcadorDeBloque::Inicio, false)?, asegurar_archivo(MarcadorDeBloque::Fin, false)?);
         // Primero el fin, para que no se corra la posicion del inicio.
         self.insertar_pistas(vec![fin], Some(hasta + 1), true);
         self.insertar_pistas(vec![inicio], Some(desde), true);
-        let mensaje = tr!("Bloque fijo de {} pista(s), de la posicion {} a la {}: Mezclar y BPM no lo cambian", hasta - desde + 1, desde + 2, hasta + 2);
+        let mensaje = tr!("Bloque fijo de {} pista(s), de la posición {} a la {}: Mezclar y BPM no lo cambian", hasta - desde + 1, desde + 2, hasta + 2);
         self.mostrar_estado(&mensaje);
         Ok(mensaje)
+    }
+
+    /// Encierra entre un inicio y un fin de tanda los avisos que encolo la
+    /// pauta, de `desde` a `hasta` (desde 0, inclusive).
+    pub(super) fn encerrar_tanda(&mut self, desde: usize, hasta: usize) -> Result<(), String> {
+        if desde > hasta || hasta >= self.lista.tamano() {
+            return Err(tr!("Tramo de la tanda fuera de la lista").into());
+        }
+        let (inicio, fin) = (asegurar_archivo(MarcadorDeBloque::Inicio, true)?, asegurar_archivo(MarcadorDeBloque::Fin, true)?);
+        self.insertar_pistas(vec![fin], Some(hasta + 1), true);
+        self.insertar_pistas(vec![inicio], Some(desde), true);
+        Ok(())
+    }
+
+    /// Las tandas encoladas por la pauta que estan en la lista: cada una de
+    /// su inicio a su fin (inclusive).
+    pub(super) fn bloques_de_tanda(&self) -> Vec<(usize, usize)> {
+        let marcadores = self.marcadores_de_la_lista();
+        self.lista
+            .pistas()
+            .iter()
+            .enumerate()
+            .filter(|(indice, pista)| marcadores[*indice] == Some(MarcadorDeBloque::Inicio) && es_marcador_de_tanda(pista.archivo()))
+            .filter_map(|(indice, _)| bloque_de(&marcadores, indice))
+            .collect()
+    }
+
+    /// Para cada posicion de la lista, si es parte de una tanda encolada.
+    pub fn posiciones_en_tandas(&self) -> Vec<bool> {
+        let mut en_tanda = vec![false; self.lista.tamano()];
+        for (desde, hasta) in self.bloques_de_tanda() {
+            for posicion in desde..=hasta {
+                en_tanda[posicion] = true;
+            }
+        }
+        en_tanda
     }
 
     /// Encierra la seleccion (de la primera a la ultima seleccionada) en un
@@ -140,9 +213,10 @@ impl Controlador {
     /// Al recuperar o cargar una lista con marcadores: crea sus archivos si
     /// faltan, para que no se pierdan.
     pub(super) fn preparar_lista_con_marcadores(&self, rutas: &[PathBuf]) {
-        for marcador in [MarcadorDeBloque::Inicio, MarcadorDeBloque::Fin] {
-            if rutas.iter().any(|ruta| marcador_de(ruta) == Some(marcador)) {
-                if let Err(error) = asegurar_archivo(marcador) {
+        for (marcador, de_tanda) in TODOS_LOS_MARCADORES {
+            let pista = pista_del_marcador(marcador, de_tanda);
+            if rutas.iter().any(|ruta| Pista::new(ruta) == *pista) {
+                if let Err(error) = asegurar_archivo(marcador, de_tanda) {
                     log::warn!("{error}");
                 }
             }
@@ -172,7 +246,7 @@ impl Controlador {
         self.refrescar_filas();
         let temas = self.temas_entre(desde, hasta);
         self.mostrar_estado(&format!(
-            "Bloque fijo seleccionado: {temas} tema(s), de la posicion {} a la {}. Quitar saca primero los marcadores; \
+            "Bloque fijo seleccionado: {temas} tema(s), de la posición {} a la {}. Quitar saca primero los marcadores; \
              pulsandolo otra vez se quitan los temas",
             desde + 1,
             hasta + 1
@@ -200,7 +274,7 @@ impl Controlador {
         }
         let quedan = self.temas_entre(desde, hasta) - 1;
         Some(format!(
-            "{} esta dentro del bloque fijo de la posicion {} a la {}.\n\n\
+            "{} está dentro del bloque fijo de la posición {} a la {}.\n\n\
              Al encolarlo como siguiente sale del bloque: Mezclar y BPM ya no lo dejan fijo y el bloque queda con \
              {quedan} tema(s).\n\n¿Encolarlo igual?",
             super::etiqueta(&self.lista, pista),
@@ -261,18 +335,28 @@ mod tests {
 
     #[test]
     fn los_marcadores_se_reconocen_por_su_archivo() {
-        let inicio = pista_del_marcador(MarcadorDeBloque::Inicio).archivo().to_path_buf();
-        let fin = pista_del_marcador(MarcadorDeBloque::Fin).archivo().to_path_buf();
+        let inicio = pista_del_marcador(MarcadorDeBloque::Inicio, false).archivo().to_path_buf();
+        let fin = pista_del_marcador(MarcadorDeBloque::Fin, false).archivo().to_path_buf();
         assert_eq!(marcador_de(&inicio), Some(MarcadorDeBloque::Inicio));
         assert_eq!(marcador_de(&fin), Some(MarcadorDeBloque::Fin));
+        assert!(!es_marcador_de_tanda(&inicio));
+        // Los de tanda son marcadores de bloque como los otros, y se distinguen.
+        let inicio_de_tanda = pista_del_marcador(MarcadorDeBloque::Inicio, true).archivo().to_path_buf();
+        let fin_de_tanda = pista_del_marcador(MarcadorDeBloque::Fin, true).archivo().to_path_buf();
+        assert_eq!(marcador_de(&inicio_de_tanda), Some(MarcadorDeBloque::Inicio));
+        assert_eq!(marcador_de(&fin_de_tanda), Some(MarcadorDeBloque::Fin));
+        assert!(es_marcador_de_tanda(&inicio_de_tanda) && es_marcador_de_tanda(&fin_de_tanda));
+        assert!(!es_marcador_de_tanda(&PathBuf::from("D:/musica/tema.mp3")));
         assert_eq!(marcador_de(&PathBuf::from("D:/musica/Inicio de bloque fijo.marca")), None);
         assert_eq!(marcador_de(&PathBuf::from("D:/musica/tema.mp3")), None);
     }
 
     #[test]
     fn un_marcador_de_otra_carpeta_de_datos_pasa_a_la_de_este_equipo() {
-        let inicio = pista_del_marcador(MarcadorDeBloque::Inicio).archivo().to_path_buf();
-        let fin = pista_del_marcador(MarcadorDeBloque::Fin).archivo().to_path_buf();
+        let inicio = pista_del_marcador(MarcadorDeBloque::Inicio, false).archivo().to_path_buf();
+        let fin = pista_del_marcador(MarcadorDeBloque::Fin, false).archivo().to_path_buf();
+        let de_tanda = PathBuf::from("/home/radio/.mcp-raptor-player/marcadores/Inicio de tanda.marca");
+        assert_eq!(marcador_en_esta_carpeta(&de_tanda), Some(pista_del_marcador(MarcadorDeBloque::Inicio, true).archivo().to_path_buf()));
         let de_windows = PathBuf::from(r"C:\Users\otro\.mcp-raptor-player\marcadores\Inicio de bloque fijo.marca");
         let de_linux = PathBuf::from("/home/radio/.mcp-raptor-player/marcadores/Fin de bloque fijo.marca");
         assert_eq!(marcador_en_esta_carpeta(&de_windows), Some(inicio.clone()));

@@ -42,7 +42,7 @@ impl FichaPerdida {
             None => tr!("Sin buscar"),
             Some(Hallazgo::Encontrado(ruta)) => ruta.display().to_string(),
             Some(Hallazgo::Varios(cantidad)) => tr!("{cantidad} archivos con ese nombre: no se puede elegir uno", cantidad = cantidad),
-            Some(Hallazgo::NoEncontrado) => tr!("No esta en la carpeta"),
+            Some(Hallazgo::NoEncontrado) => tr!("No está en la carpeta"),
         };
         FichaSinArchivo {
             elegida: self.elegida,
@@ -66,37 +66,42 @@ fn tema_de(ruta: &std::path::Path, ficha: &FichaDeCancion) -> String {
 pub(super) fn cablear(ventana: &MantenimientoDelCatalogo) {
     let debil = ventana.as_weak();
     ventana.on_buscar_en_carpeta(move || {
-        // Los dialogos se abren sin tomar el controlador, para no trabar el ciclo.
-        let mut dialogo = rfd::FileDialog::new().set_title(&tr!("Carpeta donde buscar los archivos movidos"));
-        if let Some(ventana) = debil.upgrade() {
-            dialogo = dialogo.set_parent(&ventana.window().window_handle());
-        }
-        if let Some(carpeta) = dialogo.pick_folder() {
-            con_controlador(|c| c.buscar_movidos_en(carpeta));
-        }
+        let debil = debil.clone();
+        super::dialogos::sin_bloquear(async move {
+            // Los dialogos se abren sin tomar el controlador, para no trabar el ciclo.
+            let mut dialogo = rfd::AsyncFileDialog::new().set_title(&tr!("Carpeta donde buscar los archivos movidos"));
+            if let Some(ventana) = debil.upgrade() {
+                dialogo = dialogo.set_parent(&ventana.window().window_handle());
+            }
+            if let Some(carpeta) = super::dialogos::ruta(dialogo.pick_folder().await) {
+                con_controlador(|c| c.buscar_movidos_en(carpeta));
+            }
+        });
     });
     ventana.on_reubicar_encontradas(|| con_controlador(|c| c.reubicar_encontradas()));
     let debil = ventana.as_weak();
     ventana.on_quitar_elegidas(move || {
-        let mut cantidad = 0;
-        con_controlador(|c| cantidad = c.fichas_perdidas.iter().filter(|ficha| ficha.elegida).count());
-        if cantidad == 0 {
-            return;
-        }
-        let mut dialogo = rfd::MessageDialog::new()
-            .set_level(rfd::MessageLevel::Warning)
-            .set_title(&tr!("Quitar del catalogo"))
-            .set_description(format!(
-                "Se borraran {cantidad} ficha(s) del catalogo: puntos de mezcla, overlay, titulo, artista, genero, \
-                 ranking, BPM y ultima reproduccion. Los archivos de audio no se tocan.\n\n¿Quitarlas?"
-            ))
-            .set_buttons(rfd::MessageButtons::YesNo);
-        if let Some(ventana) = debil.upgrade() {
-            dialogo = dialogo.set_parent(&ventana.window().window_handle());
-        }
-        if dialogo.show() == rfd::MessageDialogResult::Yes {
-            con_controlador(|c| c.quitar_fichas_elegidas());
-        }
+        let debil = debil.clone();
+        super::dialogos::sin_bloquear(async move {
+            let mut cantidad = 0;
+            con_controlador(|c| cantidad = c.fichas_perdidas.iter().filter(|ficha| ficha.elegida).count());
+            if cantidad == 0 {
+                return;
+            }
+            let dialogo = super::dialogos::Pregunta::new(
+        &debil,
+        super::dialogos::Nivel::Advertencia,
+        &tr!("Quitar del catálogo"),
+        format!(
+                    "Se borrarán {cantidad} ficha(s) del catálogo: puntos de mezcla, overlay, título, artista, género, \
+                     ranking, BPM y última reproducción. Los archivos de audio no se tocan.\n\n¿Quitarlas?"
+                ),
+        super::dialogos::Botones::SiNo,
+    );
+            if dialogo.show().await == super::dialogos::Respuesta::Si {
+                con_controlador(|c| c.quitar_fichas_elegidas());
+            }
+        });
     });
     ventana.on_limpiar_ondas(|| con_controlador(|c| c.limpiar_ondas()));
     ventana.on_elegir(|posicion, elegida| con_controlador(|c| c.elegir_ficha_perdida(posicion, elegida)));
@@ -154,8 +159,8 @@ impl Controlador {
         self.refrescar_cuentas_del_mantenimiento();
         let total = self.repositorio_de_canciones.cantidad();
         let resumen = match self.fichas_perdidas.len() {
-            0 => tr!("Las {total} fichas del catalogo tienen su archivo.", total = total),
-            perdidas => tr!("{perdidas} de {total} fichas del catalogo tienen un archivo que ya no existe", perdidas = perdidas, total = total),
+            0 => tr!("Las {total} fichas del catálogo tienen su archivo.", total = total),
+            perdidas => tr!("{perdidas} de {total} fichas del catálogo tienen un archivo que ya no existe", perdidas = perdidas, total = total),
         };
         self.mantenimiento.set_resumen(resumen.into());
     }
@@ -208,7 +213,7 @@ impl Controlador {
         });
         if let Err(error) = lanzado {
             self.mantenimiento.set_buscando(false);
-            self.mantenimiento.set_aviso(tr!("No se pudo iniciar la busqueda: {error}", error = error).into());
+            self.mantenimiento.set_aviso(tr!("No se pudo iniciar la búsqueda: {error}", error = error).into());
         }
     }
 
@@ -256,7 +261,7 @@ impl Controlador {
         self.refrescar_interfaz();
         self.refrescar_botones();
         self.cargar_fichas_perdidas();
-        let aviso = tr!("Se reubicaron {fichas} ficha(s): {en_la_lista} pista(s) de la lista y {botones} boton(es) de efectos.", fichas = fichas, en_la_lista = en_la_lista, botones = botones);
+        let aviso = tr!("Se reubicaron {fichas} ficha(s): {en_la_lista} pista(s) de la lista y {botones} botón(es) de efectos.", fichas = fichas, en_la_lista = en_la_lista, botones = botones);
         self.mantenimiento.set_aviso(aviso.clone().into());
         self.mostrar_estado(&aviso);
     }
@@ -266,7 +271,7 @@ impl Controlador {
         let quitadas = self.repositorio_de_canciones.olvidar_varios(&rutas);
         self.cargar_fichas_perdidas();
         self.refrescar_filas();
-        self.mantenimiento.set_aviso(tr!("Se quitaron {quitadas} ficha(s) del catalogo.", quitadas = quitadas).into());
+        self.mantenimiento.set_aviso(tr!("Se quitaron {quitadas} ficha(s) del catálogo.", quitadas = quitadas).into());
     }
 
     /// Borra las formas de onda que no son de ningun archivo en uso: del

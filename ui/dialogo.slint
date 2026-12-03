@@ -1,0 +1,85 @@
+import { Button, Palette, ScrollView } from "std-widgets.slint";
+
+// Pregunta o aviso al usuario dentro de la ventana (en lugar de un dialogo
+// del sistema): no frena el programa, no puede quedar tapada por otra
+// ventana y se ve igual en todos los sistemas. Rust la abre con un titulo,
+// un texto y los botones, y espera la respuesta.
+export global DialogoEnVentana {
+    in-out property <bool> abierto;
+    in-out property <string> titulo;
+    in-out property <string> texto;
+    // 0 informacion (azul), 1 advertencia (naranja), 2 error (rojo).
+    in-out property <int> nivel;
+    in-out property <[string]> botones;
+    // El indice del boton elegido; -1 con Escape.
+    callback respondido(boton: int);
+}
+
+// Va ultima en cada ventana, ocupandola entera: oscurece el fondo y toma los
+// clics mientras la pregunta esta abierta. Enter elige el primer boton y
+// Escape responde -1 (cancelar o no).
+export component TarjetaDeDialogo inherits Rectangle {
+    if DialogoEnVentana.abierto: fondo := Rectangle {
+        width: 100%;
+        height: 100%;
+        background: #00000078;
+        TouchArea { }
+        teclas := FocusScope {
+            init => { self.focus(); }
+            key-pressed(evento) => {
+                if evento.text == Key.Escape {
+                    DialogoEnVentana.respondido(-1);
+                    return accept;
+                }
+                if evento.text == Key.Return {
+                    DialogoEnVentana.respondido(0);
+                    return accept;
+                }
+                reject
+            }
+        }
+        Rectangle {
+            width: min(600px, fondo.width - 32px);
+            height: min(contenido.preferred-height, fondo.height - 32px);
+            x: (fondo.width - self.width) / 2;
+            y: max(16px, (fondo.height - self.height) / 3);
+            border-radius: 8px;
+            border-width: 2px;
+            border-color: DialogoEnVentana.nivel == 2 ? #dc3545 : DialogoEnVentana.nivel == 1 ? #f0ad4e : #339af0;
+            background: Palette.background;
+            drop-shadow-blur: 16px;
+            drop-shadow-color: #000000a0;
+            drop-shadow-offset-y: 4px;
+            contenido := VerticalLayout {
+                padding: 16px;
+                spacing: 10px;
+                Text {
+                    text: DialogoEnVentana.titulo;
+                    font-size: 16px;
+                    font-weight: 700;
+                    wrap: word-wrap;
+                }
+                // Un texto largo (una lista de archivos) se desplaza.
+                desplazable := ScrollView {
+                    // Alto justo para el texto (sin el minimo propio del ScrollView).
+                    height: min(cuerpo.preferred-height, 420px);
+                    content-height: cuerpo.preferred-height;
+                    cuerpo := Text {
+                        width: desplazable.visible-width;
+                        text: DialogoEnVentana.texto;
+                        wrap: word-wrap;
+                    }
+                }
+                HorizontalLayout {
+                    alignment: end;
+                    spacing: 8px;
+                    for boton[indice] in DialogoEnVentana.botones: Button {
+                        text: boton;
+                        primary: indice == 0;
+                        clicked => { DialogoEnVentana.respondido(indice); }
+                    }
+                }
+            }
+        }
+    }
+}

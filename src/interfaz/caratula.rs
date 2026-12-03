@@ -140,7 +140,7 @@ impl Controlador {
             programar_en_interfaz(move |controlador| controlador.recibir_caratula(destino, generacion, archivo, encontrada, definitiva));
         });
         if let Err(error) = lanzado {
-            log::warn!("No se pudo iniciar la busqueda de la carátula: {error}");
+            log::warn!("No se pudo iniciar la búsqueda de la carátula: {error}");
         }
     }
 
@@ -311,10 +311,10 @@ fn describir(cuenta: Cuenta, total: usize) -> String {
         partes.push(tr!("{} sin una carátula confiable en internet", cuenta.sin_encontrar));
     }
     if cuenta.sin_datos > 0 {
-        partes.push(tr!("{} sin artista, sin archivo o que no son musica", cuenta.sin_datos));
+        partes.push(tr!("{} sin artista, sin archivo o que no son música", cuenta.sin_datos));
     }
     if cuenta.errores > 0 {
-        partes.push(tr!("{} sin respuesta (sin conexion)", cuenta.errores));
+        partes.push(tr!("{} sin respuesta (sin conexión)", cuenta.errores));
     }
     tr!("Carátulas de {total} tema(s): {}", partes.join(", "), total = total)
 }

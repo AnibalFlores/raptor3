@@ -1,4 +1,5 @@
 import { Button, CheckBox, ComboBox, LineEdit, ListView, SpinBox, Palette } from "std-widgets.slint";
+import { TarjetaDeDialogo } from "dialogo.slint";
 import { CeldaConIcono as Celda, EncabezadoConIcono, Iconografia } from "iconografia.slint";
 import { AvisoDeTanda } from "pauta.slint";
 
@@ -33,7 +34,7 @@ component Etiqueta inherits Text {
 // Ordenes de publicidad: lo que contrata cada anunciante y como se reparte
 // hoy en las tandas programadas.
 export component OrdenesDePublicidad inherits Window {
-    title: @tr("Ordenes de publicidad - MCP Raptor Player");
+    title: @tr("Órdenes de publicidad - MCP Raptor Player");
     icon: @image-url("iconos/ventana-raptor.svg");
     preferred-width: 1240px;
     // Entra en Full HD al 150 % (unos 650 px logicos de alto utiles entre
@@ -109,7 +110,7 @@ export component OrdenesDePublicidad inherits Window {
         spacing: 6px;
 
         Text {
-            text: @tr("Cada orden pide salidas en su franja; se reparten solas en las tandas programadas (Pauta de tandas), sin pasar su duracion maxima ni juntar dos avisos del mismo rubro.");
+            text: @tr("Cada orden pide salidas en su franja; se reparten solas en las tandas programadas (Pauta de tandas), sin pasar su duración máxima ni juntar dos avisos del mismo rubro.");
             wrap: word-wrap;
             font-size: 12px;
             color: Palette.foreground.transparentize(25%);
@@ -161,7 +162,7 @@ export component OrdenesDePublicidad inherits Window {
                 }
             }
             if root.ordenes.length == 0: Text {
-                text: @tr("No hay ordenes: use Nueva orden.");
+                text: @tr("No hay órdenes: use Nueva orden.");
                 horizontal-alignment: center;
                 vertical-alignment: center;
                 color: Palette.foreground.transparentize(35%);
@@ -188,7 +189,7 @@ export component OrdenesDePublicidad inherits Window {
                 text: @tr("Certificado del mes");
                 enabled: root.editando && !root.es-nueva;
                 clicked => { root.certificado(); }
-                Tooltip { text: @markdown("\{@tr("Arma el certificado de emision del anunciante (este mes hasta hoy) en un CSV y lo abre")}"); }
+                Tooltip { text: @markdown("\{@tr("Arma el certificado de emisión del anunciante (este mes hasta hoy) en un CSV y lo abre")}"); }
             }
             Rectangle { horizontal-stretch: 1; }
         }
@@ -234,7 +235,7 @@ export component OrdenesDePublicidad inherits Window {
                             text: @tr("Ficha...");
                             enabled: root.editando && root.anunciante != "";
                             clicked => { root.ficha-del-anunciante(); }
-                            Tooltip { text: @markdown("\{@tr("Abre la ficha del anunciante (razon social, CUIT, contacto) o la crea")}"); }
+                            Tooltip { text: @markdown("\{@tr("Abre la ficha del anunciante (razón social, CUIT, contacto) o la crea")}"); }
                         }
                     }
                     Row {
@@ -250,10 +251,10 @@ export component OrdenesDePublicidad inherits Window {
                             spacing: 2px;
                             CheckBox { text: @tr("Lun"); checked <=> root.lun; enabled: root.editando; }
                             CheckBox { text: @tr("Mar"); checked <=> root.mar; enabled: root.editando; }
-                            CheckBox { text: @tr("Mie"); checked <=> root.mie; enabled: root.editando; }
+                            CheckBox { text: @tr("Mié"); checked <=> root.mie; enabled: root.editando; }
                             CheckBox { text: @tr("Jue"); checked <=> root.jue; enabled: root.editando; }
                             CheckBox { text: @tr("Vie"); checked <=> root.vie; enabled: root.editando; }
-                            CheckBox { text: @tr("Sab"); checked <=> root.sab; enabled: root.editando; }
+                            CheckBox { text: @tr("Sáb"); checked <=> root.sab; enabled: root.editando; }
                             CheckBox { text: @tr("Dom"); checked <=> root.dom; enabled: root.editando; }
                         }
                     }
@@ -266,7 +267,7 @@ export component OrdenesDePublicidad inherits Window {
                     Row {
                         Etiqueta { text: @tr("Salidas"); }
                         ComboBox {
-                            model: [@tr("Cada tantos minutos"), @tr("Veces por dia"), @tr("A horas fijas")];
+                            model: [@tr("Cada tantos minutos"), @tr("Veces por día"), @tr("A horas fijas")];
                             current-index <=> root.tipo-de-frecuencia;
                             enabled: root.editando;
                         }
@@ -289,7 +290,7 @@ export component OrdenesDePublicidad inherits Window {
                         LineEdit {
                             colspan: 3;
                             text <=> root.tandas-permitidas;
-                            placeholder-text: @tr("vacio: en cualquiera (o nombres separados por coma)");
+                            placeholder-text: @tr("vacío: en cualquiera (o nombres separados por coma)");
                             enabled: root.editando;
                         }
                     }
@@ -351,7 +352,7 @@ export component OrdenesDePublicidad inherits Window {
                             text: @tr("Agregar del catálogo...");
                             enabled: root.editando;
                             clicked => { root.agregar-avisos(); }
-                            Tooltip { text: @markdown("\{@tr("Busca los avisos en el catalogo de la emisora (Comercial, Publicidad, Anuncio, Podcast o Seco); desde ahi tambien se asigna el tipo a los que no lo tienen o se agrega un archivo nuevo")}"); }
+                            Tooltip { text: @markdown("\{@tr("Busca los avisos en el catálogo de la emisora (Comercial, Publicidad, Anuncio, Podcast o Seco); desde ahí también se asigna el tipo a los que no lo tienen o se agrega un archivo nuevo")}"); }
                         }
                         Button {
                             icon: @image-url("iconos/quitar.svg");
@@ -417,7 +418,7 @@ export component OrdenesDePublicidad inherits Window {
                 }
             }
             if root.pauta-de-hoy.length == 0: Text {
-                text: @tr("Hoy no hay avisos de ordenes para repartir.");
+                text: @tr("Hoy no hay avisos de órdenes para repartir.");
                 horizontal-alignment: center;
                 vertical-alignment: center;
                 color: Palette.foreground.transparentize(35%);
@@ -457,5 +458,14 @@ export component OrdenesDePublicidad inherits Window {
                 clicked => { root.cerrar(); }
             }
         }
+    }
+
+    // Preguntas y avisos al usuario, dentro de la ventana (va ultima:
+    // queda por encima de todo).
+    TarjetaDeDialogo {
+        x: 0;
+        y: 0;
+        width: root.width;
+        height: root.height;
     }
 }

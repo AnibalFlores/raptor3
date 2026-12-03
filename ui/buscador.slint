@@ -1,4 +1,5 @@
 import { Button, LineEdit, ListView, Palette } from "std-widgets.slint";
+import { TarjetaDeDialogo } from "dialogo.slint";
 import { IdiomaDeLaInterfaz } from "idioma.slint";
 import { CeldaConIcono, EncabezadoConIcono, Iconografia } from "iconografia.slint";
 
@@ -31,7 +32,7 @@ export component CeldaDelCatalogo inherits CeldaConIcono { }
 // Buscador del catalogo: encuentra temas ya conocidos (por titulo, artista,
 // genero, album o archivo) y los inserta en la lista.
 export component BuscadorDelCatalogo inherits Window {
-    title: @tr("Buscar en el catalogo - MCP Raptor Player");
+    title: @tr("Buscar en el catálogo - MCP Raptor Player");
     icon: @image-url("iconos/ventana-raptor.svg");
     preferred-width: 1240px;
     preferred-height: 680px;
@@ -114,7 +115,7 @@ export component BuscadorDelCatalogo inherits Window {
                 text <=> root.texto;
                 edited(texto) => { root.buscar(texto); }
                 accepted => { root.insertar(-1); }
-                Tooltip { text: IdiomaDeLaInterfaz.ingles ? @markdown("Without a prefix it searches all the words in title, artist, type, genre, album or file name, ignoring accents. With prefixes:\n\n- **artist:sanz**, **title:**, **genre:**, **album:**, **type:**, **note:**, **file:** (phrases in quotes: genre:\"rock nacional\")\n- **rating:>=4**, **year:1990..1999**, **bpm:120-128**, **duration:<3:30** (=, >, >=, <, <= or ranges)\n- **played:today**, **yesterday**, **never**, **7d** (last 7 days), **>30d** (more than 30 ago), **2026-11-03**, **<\{IdiomaDeLaInterfaz.ejemplo-de-fecha}**\n- A leading **-** negates: **-genre:cumbia**\n\nThe Spanish prefixes (artista:, titulo:, sonado:...) also work.") : @markdown("Sin prefijo busca todas las palabras en titulo, artista, tipo, genero, album o nombre de archivo, sin importar acentos. Con prefijos:\n\n- **artista:sanz**, **titulo:**, **genero:**, **album:**, **tipo:**, **nota:**, **archivo:** (frases entre comillas: genero:\"rock nacional\")\n- **ranking:>=4**, **anio:1990..1999**, **bpm:120-128**, **duracion:<3:30** (=, >, >=, <, <= o tramos)\n- **sonado:hoy**, **ayer**, **nunca**, **7d** (ultimos 7 dias), **>30d** (hace mas de 30), **2026-11-03**, **<\{IdiomaDeLaInterfaz.ejemplo-de-fecha}**\n- Un **-** adelante niega: **-genero:cumbia**"); }
+                Tooltip { text: IdiomaDeLaInterfaz.ingles ? @markdown("Without a prefix it searches all the words in title, artist, type, genre, album or file name, ignoring accents. With prefixes:\n\n- **artist:sanz**, **title:**, **genre:**, **album:**, **type:**, **note:**, **file:** (phrases in quotes: genre:\"rock nacional\")\n- **rating:>=4**, **year:1990..1999**, **bpm:120-128**, **duration:<3:30** (=, >, >=, <, <= or ranges)\n- **played:today**, **yesterday**, **never**, **7d** (last 7 days), **>30d** (more than 30 ago), **2026-11-03**, **<\{IdiomaDeLaInterfaz.ejemplo-de-fecha}**\n- Empty quotes find what has no value: **genre:\"\"** (no genre), **type:\"\"** (unclassified), **year:\"\"**\n- A leading **-** negates: **-genre:cumbia**, **-genre:\"\"** (has a genre)\n\nThe Spanish prefixes (artista:, titulo:, sonado:...) also work.") : @markdown("Sin prefijo busca todas las palabras en título, artista, tipo, género, álbum o nombre de archivo, sin importar acentos. Con prefijos:\n\n- **artista:sanz**, **título:**, **género:**, **álbum:**, **tipo:**, **nota:**, **archivo:** (frases entre comillas: género:\"rock nacional\")\n- **ranking:>=4**, **año:1990..1999**, **bpm:120-128**, **duración:<3:30** (=, >, >=, <, <= o tramos)\n- **sonado:hoy**, **ayer**, **nunca**, **7d** (ultimos 7 días), **>30d** (hace más de 30), **2026-11-03**, **<\{IdiomaDeLaInterfaz.ejemplo-de-fecha}**\n- Comillas vacias buscan lo que no tiene el dato: **género:\"\"** (sin género), **tipo:\"\"** (sin clasificar), **año:\"\"**\n- Un **-** adelante niega: **-género:cumbia**, **-género:\"\"** (con género)"); }
                 key-pressed(evento) => {
                     if evento.text == Key.Escape {
                         if self.text != "" {
@@ -294,7 +295,7 @@ export component BuscadorDelCatalogo inherits Window {
                             CeldaDelCatalogo { width: root.ancho-de-sonado; texto: ficha.sonado; tono: root.tono-de(ficha); alineacion: right; }
                             CeldaDelCatalogo {
                                 width: root.ancho-en-lista;
-                                texto: ficha.sin-archivo ? @tr("sin archivo") : ficha.en-lista ? @tr("si") : "";
+                                texto: ficha.sin-archivo ? @tr("sin archivo") : ficha.en-lista ? @tr("sí") : "";
                                 tono: ficha.seleccionada ? Palette.selection-foreground
                                     : ficha.sin-archivo ? #ff8787 : #69db7c;
                                 alineacion: center;
@@ -305,7 +306,7 @@ export component BuscadorDelCatalogo inherits Window {
                 }
             }
             if root.fichas.length == 0: Text {
-                text: root.texto == "" ? @tr("El catalogo esta vacio: los temas entran al agregarlos a la lista.") : @tr("Sin resultados.");
+                text: root.texto == "" ? @tr("El catálogo está vacío: los temas entran al agregarlos a la lista.") : @tr("Sin resultados.");
                 horizontal-alignment: center;
                 vertical-alignment: center;
                 color: Palette.foreground.transparentize(35%);
@@ -314,7 +315,7 @@ export component BuscadorDelCatalogo inherits Window {
 
         Text {
             text: root.aviso != "" ? root.aviso
-                : @tr("Clic, Ctrl+clic o Mayus+clic para elegir; doble clic o Enter inserta; clic derecho: editar, actualizar o descatalogar. Los que ya estan en la lista no se repiten.");
+                : @tr("Clic, Ctrl+clic o Mayús+clic para elegir; doble clic o Enter inserta; clic derecho: editar, actualizar o descatalogar. Los que ya están en la lista no se repiten.");
             wrap: word-wrap;
             font-size: 12px;
             color: Palette.foreground.transparentize(20%);
@@ -325,11 +326,11 @@ export component BuscadorDelCatalogo inherits Window {
             Button {
                 icon: @image-url("iconos/agregar.svg");
                 colorize-icon: true;
-                text: @tr("Insertar despues de la seleccionada ({})", root.seleccionadas);
+                text: @tr("Insertar después de la seleccionada ({})", root.seleccionadas);
                 primary: true;
                 enabled: root.seleccionadas > 0;
                 clicked => { root.insertar(-1); }
-                Tooltip { text: @markdown("\{@tr("Inserta los temas elegidos en la lista, despues de la pista seleccionada en la ventana principal (o al final si no hay)")}"); }
+                Tooltip { text: @markdown("\{@tr("Inserta los temas elegidos en la lista, después de la pista seleccionada en la ventana principal (o al final si no hay)")}"); }
             }
             Button {
                 icon: @image-url("iconos/bajar.svg");
@@ -345,7 +346,7 @@ export component BuscadorDelCatalogo inherits Window {
                 text: @tr("Releer etiquetas");
                 enabled: root.fichas.length > 0;
                 clicked => { root.releer-etiquetas(); }
-                Tooltip { text: @markdown("\{@tr("Vuelve a leer las etiquetas de los archivos elegidos (o de todos los resultados, si no hay elegidos), por ejemplo despues de corregirlas con Picard, y muestra lo que cambiaria para elegirlo")}"); }
+                Tooltip { text: @markdown("\{@tr("Vuelve a leer las etiquetas de los archivos elegidos (o de todos los resultados, si no hay elegidos), por ejemplo después de corregirlas con Picard, y muestra lo que cambiaría para elegirlo")}"); }
             }
             Button {
                 icon: @image-url("iconos/buscar-en-catalogo.svg");
@@ -353,7 +354,7 @@ export component BuscadorDelCatalogo inherits Window {
                 text: @tr("Internet");
                 enabled: root.fichas.length > 0;
                 clicked => { root.completar-desde-internet(); }
-                Tooltip { text: @markdown("\{@tr("Busca los temas elegidos (o todos los resultados, si no hay elegidos) en internet (MusicBrainz, y lo que falte en Deezer e iTunes) y propone completar album, año, genero, titulo y artista")}"); }
+                Tooltip { text: @markdown("\{@tr("Busca los temas elegidos (o todos los resultados, si no hay elegidos) en internet (MusicBrainz, y lo que falte en Deezer e iTunes) y propone completar álbum, año, género, título y artista")}"); }
             }
             Button {
                 icon: @image-url("iconos/dato-album.svg");
@@ -405,5 +406,14 @@ export component BuscadorDelCatalogo inherits Window {
                 overflow: elide;
             }
         }
+    }
+
+    // Preguntas y avisos al usuario, dentro de la ventana (va ultima:
+    // queda por encima de todo).
+    TarjetaDeDialogo {
+        x: 0;
+        y: 0;
+        width: root.width;
+        height: root.height;
     }
 }

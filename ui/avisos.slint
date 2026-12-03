@@ -26,7 +26,7 @@ export struct AvisoDelCatalogo {
 // (Comercial, Publicidad, Anuncio, Podcast o Seco) para agregarlos a la tanda o a la
 // orden que se edita, y deja asignar el tipo a los que no lo tienen.
 export component SelectorDeAvisos inherits Window {
-    title: @tr("Avisos del catalogo - MCP Raptor Player");
+    title: @tr("Avisos del catálogo - MCP Raptor Player");
     icon: @image-url("iconos/ventana-raptor.svg");
     preferred-width: 980px;
     preferred-height: 620px;
@@ -91,7 +91,7 @@ export component SelectorDeAvisos inherits Window {
             spacing: 8px;
             campo := LineEdit {
                 horizontal-stretch: 1;
-                placeholder-text: @tr("Titulo, anunciante, tipo, genero, album o archivo");
+                placeholder-text: @tr("Título, anunciante, tipo, género, álbum o archivo");
                 text <=> root.texto;
                 edited(texto) => { root.buscar(texto); }
                 accepted => { root.agregar(-1); }
@@ -110,7 +110,7 @@ export component SelectorDeAvisos inherits Window {
             }
             ComboBox {
                 width: 230px;
-                model: [@tr("Avisos (tipos de tanda)"), @tr("Sin tipo"), @tr("Todo el catalogo")];
+                model: [@tr("Avisos (tipos de tanda)"), @tr("Sin tipo"), @tr("Todo el catálogo")];
                 current-index <=> root.filtro;
                 selected => { root.cambiar-filtro(self.current-index); }
             }
@@ -176,8 +176,8 @@ export component SelectorDeAvisos inherits Window {
                 }
             }
             if root.avisos.length == 0: Text {
-                text: root.filtro == 1 ? @tr("Todo el catalogo tiene tipo.")
-                    : root.texto == "" ? @tr("No hay avisos en el catalogo: agregue uno desde un archivo o asigne el tipo a los que ya estan (filtro Sin tipo o Todo el catalogo).")
+                text: root.filtro == 1 ? @tr("Todo el catálogo tiene tipo.")
+                    : root.texto == "" ? @tr("No hay avisos en el catálogo: agregue uno desde un archivo o asigne el tipo a los que ya están (filtro Sin tipo o Todo el catálogo).")
                     : @tr("Sin resultados.");
                 wrap: word-wrap;
                 horizontal-alignment: center;
@@ -202,14 +202,14 @@ export component SelectorDeAvisos inherits Window {
                 text: @tr("Asignar tipo ({})", root.seleccionados);
                 enabled: root.seleccionados > 0;
                 clicked => { root.asignar-tipo(); }
-                Tooltip { text: @markdown("\{@tr("Se guarda en el catalogo de la emisora (no en el archivo) y vale para la lista, las tandas y las ordenes")}"); }
+                Tooltip { text: @markdown("\{@tr("Se guarda en el catálogo de la emisora (no en el archivo) y vale para la lista, las tandas y las órdenes")}"); }
             }
             Rectangle { horizontal-stretch: 1; }
         }
 
         Text {
             text: root.aviso != "" ? root.aviso
-                : @tr("Clic, Ctrl+clic o Mayus+clic para elegir; doble clic o Enter agrega. Solo se agregan los que tienen archivo y tipo Comercial, Publicidad, Anuncio, Podcast o Seco.");
+                : @tr("Clic, Ctrl+clic o Mayús+clic para elegir; doble clic o Enter agrega. Solo se agregan los que tienen archivo y tipo Comercial, Publicidad, Anuncio, Podcast o Seco.");
             wrap: word-wrap;
             font-size: 12px;
             color: root.aviso-es-error ? #ff8787 : Palette.foreground.transparentize(20%);
@@ -230,7 +230,7 @@ export component SelectorDeAvisos inherits Window {
                 colorize-icon: true;
                 text: @tr("Desde un archivo...");
                 clicked => { root.desde-archivo(); }
-                Tooltip { text: @markdown("\{@tr("Para un aviso nuevo que todavia no esta en el catalogo; al asignarle el tipo queda en el catalogo")}"); }
+                Tooltip { text: @markdown("\{@tr("Para un aviso nuevo que todavía no está en el catálogo; al asignarle el tipo queda en el catálogo")}"); }
             }
             Rectangle { horizontal-stretch: 1; }
             Button {

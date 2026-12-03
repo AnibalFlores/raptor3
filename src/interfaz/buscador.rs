@@ -95,30 +95,29 @@ fn aviso_de_demora(tarea: TareaDelCatalogo, cantidad: usize) -> Option<String> {
 }
 
 /// Si la tarea es larga, avisa cuanto puede tardar y pregunta si empezar.
-fn confirmar_demora(ventana: &slint::Weak<BuscadorDelCatalogo>, tarea: TareaDelCatalogo, cantidad: usize) -> bool {
+async fn confirmar_demora(ventana: &slint::Weak<BuscadorDelCatalogo>, tarea: TareaDelCatalogo, cantidad: usize) -> bool {
     let Some(aviso) = aviso_de_demora(tarea, cantidad) else {
         return true;
     };
-    let mut dialogo = rfd::MessageDialog::new()
-        .set_level(rfd::MessageLevel::Info)
-        .set_title(tarea.titulo())
-        .set_description(aviso)
-        .set_buttons(rfd::MessageButtons::YesNo);
-    if let Some(ventana) = ventana.upgrade() {
-        dialogo = dialogo.set_parent(&ventana.window().window_handle());
-    }
-    dialogo.show() == rfd::MessageDialogResult::Yes
+    let dialogo = super::dialogos::Pregunta::new(
+        &ventana,
+        super::dialogos::Nivel::Informacion,
+        tarea.titulo(),
+        aviso,
+        super::dialogos::Botones::SiNo,
+    );
+    dialogo.show().await == super::dialogos::Respuesta::Si
 }
 
 /// Los archivos de la tarea, si es corta o el usuario acepta la demora.
-fn archivos_confirmados(
+async fn archivos_confirmados(
     ventana: &slint::Weak<BuscadorDelCatalogo>,
     tarea: TareaDelCatalogo,
     archivos: impl FnOnce(&Controlador) -> Vec<PathBuf>,
 ) -> Option<Vec<PathBuf>> {
     let mut elegidos = Vec::new();
     con_controlador(|c| elegidos = archivos(c));
-    (!elegidos.is_empty() && confirmar_demora(ventana, tarea, elegidos.len())).then_some(elegidos)
+    (!elegidos.is_empty() && confirmar_demora(ventana, tarea, elegidos.len()).await).then_some(elegidos)
 }
 
 /// Lo que encontro una busqueda en el catalogo.
@@ -212,7 +211,7 @@ impl BuscadorDeCatalogo {
 
     pub(super) fn nuevo() -> Result<Self, String> {
         let ventana =
-            BuscadorDelCatalogo::new().map_err(|error| tr!("No se pudo crear el buscador del catalogo: {error}", error = error))?;
+            BuscadorDelCatalogo::new().map_err(|error| tr!("No se pudo crear el buscador del catálogo: {error}", error = error))?;
         let modelo = Rc::new(VecModel::default());
         ventana.set_fichas(ModelRc::from(modelo.clone()));
         cablear(&ventana);
@@ -235,39 +234,54 @@ fn cablear(ventana: &BuscadorDelCatalogo) {
     // Con muchos temas, antes de empezar se avisa cuanto puede tardar.
     let debil = ventana.as_weak();
     ventana.on_releer_etiquetas(move || {
-        let tarea = TareaDelCatalogo::ReleerEtiquetas;
-        if let Some(archivos) = archivos_confirmados(&debil, tarea, Controlador::archivos_elegidos_del_catalogo) {
-            con_controlador(|c| c.releer_etiquetas(archivos));
-        }
+        let debil = debil.clone();
+        super::dialogos::sin_bloquear(async move {
+            let tarea = TareaDelCatalogo::ReleerEtiquetas;
+            if let Some(archivos) = archivos_confirmados(&debil, tarea, Controlador::archivos_elegidos_del_catalogo).await {
+                con_controlador(|c| c.releer_etiquetas(archivos));
+            }
+        });
     });
     let debil = ventana.as_weak();
     ventana.on_completar_desde_internet(move || {
-        let tarea = TareaDelCatalogo::CompletarDesdeInternet;
-        if let Some(archivos) = archivos_confirmados(&debil, tarea, Controlador::archivos_elegidos_del_catalogo) {
-            con_controlador(|c| c.completar_desde_internet(archivos));
-        }
+        let debil = debil.clone();
+        super::dialogos::sin_bloquear(async move {
+            let tarea = TareaDelCatalogo::CompletarDesdeInternet;
+            if let Some(archivos) = archivos_confirmados(&debil, tarea, Controlador::archivos_elegidos_del_catalogo).await {
+                con_controlador(|c| c.completar_desde_internet(archivos));
+            }
+        });
     });
     let debil = ventana.as_weak();
     ventana.on_descargar_caratulas(move || {
-        let tarea = TareaDelCatalogo::DescargarCaratulas;
-        if let Some(archivos) = archivos_confirmados(&debil, tarea, Controlador::archivos_elegidos_del_catalogo) {
-            con_controlador(|c| {
-                c.buscador.ventana.set_aviso(tr!("Buscando las carátulas de {} tema(s)...", archivos.len()).into());
-                c.descargar_caratulas(archivos, Controlador::avisar_en_el_catalogo);
-            });
-        }
+        let debil = debil.clone();
+        super::dialogos::sin_bloquear(async move {
+            let tarea = TareaDelCatalogo::DescargarCaratulas;
+            if let Some(archivos) = archivos_confirmados(&debil, tarea, Controlador::archivos_elegidos_del_catalogo).await {
+                con_controlador(|c| {
+                    c.buscador.ventana.set_aviso(tr!("Buscando las carátulas de {} tema(s)...", archivos.len()).into());
+                    c.descargar_caratulas(archivos, Controlador::avisar_en_el_catalogo);
+                });
+            }
+        });
     });
     ventana.on_editar(|indice| con_controlador(|c| c.editar_del_catalogo(indice as usize)));
     let debil = ventana.as_weak();
     ventana.on_actualizar(move |indice, origen| {
-        let tarea = TareaDelCatalogo::de_origen(origen);
-        let del_menu = |c: &Controlador| c.archivos_del_menu_del_catalogo(indice as usize);
-        if let Some(archivos) = archivos_confirmados(&debil, tarea, del_menu) {
-            con_controlador(|c| super::actualizacion::actualizar_desde(c, archivos, origen));
-        }
+        let debil = debil.clone();
+        super::dialogos::sin_bloquear(async move {
+            let tarea = TareaDelCatalogo::de_origen(origen);
+            let del_menu = |c: &Controlador| c.archivos_del_menu_del_catalogo(indice as usize);
+            if let Some(archivos) = archivos_confirmados(&debil, tarea, del_menu).await {
+                con_controlador(|c| super::actualizacion::actualizar_desde(c, archivos, origen));
+            }
+        });
     });
     let debil = ventana.as_weak();
-    ventana.on_descatalogar(move |indice| descatalogar_con_dialogo(&debil, indice as usize));
+    ventana.on_descatalogar(move |indice| {
+        let debil = debil.clone();
+        super::dialogos::sin_bloquear(async move { descatalogar_con_dialogo(&debil, indice as usize).await });
+    });
     ventana.window().on_close_requested(|| {
         con_controlador(|c| c.detener_descarga_de_caratulas());
         CloseRequestResponse::HideWindow
@@ -277,7 +291,7 @@ fn cablear(ventana: &BuscadorDelCatalogo) {
 /// Pregunta si descatalogar los temas del menu (el de la fila o, si esta
 /// elegida, todos los elegidos) y, si se confirma, los quita de la lista y
 /// borra sus datos guardados.
-fn descatalogar_con_dialogo(ventana: &slint::Weak<BuscadorDelCatalogo>, indice: usize) {
+async fn descatalogar_con_dialogo(ventana: &slint::Weak<BuscadorDelCatalogo>, indice: usize) {
     let mut elegidos = Vec::new();
     con_controlador(|c| {
         elegidos = c
@@ -300,21 +314,20 @@ fn descatalogar_con_dialogo(ventana: &slint::Weak<BuscadorDelCatalogo>, indice: 
     const A_LA_VISTA: usize = 12;
     let mut temas: Vec<String> = elegidos.iter().take(A_LA_VISTA).map(|(_, tema)| format!("• {tema}")).collect();
     if elegidos.len() > A_LA_VISTA {
-        temas.push(tr!("... y {} mas", elegidos.len() - A_LA_VISTA));
+        temas.push(tr!("... y {} más", elegidos.len() - A_LA_VISTA));
     }
-    let mut dialogo = rfd::MessageDialog::new()
-        .set_level(rfd::MessageLevel::Warning)
-        .set_title(tr!("Descatalogar"))
-        .set_description(tr!(
-            "{}\n\nSe quitaran de la lista y se borraran sus datos guardados: puntos de mezcla, overlay, titulo, artista, genero, ranking, BPM y ultima reproduccion. Los archivos de audio no se borran.\n\n¿Descatalogar {} tema(s)?",
+    let dialogo = super::dialogos::Pregunta::new(
+        &ventana,
+        super::dialogos::Nivel::Advertencia,
+        tr!("Descatalogar"),
+        tr!(
+            "{}\n\nSe quitarán de la lista y se borrarán sus datos guardados: puntos de mezcla, overlay, título, artista, género, ranking, BPM y última reproducción. Los archivos de audio no se borran.\n\n¿Descatalogar {} tema(s)?",
             temas.join("\n"),
             elegidos.len()
-        ))
-        .set_buttons(rfd::MessageButtons::YesNo);
-    if let Some(ventana) = ventana.upgrade() {
-        dialogo = dialogo.set_parent(&ventana.window().window_handle());
-    }
-    if dialogo.show() == rfd::MessageDialogResult::Yes {
+        ),
+        super::dialogos::Botones::SiNo,
+    );
+    if dialogo.show().await == super::dialogos::Respuesta::Si {
         let archivos: Vec<PathBuf> = elegidos.into_iter().map(|(archivo, _)| archivo).collect();
         con_controlador(|c| c.descatalogar_del_catalogo(&archivos));
     }
@@ -496,10 +509,10 @@ impl Controlador {
             }
         };
         let resumen = match resultado.total {
-            _ if texto.trim().is_empty() => tr!("{en_catalogo} tema(s) en el catalogo", en_catalogo = en_catalogo),
-            0 => tr!("Ningun tema del catalogo coincide"),
+            _ if texto.trim().is_empty() => tr!("{en_catalogo} tema(s) en el catálogo", en_catalogo = en_catalogo),
+            0 => tr!("Ningún tema del catálogo coincide"),
             total if total > resultado.archivos.len() => {
-                tr!("{total} tema(s) coinciden; se muestran los primeros {}: afine la busqueda", resultado.archivos.len(), total = total)
+                tr!("{total} tema(s) coinciden; se muestran los primeros {}: afine la búsqueda", resultado.archivos.len(), total = total)
             }
             total => tr!("{total} tema(s) coinciden", total = total),
         };
@@ -602,7 +615,7 @@ impl Controlador {
             None => self.buscador.seleccion.iter().filter_map(|&indice| self.buscador.resultados.get(indice).cloned()).collect(),
         };
         if elegidos.is_empty() {
-            self.buscador.ventana.set_aviso(tr!("Elija uno o mas temas de la lista de resultados.").into());
+            self.buscador.ventana.set_aviso(tr!("Elija uno o más temas de la lista de resultados.").into());
             return;
         }
         let total = elegidos.len();
@@ -616,7 +629,7 @@ impl Controlador {
             motivos.push(tr!("{ya_estaban} ya estaban", ya_estaban = ya_estaban));
         }
         if !sin_archivo.is_empty() {
-            motivos.push(tr!("{} sin archivo (ver el mantenimiento del catalogo)", sin_archivo.len()));
+            motivos.push(tr!("{} sin archivo (ver el mantenimiento del catálogo)", sin_archivo.len()));
         }
         if !motivos.is_empty() {
             aviso.push_str(&format!(": {}", motivos.join(", ")));

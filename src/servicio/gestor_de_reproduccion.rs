@@ -503,7 +503,7 @@ impl GestorDeReproduccion {
         }
         let siguiente = transicion.siguiente.clone();
         log::info!(
-            "Mezcla hacia {} desde {:.2} s: {:.2} s de superposicion, {}",
+            "Mezcla hacia {} desde {:.2} s: {:.2} s de superposición, {}",
             siguiente.nombre(),
             transicion.inicio,
             superposicion,

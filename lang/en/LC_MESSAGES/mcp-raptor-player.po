@@ -142,7 +142,7 @@ msgid "Anunciantes - MCP Raptor Player"
 msgstr "Advertisers - MCP Raptor Player"
 
 #: ui/anunciantes.slint
-msgid "Buscar por nombre, razon social, CUIT, rubro, contacto o agencia"
+msgid "Buscar por nombre, razón social, CUIT, rubro, contacto o agencia"
 msgstr "Search by name, company name, tax ID, sector, contact or agency"
 
 #: ui/anunciantes.slint ui/ordenes.slint
@@ -178,7 +178,7 @@ msgid "No hay anunciantes: use Nuevo anunciante."
 msgstr "There are no advertisers: use New advertiser."
 
 #: ui/anunciantes.slint
-msgid "Ningun anunciante coincide."
+msgid "Ningún anunciante coincide."
 msgstr "No advertiser matches."
 
 #: ui/anunciantes.slint
@@ -190,7 +190,7 @@ msgid "Quitar anunciante"
 msgstr "Remove advertiser"
 
 #: ui/anunciantes.slint
-msgid "Solo si no tiene ordenes; si tiene, desactivelo"
+msgid "Solo si no tiene órdenes; si tiene, desactívelo"
 msgstr "Only if it has no orders; if it does, deactivate it"
 
 #: ui/anunciantes.slint
@@ -198,7 +198,7 @@ msgid "Nueva orden para el anunciante"
 msgstr "New order for the advertiser"
 
 #: ui/anunciantes.slint
-msgid "Abre las ordenes de publicidad con una orden nueva de este anunciante y su rubro"
+msgid "Abre las órdenes de publicidad con una orden nueva de este anunciante y su rubro"
 msgstr "Opens the advertising orders with a new order for this advertiser and its sector"
 
 #: ui/anunciantes.slint
@@ -250,15 +250,15 @@ msgid "Condiciones de pago, observaciones..."
 msgstr "Payment terms, remarks..."
 
 #: ui/anunciantes.slint
-msgid "Activo (inactivo: se conserva la ficha pero no admite ordenes nuevas)"
+msgid "Activo (inactivo: se conserva la ficha pero no admite órdenes nuevas)"
 msgstr "Active (inactive: the record is kept but takes no new orders)"
 
 #: ui/anunciantes.slint
-msgid "Ordenes del anunciante"
+msgid "Órdenes del anunciante"
 msgstr "Advertiser's orders"
 
 #: ui/anunciantes.slint
-msgid "Sin ordenes."
+msgid "Sin órdenes."
 msgstr "No orders."
 
 #: ui/anunciantes.slint
@@ -274,7 +274,7 @@ msgid "Descartar cambios"
 msgstr "Discard changes"
 
 #: ui/avisos.slint
-msgid "Avisos del catalogo - MCP Raptor Player"
+msgid "Avisos del catálogo - MCP Raptor Player"
 msgstr "Catalog spots - MCP Raptor Player"
 
 #: ui/avisos.slint
@@ -282,7 +282,7 @@ msgid "Agregar avisos a {}"
 msgstr "Add spots to {}"
 
 #: ui/avisos.slint
-msgid "Titulo, anunciante, tipo, genero, album o archivo"
+msgid "Título, anunciante, tipo, género, álbum o archivo"
 msgstr "Title, advertiser, type, genre, album or file"
 
 #: ui/avisos.slint
@@ -294,7 +294,7 @@ msgid "Sin tipo"
 msgstr "No type"
 
 #: ui/avisos.slint
-msgid "Todo el catalogo"
+msgid "Todo el catálogo"
 msgstr "Whole catalog"
 
 #: ui/avisos.slint
@@ -310,11 +310,11 @@ msgid "Duración"
 msgstr "Duration"
 
 #: ui/avisos.slint
-msgid "Todo el catalogo tiene tipo."
+msgid "Todo el catálogo tiene tipo."
 msgstr "Everything in the catalog has a type."
 
 #: ui/avisos.slint
-msgid "No hay avisos en el catalogo: agregue uno desde un archivo o asigne el tipo a los que ya estan (filtro Sin tipo o Todo el catalogo)."
+msgid "No hay avisos en el catálogo: agregue uno desde un archivo o asigne el tipo a los que ya están (filtro Sin tipo o Todo el catálogo)."
 msgstr "There are no spots in the catalog: add one from a file or assign a type to the ones already there (No type or Whole catalog filter)."
 
 #: ui/avisos.slint ui/buscador.slint
@@ -350,11 +350,11 @@ msgid "Asignar tipo ({})"
 msgstr "Assign type ({})"
 
 #: ui/avisos.slint
-msgid "Se guarda en el catalogo de la emisora (no en el archivo) y vale para la lista, las tandas y las ordenes"
+msgid "Se guarda en el catálogo de la emisora (no en el archivo) y vale para la lista, las tandas y las órdenes"
 msgstr "It is saved in the station catalog (not in the file) and applies to the playlist, the breaks and the orders"
 
 #: ui/avisos.slint
-msgid "Clic, Ctrl+clic o Mayus+clic para elegir; doble clic o Enter agrega. Solo se agregan los que tienen archivo y tipo Comercial, Publicidad, Anuncio, Podcast o Seco."
+msgid "Clic, Ctrl+clic o Mayús+clic para elegir; doble clic o Enter agrega. Solo se agregan los que tienen archivo y tipo Comercial, Publicidad, Anuncio, Podcast o Seco."
 msgstr "Click, Ctrl+click or Shift+click to choose; double-click or Enter adds. Only items with a file and type Commercial, Advertising, Announcement, Podcast or Dry voice are added."
 
 #: ui/avisos.slint
@@ -366,11 +366,11 @@ msgid "Desde un archivo..."
 msgstr "From a file..."
 
 #: ui/avisos.slint
-msgid "Para un aviso nuevo que todavia no esta en el catalogo; al asignarle el tipo queda en el catalogo"
+msgid "Para un aviso nuevo que todavía no está en el catálogo; al asignarle el tipo queda en el catálogo"
 msgstr "For a new spot that is not in the catalog yet; assigning its type adds it to the catalog"
 
 #: ui/buscador.slint
-msgid "Buscar en el catalogo - MCP Raptor Player"
+msgid "Buscar en el catálogo - MCP Raptor Player"
 msgstr "Search the catalog - MCP Raptor Player"
 
 #: ui/buscador.slint
@@ -430,23 +430,23 @@ msgid "sin archivo"
 msgstr "no file"
 
 #: ui/buscador.slint
-msgid "si"
+msgid "sí"
 msgstr "yes"
 
 #: ui/buscador.slint
-msgid "El catalogo esta vacio: los temas entran al agregarlos a la lista."
+msgid "El catálogo está vacío: los temas entran al agregarlos a la lista."
 msgstr "The catalog is empty: songs enter it when you add them to the playlist."
 
 #: ui/buscador.slint
-msgid "Clic, Ctrl+clic o Mayus+clic para elegir; doble clic o Enter inserta; clic derecho: editar, actualizar o descatalogar. Los que ya estan en la lista no se repiten."
+msgid "Clic, Ctrl+clic o Mayús+clic para elegir; doble clic o Enter inserta; clic derecho: editar, actualizar o descatalogar. Los que ya están en la lista no se repiten."
 msgstr "Click, Ctrl+click or Shift+click to choose; double-click or Enter inserts; right-click: edit, update or remove from the catalog. Songs already in the playlist are not repeated."
 
 #: ui/buscador.slint
-msgid "Insertar despues de la seleccionada ({})"
+msgid "Insertar después de la seleccionada ({})"
 msgstr "Insert after the selected one ({})"
 
 #: ui/buscador.slint
-msgid "Inserta los temas elegidos en la lista, despues de la pista seleccionada en la ventana principal (o al final si no hay)"
+msgid "Inserta los temas elegidos en la lista, después de la pista seleccionada en la ventana principal (o al final si no hay)"
 msgstr "Inserts the chosen songs in the playlist, after the track selected in the main window (or at the end if there is none)"
 
 #: ui/buscador.slint
@@ -458,7 +458,7 @@ msgid "Releer etiquetas"
 msgstr "Reread tags"
 
 #: ui/buscador.slint
-msgid "Vuelve a leer las etiquetas de los archivos elegidos (o de todos los resultados, si no hay elegidos), por ejemplo despues de corregirlas con Picard, y muestra lo que cambiaria para elegirlo"
+msgid "Vuelve a leer las etiquetas de los archivos elegidos (o de todos los resultados, si no hay elegidos), por ejemplo después de corregirlas con Picard, y muestra lo que cambiaría para elegirlo"
 msgstr "Reads the tags of the chosen files again (or of all the results, if none are chosen), for example after correcting them with Picard, and shows what would change so you can choose"
 
 #: ui/buscador.slint ui/editor.slint
@@ -466,7 +466,7 @@ msgid "Internet"
 msgstr "Internet"
 
 #: ui/buscador.slint
-msgid "Busca los temas elegidos (o todos los resultados, si no hay elegidos) en internet (MusicBrainz, y lo que falte en Deezer e iTunes) y propone completar album, año, genero, titulo y artista"
+msgid "Busca los temas elegidos (o todos los resultados, si no hay elegidos) en internet (MusicBrainz, y lo que falte en Deezer e iTunes) y propone completar álbum, año, género, título y artista"
 msgstr "Searches the internet for the selected songs (or all the results, if none is selected) — MusicBrainz, and whatever is missing on Deezer and iTunes — and proposes completing album, year, genre, title and artist"
 
 #: src/interfaz/buscador.rs ui/buscador.slint
@@ -482,7 +482,7 @@ msgid "Manual"
 msgstr "Manual"
 
 #: ui/editor.slint
-msgid "Automatico"
+msgid "Automático"
 msgstr "Automatic"
 
 #: ui/editor.slint
@@ -490,7 +490,7 @@ msgid "Deshacer: volver a {}"
 msgstr "Undo: back to {}"
 
 #: ui/editor.slint
-msgid "Deshacer (despues de usar el boton Cursor)"
+msgid "Deshacer (después de usar el botón Cursor)"
 msgstr "Undo (after using the Cursor button)"
 
 #: ui/editor.slint
@@ -510,7 +510,7 @@ msgid "Efecto"
 msgstr "Effect"
 
 #: src/interfaz/salida_de_preescucha.rs ui/editor.slint
-msgid "Misma salida de la musica (con la musica detenida)"
+msgid "Misma salida de la música (con la música detenida)"
 msgstr "Same output as the music (with the music stopped)"
 
 #: ui/editor.slint
@@ -586,7 +586,7 @@ msgid "Cursor (O)"
 msgstr "Cursor (O)"
 
 #: ui/editor.slint
-msgid "Genero reservado: sin ventana de overlay"
+msgid "Género reservado: sin ventana de overlay"
 msgstr "Reserved type: no overlay window"
 
 #: ui/editor.slint
@@ -674,7 +674,7 @@ msgid "Música al"
 msgstr "Music at"
 
 #: ui/editor.slint ui/ventana.slint
-msgid "Atenua en"
+msgid "Atenúa en"
 msgstr "Ducks in"
 
 #: ui/editor.slint ui/ventana.slint
@@ -682,7 +682,7 @@ msgid "Vuelve en"
 msgstr "Returns in"
 
 #: ui/editor.slint
-msgid "Estilo musical, libre: no cambia como suena el tema (eso lo decide el Tipo). La lista ofrece todos los generos que ya existen en el catalogo."
+msgid "Estilo musical, libre: no cambia cómo suena el tema (eso lo decide el Tipo). La lista ofrece todos los géneros que ya existen en el catálogo."
 msgstr "Musical style, free text: it does not change how the song plays (the Type decides that). The list offers every genre already in the catalog."
 
 #: ui/editor.slint ui/ventana.slint
@@ -690,23 +690,19 @@ msgid "Rate"
 msgstr "Rate"
 
 #: ui/editor.slint
-msgid "Automático"
-msgstr "Automatic"
-
-#: ui/editor.slint
 msgid "Calcular"
 msgstr "Calculate"
 
 #: ui/editor.slint
-msgid "Estima el tempo analizando todo el tema y lo pone en el campo. Vacio o igual al calculado, el BPM sigue al analisis."
+msgid "Estima el tempo analizando todo el tema y lo pone en el campo. Vacío o igual al calculado, el BPM sigue al análisis."
 msgstr "Estimates the tempo by analyzing the whole song and puts it in the field. Empty or equal to the calculated one, the BPM follows the analysis."
 
 #: ui/editor.slint
-msgid "Duplica el BPM, si se detecto a la mitad del tempo real."
+msgid "Duplica el BPM, si se detectó a la mitad del tempo real."
 msgstr "Doubles the BPM, if it was detected at half the real tempo."
 
 #: ui/editor.slint
-msgid "Divide el BPM a la mitad, si se detecto al doble del tempo real."
+msgid "Divide el BPM a la mitad, si se detectó al doble del tempo real."
 msgstr "Halves the BPM, if it was detected at twice the real tempo."
 
 #: ui/editor.slint
@@ -718,7 +714,7 @@ msgid "Fecha y hora en que empezó a sonar por última vez ({} hh:mm:ss, en la h
 msgstr "Date and time it last started playing ({} hh:mm:ss, in the TTH locality's time). Empty: never played. It updates by itself every time the song starts playing."
 
 #: ui/editor.slint
-msgid "Busca el tema en internet por titulo y artista (MusicBrainz, y lo que falte en Deezer e iTunes) y muestra los datos que propone (album, año, genero) para elegirlos. Se aplican al catalogo y se ven aqui."
+msgid "Busca el tema en internet por título y artista (MusicBrainz, y lo que falte en Deezer e iTunes) y muestra los datos que propone (álbum, año, género) para elegirlos. Se aplican al catálogo y se ven aquí."
 msgstr "Searches the internet for the song by title and artist (MusicBrainz, and whatever is missing on Deezer and iTunes) and shows the proposed data (album, year, genre) to choose from. They are applied to the catalog and shown here."
 
 #: ui/editor.slint
@@ -754,7 +750,7 @@ msgid "Salida:"
 msgstr "Output:"
 
 #: ui/editor.slint
-msgid "Volver a buscar las salidas de audio (por ejemplo, despues de conectar unos auriculares)"
+msgid "Volver a buscar las salidas de audio (por ejemplo, después de conectar unos auriculares)"
 msgstr "Search the audio outputs again (for example, after plugging in headphones)"
 
 #: ui/editor.slint
@@ -766,10 +762,10 @@ msgid "Volumen propio de la preescucha: del tema y del efecto de prueba"
 msgstr "Preview's own volume: for the song and the test effect"
 
 #: ui/editor.slint
-msgid "Detene o pausa la musica para preescuchar"
+msgid "Detenga o pause la música para preescuchar"
 msgstr "Stop or pause the music to preview"
 
-#: ui/editor.slint
+#: src/interfaz/dialogos.rs ui/editor.slint
 msgid "Cancelar"
 msgstr "Cancel"
 
@@ -822,11 +818,11 @@ msgid "Usar esta localidad"
 msgstr "Use this location"
 
 #: ui/mantenimiento.slint
-msgid "Mantenimiento del catalogo - MCP Raptor Player"
+msgid "Mantenimiento del catálogo - MCP Raptor Player"
 msgstr "Catalog maintenance - MCP Raptor Player"
 
 #: ui/mantenimiento.slint
-msgid "El catalogo reconoce cada archivo por su ruta. Si se movio una carpeta, use Buscar en carpeta: se buscan los archivos por nombre (si hay varios iguales, por duracion) y Reubicar pasa cada ficha a su nueva ruta sin perder sus datos; tambien se actualizan la lista, la botonera y los efectos fijados. Los archivos renombrados no se reconocen."
+msgid "El catálogo reconoce cada archivo por su ruta. Si se movió una carpeta, use Buscar en carpeta: se buscan los archivos por nombre (si hay varios iguales, por duración) y Reubicar pasa cada ficha a su nueva ruta sin perder sus datos; también se actualizan la lista, la botonera y los efectos fijados. Los archivos renombrados no se reconocen."
 msgstr "The catalog recognizes each file by its path. If a folder was moved, use Search in folder: files are looked up by name (if there are several with the same name, by duration) and Relocate moves each record to its new path without losing its data; the playlist, the effects panel and the pinned effects are updated too. Renamed files are not recognized."
 
 #: ui/mantenimiento.slint
@@ -846,7 +842,7 @@ msgid "Dónde se encontró el archivo al buscar en una carpeta"
 msgstr "Where the file was found when searching a folder"
 
 #: ui/mantenimiento.slint
-msgid "Todas las fichas del catalogo tienen su archivo."
+msgid "Todas las fichas del catálogo tienen su archivo."
 msgstr "Every catalog record has its file."
 
 #: ui/mantenimiento.slint
@@ -858,7 +854,7 @@ msgid "Reubicar encontradas ({})"
 msgstr "Relocate found ({})"
 
 #: ui/mantenimiento.slint
-msgid "Pasa las fichas elegidas que se encontraron a su nueva ubicacion"
+msgid "Pasa las fichas elegidas que se encontraron a su nueva ubicación"
 msgstr "Moves the chosen records that were found to their new location"
 
 #: ui/mantenimiento.slint
@@ -866,7 +862,7 @@ msgid "Quitar elegidas del catálogo"
 msgstr "Remove chosen from the catalog"
 
 #: ui/mantenimiento.slint
-msgid "Borra las fichas elegidas: sus puntos de mezcla, datos, ranking y ultima reproduccion. No borra archivos."
+msgid "Borra las fichas elegidas: sus puntos de mezcla, datos, ranking y última reproducción. No borra archivos."
 msgstr "Deletes the chosen records: their mix points, data, rating and last playback. It does not delete files."
 
 #: ui/mantenimiento.slint
@@ -878,11 +874,11 @@ msgid "Borra las formas de onda guardadas de archivos que ya no existen, se movi
 msgstr "Deletes the saved waveforms of files that no longer exist, were moved or changed. They are recalculated when needed."
 
 #: ui/ordenes.slint
-msgid "Ordenes de publicidad - MCP Raptor Player"
+msgid "Órdenes de publicidad - MCP Raptor Player"
 msgstr "Advertising orders - MCP Raptor Player"
 
 #: ui/ordenes.slint
-msgid "Cada orden pide salidas en su franja; se reparten solas en las tandas programadas (Pauta de tandas), sin pasar su duracion maxima ni juntar dos avisos del mismo rubro."
+msgid "Cada orden pide salidas en su franja; se reparten solas en las tandas programadas (Pauta de tandas), sin pasar su duración máxima ni juntar dos avisos del mismo rubro."
 msgstr "Each order asks for airings in its time slot; they are spread automatically over the scheduled breaks (Break schedule), without exceeding their maximum length or putting two spots of the same sector together."
 
 #: ui/ordenes.slint ui/pauta.slint
@@ -914,7 +910,7 @@ msgid "Salidas ubicadas hoy de las que pide la orden"
 msgstr "Airings placed today out of those the order asks for"
 
 #: ui/ordenes.slint
-msgid "No hay ordenes: use Nueva orden."
+msgid "No hay órdenes: use Nueva orden."
 msgstr "There are no orders: use New order."
 
 #: ui/ordenes.slint
@@ -930,7 +926,7 @@ msgid "Certificado del mes"
 msgstr "Monthly certificate"
 
 #: ui/ordenes.slint
-msgid "Arma el certificado de emision del anunciante (este mes hasta hoy) en un CSV y lo abre"
+msgid "Arma el certificado de emisión del anunciante (este mes hasta hoy) en un CSV y lo abre"
 msgstr "Builds the advertiser's airing certificate (this month up to today) in a CSV and opens it"
 
 #: ui/ordenes.slint
@@ -946,7 +942,7 @@ msgid "Ficha..."
 msgstr "Record..."
 
 #: ui/ordenes.slint
-msgid "Abre la ficha del anunciante (razon social, CUIT, contacto) o la crea"
+msgid "Abre la ficha del anunciante (razón social, CUIT, contacto) o la crea"
 msgstr "Opens the advertiser's record (company name, tax ID, contact) or creates it"
 
 #: ui/ordenes.slint
@@ -966,7 +962,7 @@ msgid "Mar"
 msgstr "Tue"
 
 #: ui/ordenes.slint ui/pauta.slint
-msgid "Mie"
+msgid "Mié"
 msgstr "Wed"
 
 #: ui/ordenes.slint ui/pauta.slint
@@ -978,7 +974,7 @@ msgid "Vie"
 msgstr "Fri"
 
 #: ui/ordenes.slint ui/pauta.slint
-msgid "Sab"
+msgid "Sáb"
 msgstr "Sat"
 
 #: ui/ordenes.slint ui/pauta.slint
@@ -994,7 +990,7 @@ msgid "Cada tantos minutos"
 msgstr "Every so many minutes"
 
 #: ui/ordenes.slint
-msgid "Veces por dia"
+msgid "Veces por día"
 msgstr "Times per day"
 
 #: ui/ordenes.slint
@@ -1006,7 +1002,7 @@ msgid "Solo en tandas"
 msgstr "Only in breaks"
 
 #: ui/ordenes.slint
-msgid "vacio: en cualquiera (o nombres separados por coma)"
+msgid "vacío: en cualquiera (o nombres separados por coma)"
 msgstr "empty: in any (or names separated by commas)"
 
 #: ui/ordenes.slint ui/pauta.slint
@@ -1026,7 +1022,7 @@ msgid "Agregar del catálogo..."
 msgstr "Add from the catalog..."
 
 #: ui/ordenes.slint ui/pauta.slint
-msgid "Busca los avisos en el catalogo de la emisora (Comercial, Publicidad, Anuncio, Podcast o Seco); desde ahi tambien se asigna el tipo a los que no lo tienen o se agrega un archivo nuevo"
+msgid "Busca los avisos en el catálogo de la emisora (Comercial, Publicidad, Anuncio, Podcast o Seco); desde ahí también se asigna el tipo a los que no lo tienen o se agrega un archivo nuevo"
 msgstr "Looks for the spots in the station catalog (Commercial, Advertising, Announcement, Podcast or Dry voice); from there you can also assign the type to those without one or add a new file"
 
 #: ui/ordenes.slint ui/pauta.slint
@@ -1042,7 +1038,7 @@ msgid "Pauta de hoy"
 msgstr "Today's schedule"
 
 #: ui/ordenes.slint
-msgid "Hoy no hay avisos de ordenes para repartir."
+msgid "Hoy no hay avisos de órdenes para repartir."
 msgstr "There are no order spots to place today."
 
 #: ui/ordenes.slint
@@ -1054,7 +1050,7 @@ msgid "Pauta de tandas - MCP Raptor Player"
 msgstr "Break schedule - MCP Raptor Player"
 
 #: ui/pauta.slint
-msgid "Cada tanda entra en el corte entre temas mas cercano a su hora, como bloque fijo. Sin un corte dentro de la tolerancia, espera el final del tema o, a hora exacta, baja lo que suena con el fader."
+msgid "Cada tanda entra en el corte entre temas más cercano a su hora, como bloque fijo. Sin un corte dentro de la tolerancia, espera el final del tema o, a hora exacta, baja lo que suena con el fader."
 msgstr "Each break goes in at the gap between songs closest to its time, as a locked block. Without a gap within the tolerance, it waits for the end of the song or, at the exact time, fades out what is playing."
 
 #: ui/pauta.slint
@@ -1102,7 +1098,7 @@ msgid "Encolar ahora"
 msgstr "Queue now"
 
 #: ui/pauta.slint
-msgid "Encola la tanda ya, en el proximo corte entre temas, fuera de su horario (no cambia su programacion)"
+msgid "Encola la tanda ya, en el próximo corte entre temas, fuera de su horario (no cambia su programación)"
 msgstr "Queues the break right now, at the next gap between songs, outside its schedule (its schedule does not change)"
 
 #: ui/pauta.slint
@@ -1118,11 +1114,11 @@ msgid "Primer horario"
 msgstr "First time"
 
 #: ui/pauta.slint
-msgid "fin del dia"
+msgid "fin del día"
 msgstr "end of the day"
 
 #: ui/pauta.slint
-msgid "(solo con repeticion)"
+msgid "(solo con repetición)"
 msgstr "(only with repetition)"
 
 #: ui/pauta.slint
@@ -1134,7 +1130,7 @@ msgid "minutos"
 msgstr "minutes"
 
 #: ui/pauta.slint
-msgid "minutos (0: una vez por dia)"
+msgid "minutos (0: una vez por día)"
 msgstr "minutes (0: once a day)"
 
 #: ui/pauta.slint
@@ -1146,7 +1142,7 @@ msgid "antes"
 msgstr "before"
 
 #: ui/pauta.slint
-msgid "despues de la hora"
+msgid "después de la hora"
 msgstr "after the time"
 
 #: ui/pauta.slint
@@ -1166,11 +1162,11 @@ msgid "Duración máxima"
 msgstr "Maximum length"
 
 #: ui/pauta.slint
-msgid "segundos, con los avisos de las ordenes"
+msgid "segundos, con los avisos de las órdenes"
 msgstr "seconds, including the order spots"
 
 #: ui/pauta.slint
-msgid "segundos (0: sin limite)"
+msgid "segundos (0: sin límite)"
 msgstr "seconds (0: no limit)"
 
 #: ui/pauta.slint
@@ -1194,7 +1190,7 @@ msgid "Bajar el aviso"
 msgstr "Move the spot down"
 
 #: ui/pauta.slint
-msgid "En una tanda solo van Comercial, Publicidad, Anuncio, Podcast o Seco. Se guarda en el catalogo, no en el archivo"
+msgid "En una tanda solo van Comercial, Publicidad, Anuncio, Podcast o Seco. Se guarda en el catálogo, no en el archivo"
 msgstr "A break only takes Commercial, Advertising, Announcement, Podcast or Dry voice. It is saved in the catalog, not in the file"
 
 #: ui/pauta.slint
@@ -1233,7 +1229,7 @@ msgstr "Back to “{}”"
 msgid "Clic derecho o doble clic para cambiar el nombre de la hoja"
 msgstr "Right-click or double-click to rename the page"
 
-#: src/interfaz.rs ui/ventana.slint
+#: ui/ventana.slint
 msgid "Modo AL AIRE"
 msgstr "ON AIR mode"
 
@@ -1298,11 +1294,11 @@ msgid "Guardar lista (Ctrl+S)"
 msgstr "Save playlist (Ctrl+S)"
 
 #: ui/ventana.slint
-msgid "Guardar lista como... (Ctrl+Mayus+S)"
+msgid "Guardar lista como... (Ctrl+Mayús+S)"
 msgstr "Save playlist as... (Ctrl+Shift+S)"
 
 #: ui/ventana.slint
-msgid "Buscar en el catalogo... (Ctrl+Mayus+F)"
+msgid "Buscar en el catálogo... (Ctrl+Mayús+F)"
 msgstr "Search the catalog... (Ctrl+Shift+F)"
 
 #: ui/ventana.slint
@@ -1310,7 +1306,7 @@ msgid "Pauta de tandas... (Ctrl+T)"
 msgstr "Break schedule... (Ctrl+T)"
 
 #: ui/ventana.slint
-msgid "Ordenes de publicidad... (Ctrl+Mayus+T)"
+msgid "Órdenes de publicidad... (Ctrl+Mayús+T)"
 msgstr "Advertising orders... (Ctrl+Shift+T)"
 
 #: ui/ventana.slint
@@ -1352,6 +1348,14 @@ msgstr "Search the internet for cover art: Yes"
 #: ui/ventana.slint
 msgid "Buscar carátulas en internet: No"
 msgstr "Search the internet for cover art: No"
+
+#: ui/ventana.slint
+msgid "Tandas automáticas: solo al aire"
+msgstr "Automatic breaks: on air only"
+
+#: ui/ventana.slint
+msgid "Tandas automáticas: siempre"
+msgstr "Automatic breaks: always"
 
 #: ui/ventana.slint
 msgid "Formato de fecha"
@@ -1430,7 +1434,7 @@ msgid "{}\nSiguiente: {}"
 msgstr "{}\nNext: {}"
 
 #: ui/ventana.slint
-msgid "Ventana de overlay: naranja si es sugerida, rosa si la fijo usted. Outro (desde donde el tema empieza a bajar): celeste si es sugerida, verde si la fijo usted. Violeta: donde el overlay se solapa con la outro. Recuadro rojo: la mezcla efectiva con la siguiente (con el crossfade inteligente dura de 2 a 12 s). Arrastre hasta una marca para probarla."
+msgid "Ventana de overlay: naranja si es sugerida, rosa si la fijó usted. Outro (desde donde el tema empieza a bajar): celeste si es sugerida, verde si la fijó usted. Violeta: donde el overlay se solapa con la outro. Recuadro rojo: la mezcla efectiva con la siguiente (con el crossfade inteligente dura de 2 a 12 s). Arrastre hasta una marca para probarla."
 msgstr "Overlay window: orange if suggested, pink if you set it. Outro (where the song starts to fade): light blue if suggested, green if you set it. Violet: where the overlay overlaps the outro. Red box: the actual mix with the next one (with smart crossfade it lasts 2 to 12 s). Drag to a mark to try it."
 
 #: ui/ventana.slint
@@ -1518,7 +1522,7 @@ msgid "Agregar"
 msgstr "Add"
 
 #: ui/ventana.slint
-msgid "Agregar archivos, una carpeta con sus subcarpetas, temas del catalogo o marcadores de bloque fijo (lo que queda entre el inicio y el fin no lo cambian Mezclar ni BPM). Lo nuevo se inserta despues de la seleccionada."
+msgid "Agregar archivos, una carpeta con sus subcarpetas, temas del catálogo o marcadores de bloque fijo (lo que queda entre el inicio y el fin no lo cambian Mezclar ni BPM). Lo nuevo se inserta después de la seleccionada."
 msgstr "Add files, a folder with its subfolders, songs from the catalog or locked block markers (Shuffle and BPM do not change what lies between the start and the end). New items are inserted after the selected one."
 
 #: ui/ventana.slint
@@ -1530,7 +1534,7 @@ msgid "Carpeta con subcarpetas..."
 msgstr "Folder with subfolders..."
 
 #: ui/ventana.slint
-msgid "Desde el catalogo... (Ctrl+Mayus+F)"
+msgid "Desde el catálogo... (Ctrl+Mayús+F)"
 msgstr "From the catalog... (Ctrl+Shift+F)"
 
 #: ui/ventana.slint
@@ -1586,7 +1590,7 @@ msgid "Validar"
 msgstr "Validate"
 
 #: ui/ventana.slint
-msgid "Revisa que existan los archivos de la lista (ofrece quitar los que faltan) y busca temas repetidos: mismo titulo y artista en otro archivo. Por cada repetido pregunta si quitarlo."
+msgid "Revisa que existan los archivos de la lista (ofrece quitar los que faltan) y busca temas repetidos: mismo título y artista en otro archivo. Por cada repetido pregunta si quitarlo."
 msgstr "Checks that the playlist files exist (offers to remove the missing ones) and looks for repeated songs: same title and artist in another file. For each repeat it asks whether to remove it."
 
 #: ui/ventana.slint
@@ -1606,15 +1610,15 @@ msgid "Efectos"
 msgstr "Effects"
 
 #: ui/ventana.slint
-msgid "Título del tema, leido de sus etiquetas o corregido en el editor. Al pasar el puntero por un titulo se ve la ruta del archivo. Doble clic: reproducir."
+msgid "Título del tema, leído de sus etiquetas o corregido en el editor. Al pasar el puntero por un título se ve la ruta del archivo. Doble clic: reproducir."
 msgstr "Song title, read from its tags or corrected in the editor. Hovering over a title shows the file path. Double-click: play."
 
 #: ui/ventana.slint
-msgid "Artista del tema, leido de sus etiquetas o corregido en el editor. Doble clic: reproducir."
+msgid "Artista del tema, leído de sus etiquetas o corregido en el editor. Doble clic: reproducir."
 msgstr "Song artist, read from its tags or corrected in the editor. Double-click: play."
 
 #: ui/ventana.slint
-msgid "Duración del tema en minutos, segundos y decimas. Doble clic: abrir el editor."
+msgid "Duración del tema en minutos, segundos y décimas. Doble clic: abrir el editor."
 msgstr "Song length in minutes, seconds and tenths. Double-click: open the editor."
 
 #: ui/ventana.slint
@@ -1622,7 +1626,7 @@ msgid "Fecha y hora en que el tema empezó a sonar por última vez (vacío: nunc
 msgstr "Date and time the song last started playing (empty: never played). For the songs after the one playing, in italics, the estimated time it will start. Hover to see how long ago or how long to go. Double-click: open the editor."
 
 #: ui/ventana.slint
-msgid "Que es cada elemento: Tema, Tema editado, Comercial, Anuncio, Publicidad, Podcast, Efecto o Seco (vacio: sin clasificar, suena como un Tema). Se fija en el editor. Todo lo que no es un Tema (o Tema editado) suena sin mezcla, puede repetirse y lleva una franja de color; comercial, anuncio y publicidad ademas se pintan en verde azulado. Para que Mezclar no desarme una tanda, enciérrela en un bloque fijo. Doble clic: abrir el editor."
+msgid "Que es cada elemento: Tema, Tema editado, Comercial, Anuncio, Publicidad, Podcast, Efecto o Seco (vacío: sin clasificar, suena como un Tema). Se fija en el editor. Todo lo que no es un Tema (o Tema editado) suena sin mezcla, puede repetirse y lleva una franja de color; comercial, anuncio y publicidad además se pintan en verde azulado. Para que Mezclar no desarme una tanda, enciérrela en un bloque fijo. Doble clic: abrir el editor."
 msgstr "What each item is: Song, Edited song, Commercial, Announcement, Advertising, Podcast, Effect or Dry voice (empty: unclassified, plays like a Song). It is set in the editor. Everything that is not a Song (or Edited song) plays without mixing, can repeat and has a color stripe; commercials, announcements and advertising are also painted teal. So that Shuffle does not break up a break, enclose it in a locked block. Double-click: open the editor."
 
 #: ui/ventana.slint
@@ -1630,15 +1634,15 @@ msgid "Valoración del tema, de 0 a 5 estrellas. Se fija en el editor; a igual t
 msgstr "Song rating, from 0 to 5 stars. It is set in the editor; at the same tempo, the BPM button puts the highest rated first. Double-click: open the editor."
 
 #: ui/ventana.slint
-msgid "Estilo musical del tema, leido de sus etiquetas o corregido en el editor; no cambia como suena (eso lo decide el Tipo). Al pasar el puntero se ve completo. Doble clic: abrir el editor."
+msgid "Estilo musical del tema, leído de sus etiquetas o corregido en el editor; no cambia cómo suena (eso lo decide el Tipo). Al pasar el puntero se ve completo. Doble clic: abrir el editor."
 msgstr "Musical style of the song, read from its tags or corrected in the editor; it does not change how it plays (the Type decides that). Hover to see it in full. Double-click: open the editor."
 
 #: ui/ventana.slint
-msgid "Año de edición del tema, leído de sus etiquetas, corregido en el editor o completado desde internet. Se busca con anio:, por ejemplo anio:1990..1999. Doble clic: abrir el editor."
+msgid "Año de edición del tema, leído de sus etiquetas, corregido en el editor o completado desde internet. Se busca con año:, por ejemplo año:1990..1999. Doble clic: abrir el editor."
 msgstr "Release year of the song, read from its tags, corrected in the editor or completed from the internet. Search it with year:, for example year:1990..1999. Double-click: open the editor."
 
 #: ui/ventana.slint
-msgid "Tempo del tema en golpes por minuto, estimado en el analisis. Con el boton BPM se ordena la lista por este valor. Doble clic: abrir el editor."
+msgid "Tempo del tema en golpes por minuto, estimado en el análisis. Con el botón BPM se ordena la lista por este valor. Doble clic: abrir el editor."
 msgstr "Song tempo in beats per minute, estimated by the analysis. The BPM button sorts the playlist by this value. Double-click: open the editor."
 
 #: ui/ventana.slint
@@ -1665,6 +1669,10 @@ msgstr "Edit track..."
 msgid "Quitar de la lista"
 msgstr "Remove from the playlist"
 
+#: src/interfaz.rs ui/ventana.slint
+msgid "Quitar las tandas encoladas"
+msgstr "Remove the queued breaks"
+
 #: ui/ventana.slint
 msgid "Base del anuncio HTH"
 msgstr "TTH announcement bed"
@@ -1678,15 +1686,15 @@ msgid "Nota: {}"
 msgstr "Note: {}"
 
 #: src/interfaz.rs ui/ventana.slint
-msgid "La lista esta vacia"
+msgid "La lista está vacía"
 msgstr "The playlist is empty"
 
 #: ui/ventana.slint
-msgid "Doble clic en el numero, el titulo o el artista: reproducir. En las demas columnas: abrir el editor (overlay en cursiva: sugerido). En un marcador: seleccionar el bloque. Las pistas nuevas se insertan despues de la seleccionada."
+msgid "Doble clic en el número, el título o el artista: reproducir. En las demás columnas: abrir el editor (overlay en cursiva: sugerido). En un marcador: seleccionar el bloque. Las pistas nuevas se insertan después de la seleccionada."
 msgstr "Double-click on the number, title or artist: play. On the other columns: open the editor (overlay in italics: suggested). On a marker: select the block. New tracks are inserted after the selected one."
 
 #: ui/ventana.slint
-msgid "Suma de las duraciones descontando los segundos de mezcla entre temas. El restante cuenta desde la posicion actual hasta el final de la lista."
+msgid "Suma de las duraciones descontando los segundos de mezcla entre temas. El restante cuenta desde la posición actual hasta el final de la lista."
 msgstr "Sum of the lengths minus the mix seconds between songs. The remaining time counts from the current position to the end of the playlist."
 
 #: ui/ventana.slint
@@ -1738,28 +1746,28 @@ msgid "Ajuste inteligente"
 msgstr "Smart adjustment"
 
 #: ui/ventana.slint
-msgid "Iguala el efecto con la musica y baja la musica segun lo fuerte que suena ese tramo"
+msgid "Iguala el efecto con la música y baja la música según lo fuerte que suena ese tramo"
 msgstr "Matches the effect to the music and ducks the music according to how loud that passage is"
 
 #: ui/ventana.slint
-msgid "Volumen del efecto. Con ajuste inteligente, 0 dB es la sonoridad de la musica. Doble clic: 0 dB"
-msgstr "Effect volume. With smart adjustment, 0 dB is the loudness of the music. Double-click: 0 dB"
+msgid "Volumen del efecto. Con ajuste inteligente, 0 dB es la sonoridad de la música. Doble clic: +3 dB"
+msgstr "Effect volume. With smart adjustment, 0 dB is the loudness of the music. Double-click: +3 dB"
 
 #: ui/ventana.slint
-msgid "Con ajuste inteligente: cuántos dB por debajo del efecto queda la música (más, la baja más). También vale para la voz del anuncio HTH sobre su base. Doble clic: 12 dB"
-msgstr "With smart adjustment: how many dB below the effect the music stays (more ducks it more). It also applies to the TTH announcement voice over its bed. Double-click: 12 dB"
+msgid "Con ajuste inteligente: cuántos dB por debajo del efecto queda la música (más, la baja más). También vale para la voz del anuncio HTH sobre su base. Doble clic: 10 dB"
+msgstr "With smart adjustment: how many dB below the effect the music stays (more ducks it more). It also applies to the TTH announcement voice over its bed. Double-click: 10 dB"
 
 #: ui/ventana.slint
 msgid "Sin ajuste inteligente. Doble clic: volver al 50 %"
 msgstr "Without smart adjustment. Double-click: back to 50 %"
 
 #: ui/ventana.slint
-msgid "Segundos en que la musica baja; la bajada termina justo cuando arranca el efecto. Doble clic: 40 ms (1/25 s)"
-msgstr "Seconds over which the music ducks; the ducking ends just as the effect starts. Double-click: 40 ms (1/25 s)"
+msgid "Segundos en que la música baja; la bajada termina justo cuando arranca el efecto. Doble clic: 0,24 s"
+msgstr "Seconds for the music to go down; the ducking ends right when the effect starts. Double-click: 0.24 s"
 
 #: ui/ventana.slint
-msgid "Recuperacion: segundos en que la musica vuelve despues del efecto. Doble clic: 0,8 s"
-msgstr "Recovery: seconds over which the music returns after the effect. Double-click: 0.8 s"
+msgid "Recuperación: segundos en que la música vuelve después del efecto. Doble clic: 1,2 s"
+msgstr "Recovery: seconds for the music to come back after the effect. Double-click: 1.2 s"
 
 #: ui/ventana.slint
 msgid "Detener efecto"
@@ -1782,12 +1790,36 @@ msgid "Carpeta de las locuciones..."
 msgstr "Voice clips folder..."
 
 #: ui/ventana.slint
-msgid "Inserta en la lista el anuncio de hora, temperatura y humedad, despues de la pista seleccionada. Se arma con la hora del momento en que sale al aire; con bases musicales, se dice sobre una base en su ventana de overlay. Clic derecho: cambiar la localidad del clima, actualizarlo ahora o elegir la carpeta de las locuciones"
+msgid "Inserta en la lista el anuncio de hora, temperatura y humedad, después de la pista seleccionada. Se arma con la hora del momento en que sale al aire; con bases musicales, se dice sobre una base en su ventana de overlay. Clic derecho: cambiar la localidad del clima, actualizarlo ahora o elegir la carpeta de las locuciones"
 msgstr "Inserts the time, temperature and humidity (TTH) announcement in the playlist, after the selected track. It is built with the time at which it goes on air; with music beds, it is spoken over a bed in its overlay window. Right-click: change the weather location, update it now or choose the voice clips folder"
 
 #: ui/ventana.slint
 msgid "Elegir la carpeta de las locuciones del anuncio HTH"
 msgstr "Choose the TTH announcement voice clips folder"
+
+#: ui/ventana.slint
+msgid "La reproducción se detuvo en modo AL AIRE. ¿Pasar a modo EDITOR?"
+msgstr "Playback stopped in ON AIR mode. Switch to EDITOR mode?"
+
+#: ui/ventana.slint
+msgid "¿Salir del modo AL AIRE y pasar a modo EDITOR?"
+msgstr "Leave ON AIR mode and switch to EDITOR mode?"
+
+#: ui/ventana.slint
+msgid "En EDITOR todos los comandos quedan habilitados. Si sigue AL AIRE, la secuencia queda protegida para cuando se vuelva a reproducir."
+msgstr "In EDITOR all commands are enabled. If it stays ON AIR, the sequence stays protected for when playback starts again."
+
+#: ui/ventana.slint
+msgid "Al pasar a EDITOR se quitan de la lista las tandas encoladas que todavía no sonaron; los avisos de órdenes se reponen en la próxima tanda al aire."
+msgstr "When switching to EDITOR, the queued breaks that haven't played yet are removed from the playlist; order spots are made up in the next break on air."
+
+#: ui/ventana.slint
+msgid "Pasar a EDITOR"
+msgstr "Switch to EDITOR"
+
+#: ui/ventana.slint
+msgid "Seguir AL AIRE"
+msgstr "Stay ON AIR"
 
 #: src/audio/decodificador.rs
 msgid "mono"
@@ -1814,31 +1846,31 @@ msgid "{nombre} no tiene una pista de audio"
 msgstr "{nombre} has no audio track"
 
 #: src/audio/decodificador.rs
-msgid "{nombre} no tiene parametros de audio"
+msgid "{nombre} no tiene parámetros de audio"
 msgstr "{nombre} has no audio parameters"
 
 #: src/audio/decodificador.rs
-msgid "Codec no soportado en {nombre}: {error}"
+msgid "Códec no soportado en {nombre}: {error}"
 msgstr "Unsupported codec in {nombre}: {error}"
 
 #: src/audio/decodificador.rs
-msgid "Posicion de busqueda invalida"
+msgid "Posición de búsqueda inválida"
 msgstr "Invalid seek position"
 
 #: src/audio/decodificador.rs
-msgid "No se pudo buscar la posicion: {error}"
+msgid "No se pudo buscar la posición: {error}"
 msgstr "Could not seek: {error}"
 
 #: src/audio/mezclador.rs
-msgid "No se encontro un dispositivo de salida de audio"
+msgid "No se encontró un dispositivo de salida de audio"
 msgstr "No audio output device was found"
 
 #: src/audio/mezclador.rs
-msgid "Identificador de salida invalido ({id}): {error}"
+msgid "Identificador de salida inválido ({id}): {error}"
 msgstr "Invalid output identifier ({id}): {error}"
 
 #: src/audio/mezclador.rs
-msgid "La salida de audio elegida no esta conectada"
+msgid "La salida de audio elegida no está conectada"
 msgstr "The chosen audio output is not connected"
 
 #: src/audio/mezclador.rs
@@ -1866,11 +1898,11 @@ msgid "No se pudo iniciar el hilo de audio: {error}"
 msgstr "Could not start the audio thread: {error}"
 
 #: src/audio/motor.rs
-msgid "No se pudo iniciar la reproduccion de {nombre}: {error}"
+msgid "No se pudo iniciar la reproducción de {nombre}: {error}"
 msgstr "Could not start playing {nombre}: {error}"
 
 #: src/audio/onda.rs
-msgid "cache de onda de otra version"
+msgid "cache de onda de otra versión"
 msgstr "waveform cache from another version"
 
 #: src/audio/onda.rs
@@ -1882,39 +1914,39 @@ msgid "Indique el nombre comercial del anunciante."
 msgstr "Enter the advertiser's trade name."
 
 #: src/dominio/anunciantes.rs
-msgid "El correo «{}» no es valido (ejemplo: ventas@empresa.com)."
+msgid "El correo «{}» no es válido (ejemplo: ventas@empresa.com)."
 msgstr "The email «{}» is not valid (example: sales@company.com)."
 
 #: src/dominio/anunciantes.rs
-msgid "El telefono «{}» solo puede tener numeros, espacios, guiones, parentesis y +."
+msgid "El teléfono «{}» solo puede tener números, espacios, guiones, paréntesis y +."
 msgstr "The phone «{}» can only have numbers, spaces, hyphens, parentheses and +."
 
 #: src/dominio/anunciantes.rs
-msgid "razon social"
+msgid "razón social"
 msgstr "company name"
 
 #: src/dominio/anunciantes.rs
-msgid "telefono o correo"
+msgid "teléfono o correo"
 msgstr "phone or email"
 
 #: src/dominio/anunciantes.rs
-msgid "El CUIT «{texto}» solo puede tener numeros y guiones."
+msgid "El CUIT «{texto}» solo puede tener números y guiones."
 msgstr "The tax ID «{texto}» can only have numbers and hyphens."
 
 #: src/dominio/anunciantes.rs
-msgid "El CUIT «{texto}» debe tener 11 digitos (tiene {})."
+msgid "El CUIT «{texto}» debe tener 11 dígitos (tiene {})."
 msgstr "The tax ID «{texto}» must have 11 digits (it has {})."
 
 #: src/dominio/anunciantes.rs
-msgid "El CUIT «{texto}» no es valido: revise los numeros."
+msgid "El CUIT «{texto}» no es válido: revise los números."
 msgstr "The tax ID «{texto}» is not valid: check the numbers."
 
 #: src/dominio/anunciantes.rs
-msgid "El CUIT «{texto}» no es valido: el digito verificador deberia ser {esperado}."
+msgid "El CUIT «{texto}» no es válido: el dígito verificador debería ser {esperado}."
 msgstr "The tax ID «{texto}» is not valid: the check digit should be {esperado}."
 
 #: src/dominio/consulta.rs
-msgid "anio"
+msgid "año"
 msgstr "year"
 
 #: src/dominio/consulta.rs
@@ -1922,7 +1954,7 @@ msgid "ranking"
 msgstr "rating"
 
 #: src/dominio/consulta.rs
-msgid "duracion"
+msgid "duración"
 msgstr "duration"
 
 #: src/dominio/consulta.rs
@@ -1934,7 +1966,7 @@ msgid "#508 o #10..20"
 msgstr "#508 or #10..20"
 
 #: src/dominio/consulta.rs
-msgid "anio:1995, anio:>=2000 o anio:1990..1999"
+msgid "año:1995, año:>=2000 o año:1990..1999"
 msgstr "year:1995, year:>=2000 or year:1990..1999"
 
 #: src/dominio/consulta.rs
@@ -1946,7 +1978,7 @@ msgid "bpm:120 o bpm:118..126"
 msgstr "bpm:120 or bpm:118..126"
 
 #: src/dominio/consulta.rs
-msgid "duracion:<3:30 o duracion:3..5 (minutos)"
+msgid "duración:<3:30 o duración:3..5 (minutos)"
 msgstr "duration:<3:30 or duration:3..5 (minutes)"
 
 #: src/dominio/consulta.rs
@@ -1966,7 +1998,7 @@ msgid "cada {minutos} min"
 msgstr "every {minutos} min"
 
 #: src/dominio/ordenes.rs
-msgid "{veces} por dia"
+msgid "{veces} por día"
 msgstr "{veces} per day"
 
 #: src/dominio/ordenes.rs
@@ -1986,19 +2018,19 @@ msgid "La vigencia termina antes de empezar."
 msgstr "The validity ends before it starts."
 
 #: src/dominio/ordenes.rs src/dominio/tandas.rs
-msgid "Elija al menos un dia de la semana."
+msgid "Elija al menos un día de la semana."
 msgstr "Choose at least one day of the week."
 
 #: src/dominio/ordenes.rs
-msgid "La franja horaria debe terminar despues de empezar (de 00:00 a 23:59)."
+msgid "La franja horaria debe terminar después de empezar (de 00:00 a 23:59)."
 msgstr "The time slot must end after it starts (from 00:00 to 23:59)."
 
 #: src/dominio/ordenes.rs
-msgid "El intervalo va de 5 minutos a 1440 (un dia)."
+msgid "El intervalo va de 5 minutos a 1440 (un día)."
 msgstr "The interval goes from 5 minutes to 1440 (one day)."
 
 #: src/dominio/ordenes.rs
-msgid "Las veces por dia van de 1 a 96."
+msgid "Las veces por día van de 1 a 96."
 msgstr "Times per day go from 1 to 96."
 
 #: src/dominio/ordenes.rs
@@ -2026,7 +2058,7 @@ msgid "otro aviso de su rubro ocupa las tandas posibles"
 msgstr "another spot of its sector takes the possible breaks"
 
 #: src/dominio/ordenes.rs
-msgid "las tandas posibles estan llenas"
+msgid "las tandas posibles están llenas"
 msgstr "the possible breaks are full"
 
 #: src/dominio/tandas.rs
@@ -2034,15 +2066,15 @@ msgid "Los horarios van de 00:00 a 23:59."
 msgstr "Times go from 00:00 to 23:59."
 
 #: src/dominio/tandas.rs
-msgid "El intervalo va de 1 minuto a 1440 (un dia)."
+msgid "El intervalo va de 1 minuto a 1440 (un día)."
 msgstr "The interval goes from 1 minute to 1440 (one day)."
 
 #: src/dominio/tandas.rs
-msgid "El horario limite solo tiene sentido con un intervalo ('cada')."
+msgid "El horario límite solo tiene sentido con un intervalo ('cada')."
 msgstr "The end time only makes sense with an interval ('every')."
 
 #: src/dominio/tandas.rs
-msgid "El horario limite no puede ser anterior al primer horario."
+msgid "El horario límite no puede ser anterior al primer horario."
 msgstr "The end time cannot be before the first time."
 
 #: src/dominio/tandas.rs
@@ -2050,15 +2082,15 @@ msgid " y cada {minutos} min"
 msgstr " and every {minutos} min"
 
 #: src/dominio/tandas.rs
-msgid "Horario invalido: '{texto}' (use HH:MM, de 00:00 a 23:59)."
+msgid "Horario inválido: '{texto}' (use HH:MM, de 00:00 a 23:59)."
 msgstr "Invalid time: '{texto}' (use HH:MM, from 00:00 to 23:59)."
 
 #: src/dominio/tandas.rs
-msgid "Dia desconocido: '{texto}' (use lun, mar, mie, jue, vie, sab, dom, todos o habiles)."
+msgid "Día desconocido: '{texto}' (use lun, mar, mié, jue, vie, sáb, dom, todos o hábiles)."
 msgstr "Unknown day: '{texto}' (use lun, mar, mie, jue, vie, sab, dom, todos or habiles)."
 
 #: src/dominio/tandas.rs
-msgid "todos los dias"
+msgid "todos los días"
 msgstr "every day"
 
 #: src/dominio/tandas.rs
@@ -2066,8 +2098,36 @@ msgid "lun a vie"
 msgstr "Mon to Fri"
 
 #: src/dominio/tandas.rs
-msgid "sab y dom"
+msgid "sáb y dom"
 msgstr "Sat and Sun"
+
+#: src/dominio/tandas.rs
+msgid "lun"
+msgstr "Mon"
+
+#: src/dominio/tandas.rs
+msgid "mar"
+msgstr "Tue"
+
+#: src/dominio/tandas.rs
+msgid "mié"
+msgstr "Wed"
+
+#: src/dominio/tandas.rs
+msgid "jue"
+msgstr "Thu"
+
+#: src/dominio/tandas.rs
+msgid "vie"
+msgstr "Fri"
+
+#: src/dominio/tandas.rs
+msgid "sáb"
+msgstr "Sat"
+
+#: src/dominio/tandas.rs
+msgid "dom"
+msgstr "Sun"
 
 #: src/dominio/tandas.rs
 msgid "Modo desconocido: '{clave}' (use tolerancia o exacta)."
@@ -2102,11 +2162,11 @@ msgid "recorte final"
 msgstr "end trim"
 
 #: src/dominio.rs
-msgid "La intro supera la duracion de la pista ({})"
+msgid "La intro supera la duración de la pista ({})"
 msgstr "The intro is longer than the track ({})"
 
 #: src/dominio.rs
-msgid "La outro supera la duracion de la pista ({})"
+msgid "La outro supera la duración de la pista ({})"
 msgstr "The outro is longer than the track ({})"
 
 #: src/dominio.rs
@@ -2114,15 +2174,15 @@ msgid "El fin del tema debe ser posterior a su inicio"
 msgstr "The song end must be after its start"
 
 #: src/dominio.rs
-msgid "El {campo} debe ser un numero de segundos mayor o igual a 0"
+msgid "El {campo} debe ser un número de segundos mayor o igual a 0"
 msgstr "The {campo} must be a number of seconds greater than or equal to 0"
 
 #: src/dominio.rs
-msgid "'{texto}' no es un tiempo valido (use segundos o m:ss)"
+msgid "'{texto}' no es un tiempo válido (use segundos o m:ss)"
 msgstr "'{texto}' is not a valid time (use seconds or m:ss)"
 
 #: src/dominio.rs
-msgid "La pista no esta en la lista: {}"
+msgid "La pista no está en la lista: {}"
 msgstr "The track is not in the playlist: {}"
 
 #: src/idioma.rs
@@ -2130,7 +2190,7 @@ msgid "No se pudo leer {ruta}: {error}"
 msgstr "Could not read {ruta}: {error}"
 
 #: src/interfaz/actualizacion.rs
-msgid "No se pudo crear la ventana de actualizacion de datos: {error}"
+msgid "No se pudo crear la ventana de actualización de datos: {error}"
 msgstr "Could not create the data update window: {error}"
 
 #: src/interfaz/actualizacion.rs src/interfaz/capturas.rs
@@ -2146,7 +2206,7 @@ msgid "No hay archivos para releer (los marcadores, los anuncios HTH y los archi
 msgstr "There are no files to reread (markers, TTH announcements and missing files have no tags)."
 
 #: src/interfaz/actualizacion.rs src/interfaz/capturas.rs
-msgid "Etiquetas de los archivos: lo que escribio en ellos otro programa (Picard, Mp3tag...). Los datos que usted corrigio a mano no se marcan solos."
+msgid "Etiquetas de los archivos: lo que escribió en ellos otro programa (Picard, Mp3tag...). Los datos que usted corrigió a mano no se marcan solos."
 msgstr "File tags: what another program (Picard, Mp3tag...) wrote in them. Data you corrected by hand is not checked automatically."
 
 #: src/interfaz/actualizacion.rs
@@ -2162,11 +2222,11 @@ msgid "Internet: cada tema se busca por título y artista primero en MusicBrainz
 msgstr "Internet: each song is searched by title and artist first on MusicBrainz (the free database Picard uses), and whatever is missing, on Deezer and iTunes; one per second. Only missing data is checked; review the rest."
 
 #: src/interfaz/actualizacion.rs src/interfaz/mantenimiento.rs
-msgid "No se pudo iniciar la busqueda: {error}"
+msgid "No se pudo iniciar la búsqueda: {error}"
 msgstr "Could not start the search: {error}"
 
 #: src/interfaz/actualizacion.rs
-msgid "{} error(es); el ultimo: {error}"
+msgid "{} error(es); el último: {error}"
 msgstr "{} error(s); the last one: {error}"
 
 #: src/interfaz/actualizacion.rs src/interfaz/capturas.rs
@@ -2178,7 +2238,7 @@ msgid "; {} sin una coincidencia segura en internet"
 msgstr "; {} without a reliable match on the internet"
 
 #: src/interfaz/actualizacion.rs
-msgid "Se actualizaron {cambiados} dato(s) en {} tema(s) del catalogo."
+msgid "Se actualizaron {cambiados} dato(s) en {} tema(s) del catálogo."
 msgstr "{cambiados} field(s) were updated in {} catalog song(s)."
 
 #: src/interfaz/actualizacion.rs
@@ -2234,7 +2294,7 @@ msgid "No hay un anunciante llamado «{nombre}»."
 msgstr "There is no advertiser called «{nombre}»."
 
 #: src/interfaz/anunciantes.rs
-msgid "«{}» tiene {ordenes} orden(es): quitelas antes o desactive el anunciante para conservar su historial."
+msgid "«{}» tiene {ordenes} orden(es): quítelas antes o desactive el anunciante para conservar su historial."
 msgstr "«{}» has {ordenes} order(s): remove them first or deactivate the advertiser to keep its history."
 
 #: src/interfaz/anunciantes.rs
@@ -2250,7 +2310,7 @@ msgid "{nombre} ({total} orden(es))"
 msgstr "{nombre} ({total} order(s))"
 
 #: src/interfaz/anunciantes.rs
-msgid "Nombrados en ordenes sin ficha: {}."
+msgid "Nombrados en órdenes sin ficha: {}."
 msgstr "Named in orders without a record: {}."
 
 #: src/interfaz/anunciantes.rs
@@ -2262,7 +2322,7 @@ msgid "{activas} activa(s) de {total}"
 msgstr "{activas} active of {total}"
 
 #: src/interfaz/anunciantes.rs
-msgid "sin ficha: elijalo y carguela"
+msgid "sin ficha: elíjalo y cárguela"
 msgstr "no record: choose it and fill it in"
 
 #: src/interfaz/anunciantes.rs
@@ -2270,15 +2330,15 @@ msgid "{} anunciante(s) con ficha"
 msgstr "{} advertiser(s) with a record"
 
 #: src/interfaz/anunciantes.rs
-msgid "; {sin_ficha} nombrado(s) en ordenes SIN FICHA"
+msgid "; {sin_ficha} nombrado(s) en órdenes SIN FICHA"
 msgstr "; {sin_ficha} named in orders WITHOUT A RECORD"
 
 #: src/interfaz/anunciantes.rs
-msgid "; {incompletos} con datos de facturacion incompletos"
+msgid "; {incompletos} con datos de facturación incompletos"
 msgstr "; {incompletos} with incomplete billing data"
 
 #: src/interfaz/anunciantes.rs
-msgid "«{nombre}» esta nombrado en ordenes pero no tiene ficha: complete sus datos y pulse Cargar anunciante."
+msgid "«{nombre}» está nombrado en órdenes pero no tiene ficha: complete sus datos y pulse Cargar anunciante."
 msgstr "«{nombre}» is named in orders but has no record: fill in its data and press Save advertiser."
 
 #: src/interfaz/anunciantes.rs
@@ -2286,7 +2346,7 @@ msgid "Para facturarle falta: {}."
 msgstr "To bill it, missing: {}."
 
 #: src/interfaz/anunciantes.rs
-msgid "«{}» esta inactivo: activelo para cargarle ordenes."
+msgid "«{}» está inactivo: actívelo para cargarle órdenes."
 msgstr "«{}» is inactive: activate it to add orders."
 
 #: src/interfaz/avisos.rs
@@ -2294,7 +2354,7 @@ msgid "No se pudo crear el selector de avisos: {error}"
 msgstr "Could not create the spot selector: {error}"
 
 #: src/interfaz/avisos.rs
-msgid "Avisos fuera del catalogo"
+msgid "Avisos fuera del catálogo"
 msgstr "Spots outside the catalog"
 
 #: src/interfaz/avisos.rs
@@ -2310,7 +2370,7 @@ msgid "la orden"
 msgstr "the order"
 
 #: src/interfaz/avisos.rs
-msgid "sin tipo: asignele uno"
+msgid "sin tipo: asígnele uno"
 msgstr "no type: assign one"
 
 #: src/interfaz/avisos.rs
@@ -2318,31 +2378,31 @@ msgid "{}: no va en tandas"
 msgstr "{}: does not go in breaks"
 
 #: src/interfaz/avisos.rs
-msgid "Ningun tema del catalogo con ese filtro"
+msgid "Ningún tema del catálogo con ese filtro"
 msgstr "No catalog item with that filter"
 
 #: src/interfaz/avisos.rs
-msgid "Ningun tema coincide"
+msgid "Ningún tema coincide"
 msgstr "No song matches"
 
 #: src/interfaz/avisos.rs src/interfaz/buscador.rs
-msgid "{total} tema(s) coinciden; se muestran los primeros {}: afine la busqueda"
+msgid "{total} tema(s) coinciden; se muestran los primeros {}: afine la búsqueda"
 msgstr "{total} song(s) match; the first {} are shown: refine the search"
 
 #: src/interfaz/avisos.rs
-msgid ". En el catalogo hay {} aviso(s) con tipo de tanda"
+msgid ". En el catálogo hay {} aviso(s) con tipo de tanda"
 msgstr ". The catalog has {} spot(s) with a break type"
 
 #: src/interfaz/avisos.rs
-msgid " y {} elemento(s) SIN TIPO: reviselos con el filtro «Sin tipo» y asigneles uno (un aviso sin tipo no puede ir en tandas ni ordenes)"
+msgid " y {} elemento(s) SIN TIPO: revíselos con el filtro «Sin tipo» y asígneles uno (un aviso sin tipo no puede ir en tandas ni órdenes)"
 msgstr " and {} item(s) WITHOUT A TYPE: check them with the «No type» filter and assign one (a spot without a type cannot go in breaks or orders)"
 
 #: src/interfaz/avisos.rs
-msgid "ya esta"
+msgid "ya está"
 msgstr "already there"
 
 #: src/interfaz/avisos.rs
-msgid "Elija uno o mas avisos de la lista."
+msgid "Elija uno o más avisos de la lista."
 msgstr "Choose one or more spots from the list."
 
 #: src/interfaz/avisos.rs
@@ -2354,7 +2414,7 @@ msgid "{} ya estaban"
 msgstr "{} were already there"
 
 #: src/interfaz/avisos.rs
-msgid " y {} mas"
+msgid " y {} más"
 msgstr " and {} more"
 
 #: src/interfaz/avisos.rs
@@ -2362,15 +2422,15 @@ msgid "{} no se agregaron: {}{resto}"
 msgstr "{} were not added: {}{resto}"
 
 #: src/interfaz/avisos.rs
-msgid " Asigneles un tipo con el selector de abajo y vuelva a agregarlos."
+msgid " Asígneles un tipo con el selector de abajo y vuelva a agregarlos."
 msgstr " Assign them a type with the selector below and add them again."
 
 #: src/interfaz/avisos.rs
-msgid "{agregados} aviso(s) agregado(s) del catalogo; se guardan con el boton de abajo."
+msgid "{agregados} aviso(s) agregado(s) del catálogo; se guardan con el botón de abajo."
 msgstr "{agregados} spot(s) added from the catalog; they are saved with the button below."
 
 #: src/interfaz/avisos.rs
-msgid "Tipo {} asignado a {} aviso(s) en el catalogo."
+msgid "Tipo {} asignado a {} aviso(s) en el catálogo."
 msgstr "Type {} assigned to {} spot(s) in the catalog."
 
 #: src/interfaz/avisos.rs
@@ -2378,7 +2438,7 @@ msgid "{agregados} aviso(s) agregado(s) desde archivos a {}."
 msgstr "{agregados} spot(s) added from files to {}."
 
 #: src/interfaz/avisos.rs
-msgid " {} sin un tipo valido ({}): eligalos aqui con el filtro «Sin tipo» y use Asignar tipo; asi tambien quedan clasificados en el catalogo."
+msgid " {} sin un tipo válido ({}): elíjalos aquí con el filtro «Sin tipo» y use Asignar tipo; así también quedan clasificados en el catálogo."
 msgstr " {} without a valid type ({}): choose them here with the «No type» filter and use Assign type; that way they are also classified in the catalog."
 
 #: src/interfaz/buscador.rs
@@ -2402,7 +2462,7 @@ msgid "«#» busca por posición en la lista; en el catálogo no hay posiciones"
 msgstr "«#» searches by position in the playlist; the catalog has no positions"
 
 #: src/interfaz/buscador.rs
-msgid "No se pudo crear el buscador del catalogo: {error}"
+msgid "No se pudo crear el buscador del catálogo: {error}"
 msgstr "Could not create the catalog search: {error}"
 
 #: src/interfaz/buscador.rs
@@ -2410,7 +2470,7 @@ msgid "Buscando las carátulas de {} tema(s)..."
 msgstr "Looking for the cover art of {} song(s)..."
 
 #: src/interfaz.rs src/interfaz/buscador.rs
-msgid "... y {} mas"
+msgid "... y {} más"
 msgstr "... and {} more"
 
 #: src/interfaz/buscador.rs
@@ -2418,7 +2478,7 @@ msgid "Descatalogar"
 msgstr "Remove from the catalog"
 
 #: src/interfaz/buscador.rs
-msgid "{}\n\nSe quitaran de la lista y se borraran sus datos guardados: puntos de mezcla, overlay, titulo, artista, genero, ranking, BPM y ultima reproduccion. Los archivos de audio no se borran.\n\n¿Descatalogar {} tema(s)?"
+msgid "{}\n\nSe quitarán de la lista y se borrarán sus datos guardados: puntos de mezcla, overlay, título, artista, género, ranking, BPM y última reproducción. Los archivos de audio no se borran.\n\n¿Descatalogar {} tema(s)?"
 msgstr "{}\n\nThey will be removed from the playlist and their saved data will be deleted: mix points, overlay, title, artist, genre, rating, BPM and last play. The audio files are not deleted.\n\nRemove {} song(s) from the catalog?"
 
 #: src/interfaz/buscador.rs
@@ -2430,11 +2490,11 @@ msgid "Se descatalogaron {borradas} tema(s): se borraron sus datos y se quitaron
 msgstr "{borradas} song(s) removed from the catalog: their data was deleted and {de_la_lista} track(s) were removed from the playlist"
 
 #: src/interfaz/buscador.rs
-msgid "{en_catalogo} tema(s) en el catalogo"
+msgid "{en_catalogo} tema(s) en el catálogo"
 msgstr "{en_catalogo} song(s) in the catalog"
 
 #: src/interfaz/buscador.rs
-msgid "Ningun tema del catalogo coincide"
+msgid "Ningún tema del catálogo coincide"
 msgstr "No catalog song matches"
 
 #: src/interfaz/buscador.rs
@@ -2442,7 +2502,7 @@ msgid "{total} tema(s) coinciden"
 msgstr "{total} song(s) match"
 
 #: src/interfaz/buscador.rs
-msgid "Elija uno o mas temas de la lista de resultados."
+msgid "Elija uno o más temas de la lista de resultados."
 msgstr "Choose one or more songs from the results."
 
 #: src/interfaz/buscador.rs
@@ -2454,7 +2514,7 @@ msgid "{ya_estaban} ya estaban"
 msgstr "{ya_estaban} were already there"
 
 #: src/interfaz/buscador.rs
-msgid "{} sin archivo (ver el mantenimiento del catalogo)"
+msgid "{} sin archivo (ver el mantenimiento del catálogo)"
 msgstr "{} without a file (see catalog maintenance)"
 
 #: src/interfaz/caratula.rs
@@ -2494,19 +2554,31 @@ msgid "{} sin una carátula confiable en internet"
 msgstr "{} without a reliable cover on the internet"
 
 #: src/interfaz/caratula.rs
-msgid "{} sin artista, sin archivo o que no son musica"
+msgid "{} sin artista, sin archivo o que no son música"
 msgstr "{} without an artist, without a file or not music"
 
 #: src/interfaz/caratula.rs
-msgid "{} sin respuesta (sin conexion)"
+msgid "{} sin respuesta (sin conexión)"
 msgstr "{} with no answer (no connection)"
 
 #: src/interfaz/caratula.rs
 msgid "Carátulas de {total} tema(s): {}"
 msgstr "Cover art of {total} song(s): {}"
 
+#: src/interfaz/dialogos.rs
+msgid "Aceptar"
+msgstr "OK"
+
+#: src/interfaz/dialogos.rs
+msgid "Sí"
+msgstr "Yes"
+
+#: src/interfaz/dialogos.rs
+msgid "No"
+msgstr "No"
+
 #: src/interfaz/editor.rs
-msgid "- Se quitara el efecto fijado: {efecto}."
+msgid "- Se quitará el efecto fijado: {efecto}."
 msgstr "- The pinned effect will be removed: {efecto}."
 
 #: src/interfaz/editor.rs
@@ -2514,11 +2586,11 @@ msgid " Se quita la ventana actual ({} a {})."
 msgstr " The current window ({} to {}) is removed."
 
 #: src/interfaz/editor.rs
-msgid "- No estara disponible la ventana de overlay.{ventana}"
+msgid "- No estará disponible la ventana de overlay.{ventana}"
 msgstr "- The overlay window will not be available.{ventana}"
 
 #: src/interfaz/editor.rs
-msgid "- Tambien se quitan la intro y la outro: el tema suena sin mezcla."
+msgid "- También se quitan la intro y la outro: el tema suena sin mezcla."
 msgstr "- The intro and outro are removed too: the song plays without mixing."
 
 #: src/interfaz/editor.rs
@@ -2534,23 +2606,23 @@ msgid "Sugerida: {} a {} sobre la {} (confianza {:.0} %)."
 msgstr "Suggested: {} to {} over the {} (confidence {:.0} %)."
 
 #: src/interfaz/editor.rs
-msgid "Sin sugerencia: no se encontro un tramo instrumental claro de al menos 4 s."
+msgid "Sin sugerencia: no se encontró un tramo instrumental claro de al menos 4 s."
 msgstr "No suggestion: no clear instrumental passage of at least 4 s was found."
 
 #: src/interfaz/editor.rs
-msgid "El BPM debe ser un numero entre {BPM_MINIMO} y {BPM_MAXIMO}, o quedar vacio."
+msgid "El BPM debe ser un número entre {BPM_MINIMO} y {BPM_MAXIMO}, o quedar vacío."
 msgstr "The BPM must be a number between {BPM_MINIMO} and {BPM_MAXIMO}, or be left empty."
 
 #: src/interfaz.rs src/interfaz/editor.rs src/interfaz/hth.rs
-msgid "Posicion {} fuera de la lista (1 a {})."
+msgid "Posición {} fuera de la lista (1 a {})."
 msgstr "Position {} is outside the playlist (1 to {})."
 
 #: src/interfaz/editor.rs
-msgid "El boton {boton} no tiene un archivo asignado."
+msgid "El botón {boton} no tiene un archivo asignado."
 msgstr "Button {boton} has no file assigned."
 
 #: src/interfaz/editor.rs
-msgid "No existe el archivo del boton {boton}: {}"
+msgid "No existe el archivo del botón {boton}: {}"
 msgstr "The file of button {boton} does not exist: {}"
 
 #: src/interfaz/editor.rs
@@ -2586,11 +2658,11 @@ msgid "No se pudo leer la forma de onda: {error}"
 msgstr "Could not read the waveform: {error}"
 
 #: src/interfaz/editor.rs
-msgid "Automatico: empieza en {}, termina en {}, intro de {} s y outro de {} s. Guarde para aplicarlo."
+msgid "Automático: empieza en {}, termina en {}, intro de {} s y outro de {} s. Guarde para aplicarlo."
 msgstr "Automatic: starts at {}, ends at {}, {} s intro and {} s outro. Save to apply it."
 
 #: src/interfaz/editor.rs
-msgid "Ventana sugerida. Pruebela con \"Ventana con efecto\" y guarde."
+msgid "Ventana sugerida. Pruébela con \"Ventana con efecto\" y guarde."
 msgstr "Suggested window. Try it with \"Window with effect\" and save."
 
 #: src/interfaz/editor.rs
@@ -2598,7 +2670,7 @@ msgid "No hay sugerencia: sin ventana, los efectos suenan enseguida."
 msgstr "No suggestion: without a window, effects play right away."
 
 #: src/interfaz/editor.rs
-msgid "El tiempo supera la duracion de la pista ({texto})."
+msgid "El tiempo supera la duración de la pista ({texto})."
 msgstr "The time exceeds the track length ({texto})."
 
 #: src/interfaz/editor.rs
@@ -2606,11 +2678,11 @@ msgid "El fin del tema debe ser posterior a su inicio."
 msgstr "The song end must be after its start."
 
 #: src/interfaz/editor.rs
-msgid "El overlay debe terminar despues de empezar."
+msgid "El overlay debe terminar después de empezar."
 msgstr "The overlay must end after it starts."
 
 #: src/interfaz/editor.rs
-msgid "El anio debe ser un numero entre 1000 y 2999 (o quedar vacio)."
+msgid "El año debe ser un número entre 1000 y 2999 (o quedar vacío)."
 msgstr "The year must be a number between 1000 and 2999 (or be left empty)."
 
 #: src/interfaz/editor.rs
@@ -2626,7 +2698,7 @@ msgid "{}: sin intro, outro, ventana de overlay ni efecto fijado; solo cuentan e
 msgstr "{}: no intro, outro, overlay window or pinned effect; only the start and end count. Save to apply it."
 
 #: src/interfaz/editor.rs
-msgid "Todavia se esta calculando la forma de onda; pruebe en un momento."
+msgid "Todavía se está calculando la forma de onda; pruebe en un momento."
 msgstr "The waveform is still being calculated; try again in a moment."
 
 #: src/interfaz/editor.rs
@@ -2634,7 +2706,7 @@ msgid "BPM calculado: {} (estimado sobre todo el tema). Guarde para aplicarlo."
 msgstr "Calculated BPM: {} (estimated over the whole song). Save to apply it."
 
 #: src/interfaz/editor.rs
-msgid "No se encontro un ritmo claro en el tema; puede escribir el BPM a mano."
+msgid "No se encontró un ritmo claro en el tema; puede escribir el BPM a mano."
 msgstr "No clear beat was found in the song; you can type the BPM by hand."
 
 #: src/interfaz/editor.rs
@@ -2650,7 +2722,7 @@ msgid "Escriba o calcule un BPM primero."
 msgstr "Type or calculate a BPM first."
 
 #: src/interfaz/editor.rs
-msgid "El editor no esta abierto: al abrirlo aparece sobre la ventana principal."
+msgid "El editor no está abierto: al abrirlo aparece sobre la ventana principal."
 msgstr "The editor is not open: when opened it appears over the main window."
 
 #: src/interfaz/editor.rs
@@ -2658,11 +2730,11 @@ msgid "El editor se centro sobre la ventana principal."
 msgstr "The editor was centered over the main window."
 
 #: src/interfaz/editor.rs
-msgid "El editor se abrira siempre centrado sobre la ventana principal."
+msgid "El editor se abrirá siempre centrado sobre la ventana principal."
 msgstr "The editor will always open centered over the main window."
 
 #: src/interfaz/editor.rs
-msgid "El editor se abrira donde quedo la ultima vez (si esa pantalla esta conectada)."
+msgid "El editor se abrirá donde quedó la última vez (si esa pantalla está conectada)."
 msgstr "The editor will open where it was last time (if that screen is connected)."
 
 #: src/interfaz/editor.rs
@@ -2674,19 +2746,19 @@ msgid "Los botones muestran el icono y el texto (en ventanas angostas quedan sol
 msgstr "Buttons show the icon and the label (narrow windows show only the icons)."
 
 #: src/interfaz/editor.rs
-msgid "Salidas de audio actualizadas: {cantidad} distinta(s) de la de la musica."
+msgid "Salidas de audio actualizadas: {cantidad} distinta(s) de la de la música."
 msgstr "Audio outputs updated: {cantidad} different from the music one."
 
 #: src/interfaz/editor.rs
-msgid "La preescucha suena por {}, aun con la musica sonando."
+msgid "La preescucha suena por {}, aun con la música sonando."
 msgstr "The preview plays through {}, even with the music playing."
 
 #: src/interfaz/editor.rs
-msgid "La preescucha comparte la salida de la musica: se usa con la musica detenida."
+msgid "La preescucha comparte la salida de la música: se usa con la música detenida."
 msgstr "The preview shares the music output: use it with the music stopped."
 
 #: src/interfaz/editor.rs
-msgid "Detene o pausa la musica para preescuchar."
+msgid "Detenga o pause la música para preescuchar."
 msgstr "Stop or pause the music to preview."
 
 #: src/interfaz/editor.rs
@@ -2702,12 +2774,16 @@ msgid "No se pudo preescuchar: {motivo}"
 msgstr "Could not preview: {motivo}"
 
 #: src/interfaz/editor.rs
-msgid "Ultima prueba: {}"
+msgid "Última prueba: {}"
 msgstr "Last test: {}"
 
 #: src/interfaz/hth.rs
 msgid "Hora, temperatura y humedad"
 msgstr "Time, temperature and humidity"
+
+#: src/interfaz/hth.rs
+msgid "recién"
+msgstr "just now"
 
 #: src/interfaz/hth.rs
 msgid "hace {segundos} s"
@@ -2726,19 +2802,19 @@ msgid "hace {} h {} min"
 msgstr "{} h {} min ago"
 
 #: src/interfaz/hth.rs
-msgid "{localidad}: {} °C, humedad {} %\nUltima lectura {}"
+msgid "{localidad}: {} °C, humedad {} %\nÚltima lectura {}"
 msgstr "{localidad}: {} °C, humidity {} %\nLast reading {}"
 
 #: src/interfaz/hth.rs
-msgid " (sin conexion: reintentando)"
+msgid " (sin conexión: reintentando)"
 msgstr " (offline: retrying)"
 
 #: src/interfaz/hth.rs
-msgid "{localidad}: sin datos\nSin conexion; ultima lectura {}"
+msgid "{localidad}: sin datos\nSin conexión; última lectura {}"
 msgstr "{localidad}: no data\nOffline; last reading {}"
 
 #: src/interfaz/hth.rs
-msgid "{localidad}: sin datos\nSin conexion con el servicio del clima"
+msgid "{localidad}: sin datos\nSin conexión con el servicio del clima"
 msgstr "{localidad}: no data\nNo connection to the weather service"
 
 #: src/interfaz/hth.rs
@@ -2758,7 +2834,7 @@ msgid "{localidad}: sin datos del clima"
 msgstr "{localidad}: no weather data"
 
 #: src/interfaz/hth.rs
-msgid "En {} faltan {} locucion(es) de la hora, por ejemplo: {}. Se esperan las carpetas hora (00 a 23) y minutos (00 a 59), y opcionalmente temperatura y humedad."
+msgid "En {} faltan {} locución(es) de la hora, por ejemplo: {}. Se esperan las carpetas hora (00 a 23) y minutos (00 a 59), y opcionalmente temperatura y humedad."
 msgstr "In {} {} time voice clip(s) are missing, for example: {}. The folders hora (00 to 23) and minutos (00 to 59) are expected, and optionally temperatura and humedad."
 
 #: src/interfaz/hth.rs
@@ -2770,15 +2846,15 @@ msgid "Consultando el clima de {nombre}..."
 msgstr "Checking the weather for {nombre}..."
 
 #: src/interfaz/hth.rs
-msgid "Se inserto el anuncio de hora, temperatura y humedad con la base {} en la posicion {}: la voz se dice en su ventana de overlay"
+msgid "Se insertó el anuncio de hora, temperatura y humedad con la base {} en la posición {}: la voz se dice en su ventana de overlay"
 msgstr "The time, temperature and humidity announcement was inserted with bed {} at position {}: the voice is spoken in its overlay window"
 
 #: src/interfaz/hth.rs
-msgid "Se inserto el anuncio de hora, temperatura y humedad en la posicion {}"
+msgid "Se insertó el anuncio de hora, temperatura y humedad en la posición {}"
 msgstr "The time, temperature and humidity announcement was inserted at position {}"
 
 #: src/interfaz/hth.rs
-msgid "No se encontraron las locuciones del anuncio HTH: elija la carpeta con el boton de la carpeta, junto al boton HTH."
+msgid "No se encontraron las locuciones del anuncio HTH: elija la carpeta con el botón de la carpeta, junto al botón HTH."
 msgstr "The TTH announcement voice clips were not found: choose the folder with the folder button, next to the TTH button."
 
 #: src/interfaz/hth.rs
@@ -2790,11 +2866,11 @@ msgid "La base {} suena sin la voz del HTH: {error}"
 msgstr "Bed {} plays without the TTH voice: {error}"
 
 #: src/interfaz/hth.rs
-msgid "La posicion {} no es un anuncio de hora, temperatura y humedad."
+msgid "La posición {} no es un anuncio de hora, temperatura y humedad."
 msgstr "Position {} is not a time, temperature and humidity announcement."
 
 #: src/interfaz/hth.rs
-msgid "El anuncio HTH esta sonando: su base se puede cambiar cuando termine."
+msgid "El anuncio HTH está sonando: su base se puede cambiar cuando termine."
 msgstr "The TTH announcement is playing: its bed can be changed when it ends."
 
 #: src/interfaz/hth.rs
@@ -2802,15 +2878,15 @@ msgid "No existe la base {} (hay {})."
 msgstr "Bed {} does not exist (there are {})."
 
 #: src/interfaz/hth.rs
-msgid "El anuncio HTH ya tenia esa base."
+msgid "El anuncio HTH ya tenía esa base."
 msgstr "The TTH announcement already had that bed."
 
 #: src/interfaz/hth.rs
-msgid "El anuncio HTH de la posicion {} ahora usa la base {}"
+msgid "El anuncio HTH de la posición {} ahora usa la base {}"
 msgstr "The TTH announcement at position {} now uses bed {}"
 
 #: src/interfaz/hth.rs
-msgid "El anuncio HTH de la posicion {} quedo sin base: la voz sola, sin mezcla"
+msgid "El anuncio HTH de la posición {} quedó sin base: la voz sola, sin mezcla"
 msgstr "The TTH announcement at position {} has no bed now: voice only, without mixing"
 
 #: src/interfaz/hth.rs
@@ -2818,7 +2894,7 @@ msgid "Anuncio HTH: {resumen}"
 msgstr "TTH announcement: {resumen}"
 
 #: src/interfaz/hth.rs
-msgid "Se salteo el anuncio HTH: {error}"
+msgid "Se salteó el anuncio HTH: {error}"
 msgstr "The TTH announcement was skipped: {error}"
 
 #: src/interfaz/hth.rs
@@ -2826,7 +2902,7 @@ msgid "la base no tiene ventana de overlay: la voz arranca con la base"
 msgstr "the bed has no overlay window: the voice starts with the bed"
 
 #: src/interfaz/hth.rs
-msgid "la ventana de overlay dura {segundos:.1} s y la voz {voz:.1} s: la voz sigue despues de la ventana"
+msgid "la ventana de overlay dura {segundos:.1} s y la voz {voz:.1} s: la voz sigue después de la ventana"
 msgstr "the overlay window lasts {segundos:.1} s and the voice {voz:.1} s: the voice continues after the window"
 
 #: src/interfaz/hth.rs
@@ -2850,15 +2926,15 @@ msgid "No se pudo buscar: {error}"
 msgstr "Could not search: {error}"
 
 #: src/interfaz/localidad.rs
-msgid "No se encontro «{nombre}». Pruebe con otro nombre o sin abreviaturas."
+msgid "No se encontró «{nombre}». Pruebe con otro nombre o sin abreviaturas."
 msgstr "«{nombre}» was not found. Try another name or without abbreviations."
 
 #: src/interfaz/localidad.rs
-msgid "{} localidad(es) para «{nombre}»; elija la suya por la region."
+msgid "{} localidad(es) para «{nombre}»; elija la suya por la región."
 msgstr "{} location(s) for «{nombre}»; choose yours by its region."
 
 #: src/interfaz/localidad.rs
-msgid "{error}. Revise la conexion a internet."
+msgid "{error}. Revise la conexión a internet."
 msgstr "{error}. Check the internet connection."
 
 #: src/interfaz/localidad.rs
@@ -2874,7 +2950,7 @@ msgid "{cantidad} archivos con ese nombre: no se puede elegir uno"
 msgstr "{cantidad} files with that name: one cannot be chosen"
 
 #: src/interfaz/mantenimiento.rs
-msgid "No esta en la carpeta"
+msgid "No está en la carpeta"
 msgstr "Not in the folder"
 
 #: src/interfaz/mantenimiento.rs
@@ -2882,15 +2958,15 @@ msgid "Carpeta donde buscar los archivos movidos"
 msgstr "Folder to search for the moved files"
 
 #: src/interfaz/mantenimiento.rs
-msgid "Quitar del catalogo"
+msgid "Quitar del catálogo"
 msgstr "Remove from the catalog"
 
 #: src/interfaz/mantenimiento.rs
-msgid "Las {total} fichas del catalogo tienen su archivo."
+msgid "Las {total} fichas del catálogo tienen su archivo."
 msgstr "All {total} catalog records have their file."
 
 #: src/interfaz/mantenimiento.rs
-msgid "{perdidas} de {total} fichas del catalogo tienen un archivo que ya no existe"
+msgid "{perdidas} de {total} fichas del catálogo tienen un archivo que ya no existe"
 msgstr "{perdidas} of {total} catalog records have a file that no longer exists"
 
 #: src/interfaz/mantenimiento.rs
@@ -2906,11 +2982,11 @@ msgid "; {varios} con varios archivos del mismo nombre"
 msgstr "; {varios} with several files of the same name"
 
 #: src/interfaz/mantenimiento.rs
-msgid "Se reubicaron {fichas} ficha(s): {en_la_lista} pista(s) de la lista y {botones} boton(es) de efectos."
+msgid "Se reubicaron {fichas} ficha(s): {en_la_lista} pista(s) de la lista y {botones} botón(es) de efectos."
 msgstr "{fichas} record(s) were relocated: {en_la_lista} playlist track(s) and {botones} effect button(s)."
 
 #: src/interfaz/mantenimiento.rs
-msgid "Se quitaron {quitadas} ficha(s) del catalogo."
+msgid "Se quitaron {quitadas} ficha(s) del catálogo."
 msgstr "{quitadas} record(s) were removed from the catalog."
 
 #: src/interfaz/mantenimiento.rs
@@ -2929,12 +3005,24 @@ msgstr "Could not clear the waveform cache: {error}"
 msgid "Mezclar y BPM no cambian lo que queda dentro"
 msgstr "Shuffle and BPM do not change what lies inside"
 
+#: src/interfaz/marcadores.rs
+msgid "Inicio de tanda"
+msgstr "Break start"
+
+#: src/interfaz/marcadores.rs
+msgid "Fin de tanda"
+msgstr "Break end"
+
+#: src/interfaz/marcadores.rs
+msgid "Tanda de la pauta: no se guarda con la lista y se quita al salir del aire"
+msgstr "Scheduled break: not saved with the playlist and removed when leaving ON AIR"
+
 #: src/interfaz/marcadores.rs src/servicio/anuncio_hth.rs
 msgid "No se pudo crear {}: {error}"
 msgstr "Could not create {}: {error}"
 
 #: src/interfaz/marcadores.rs
-msgid "{} en la posicion {}: Mezclar y BPM no cambian lo que queda entre el inicio y el fin"
+msgid "{} en la posición {}: Mezclar y BPM no cambian lo que queda entre el inicio y el fin"
 msgstr "{} at position {}: Shuffle and BPM do not change what lies between the start and the end"
 
 #: src/interfaz/marcadores.rs
@@ -2942,8 +3030,12 @@ msgid "Indique un tramo de la lista: desde y hasta entre 1 y {tamano}, desde no 
 msgstr "Enter a range of the playlist: from and to between 1 and {tamano}, from not greater than to."
 
 #: src/interfaz/marcadores.rs
-msgid "Bloque fijo de {} pista(s), de la posicion {} a la {}: Mezclar y BPM no lo cambian"
+msgid "Bloque fijo de {} pista(s), de la posición {} a la {}: Mezclar y BPM no lo cambian"
 msgstr "Locked block of {} track(s), from position {} to {}: Shuffle and BPM do not change it"
+
+#: src/interfaz/marcadores.rs
+msgid "Tramo de la tanda fuera de la lista"
+msgstr "Break range outside the playlist"
 
 #: src/interfaz/marcadores.rs
 msgid "Seleccione las pistas que forman el bloque fijo."
@@ -2986,6 +3078,10 @@ msgid "Al aire los temas se mueven de a uno"
 msgstr "On air songs are moved one at a time"
 
 #: src/interfaz/modo.rs
+msgid "Al aire las tandas encoladas no se quitan: tienen que salir"
+msgstr "On air the queued breaks can't be removed: they have to air"
+
+#: src/interfaz/modo.rs
 msgid "Al aire no se cambia la localidad del HTH (de ella salen la hora y los horarios de la lista)"
 msgstr "On air the TTH locality can't be changed (it sets the clock and the playlist times)"
 
@@ -3001,8 +3097,12 @@ msgstr "ON AIR mode: no seeking, going back or skipping; Stop and Next mix with 
 msgid "Modo EDITOR: todos los comandos habilitados"
 msgstr "EDITOR mode: all commands enabled"
 
+#: src/interfaz/modo.rs
+msgid "Sigue en modo AL AIRE"
+msgstr "Still in ON AIR mode"
+
 #: src/interfaz/ordenes.rs
-msgid "No se pudo crear la ventana de ordenes: {error}"
+msgid "No se pudo crear la ventana de órdenes: {error}"
 msgstr "Could not create the orders window: {error}"
 
 #: src/interfaz/ordenes.rs
@@ -3018,11 +3118,11 @@ msgid "{en_su_bloque} aviso(s) se sumaron a su tanda ya encolada"
 msgstr "{en_su_bloque} spot(s) were added to their already queued break"
 
 #: src/interfaz/ordenes.rs
-msgid "{repuestos} aviso(s) de tandas que ya salieron se reponen en la proxima tanda posible"
+msgid "{repuestos} aviso(s) de tandas que ya salieron se reponen en la próxima tanda posible"
 msgstr "{repuestos} spot(s) from breaks that already aired will be made up in the next possible break"
 
 #: src/interfaz/ordenes.rs
-msgid "El {fecha} no hay avisos de ordenes para repartir."
+msgid "El {fecha} no hay avisos de órdenes para repartir."
 msgstr "On {fecha} there are no order spots to place."
 
 #: src/interfaz/ordenes.rs
@@ -3034,7 +3134,7 @@ msgid "SIN UBICAR {} {}: {}"
 msgstr "NOT PLACED {} {}: {}"
 
 #: src/interfaz/ordenes.rs
-msgid "El anunciante «{}» esta inactivo: activelo en Anunciantes para cargarle ordenes."
+msgid "El anunciante «{}» está inactivo: actívelo en Anunciantes para cargarle órdenes."
 msgstr "Advertiser «{}» is inactive: activate it in Advertisers to add orders."
 
 #: src/interfaz/ordenes.rs
@@ -3042,11 +3142,11 @@ msgid "{}: no existe"
 msgstr "{}: does not exist"
 
 #: src/interfaz/ordenes.rs
-msgid "La orden no se cargo. {}."
+msgid "La orden no se cargó. {}."
 msgstr "The order was not saved. {}."
 
 #: src/interfaz/ordenes.rs
-msgid "La orden no se cargo: no hay tandas llamadas {}."
+msgid "La orden no se cargó: no hay tandas llamadas {}."
 msgstr "The order was not saved: there are no breaks called {}."
 
 #: src/interfaz/ordenes.rs
@@ -3058,7 +3158,7 @@ msgid "Orden cargada: {resumen}"
 msgstr "Order saved: {resumen}"
 
 #: src/interfaz/ordenes.rs
-msgid ". Atencion: «{anunciante}» no tiene ficha de anunciante; carguela en Archivo › Anunciantes (razon social, CUIT, contacto)."
+msgid ". Atención: «{anunciante}» no tiene ficha de anunciante; cárguela en Archivo › Anunciantes (razón social, CUIT, contacto)."
 msgstr ". Note: «{anunciante}» has no advertiser record; fill it in at File › Advertisers (company name, tax ID, contact)."
 
 #: src/interfaz/ordenes.rs
@@ -3082,31 +3182,31 @@ msgid "cualquier tanda"
 msgstr "any break"
 
 #: src/interfaz/ordenes.rs
-msgid "«{}» de {}{}: {}; {} aviso(s) en rotacion, en {tandas}; prioridad {} | hoy: {hoy}"
+msgid "«{}» de {}{}: {}; {} aviso(s) en rotación, en {tandas}; prioridad {} | hoy: {hoy}"
 msgstr "«{}» by {}{}: {}; {} spot(s) in rotation, in {tandas}; priority {} | today: {hoy}"
 
 #: src/interfaz/ordenes.rs
-msgid "No hay ordenes de publicidad."
+msgid "No hay órdenes de publicidad."
 msgstr "There are no advertising orders."
 
 #: src/interfaz/ordenes.rs
-msgid "No hay ordenes del anunciante «{anunciante}»."
+msgid "No hay órdenes del anunciante «{anunciante}»."
 msgstr "There are no orders from advertiser «{anunciante}»."
 
 #: src/interfaz/ordenes.rs
-msgid "Certificado de emision de {} del {desde} al {hasta}:\n"
+msgid "Certificado de emisión de {} del {desde} al {hasta}:\n"
 msgstr "Airing certificate for {} from {desde} to {hasta}:\n"
 
 #: src/interfaz/ordenes.rs
-msgid "Certificado de emision;{};del {desde} al {hasta}"
+msgid "Certificado de emisión;{};del {desde} al {hasta}"
 msgstr "Airing certificate;{};from {desde} to {hasta}"
 
 #: src/interfaz/ordenes.rs
-msgid "Razon social;{};CUIT;{}"
+msgid "Razón social;{};CUIT;{}"
 msgstr "Company name;{};Tax ID;{}"
 
 #: src/interfaz/ordenes.rs
-msgid "(sin ficha de anunciante: faltan razon social y CUIT)\n"
+msgid "(sin ficha de anunciante: faltan razón social y CUIT)\n"
 msgstr "(no advertiser record: company name and tax ID missing)\n"
 
 #: src/interfaz/ordenes.rs
@@ -3138,7 +3238,7 @@ msgid "Orden «{nombre}» {}"
 msgstr "Order «{nombre}» {}"
 
 #: src/interfaz/ordenes.rs
-msgid "Sin ficha de anunciante: use Ficha... para cargar razon social, CUIT y contacto"
+msgid "Sin ficha de anunciante: use Ficha... para cargar razón social, CUIT y contacto"
 msgstr "No advertiser record: use Record... to fill in the company name, tax ID and contact"
 
 #: src/interfaz/ordenes.rs
@@ -3158,7 +3258,7 @@ msgid "No se pudo crear la ventana de la pauta: {error}"
 msgstr "Could not create the schedule window: {error}"
 
 #: src/interfaz/pauta.rs
-msgid "¿Quitar la tanda «{nombre}» de la programacion?\n\nLo que ya se encolo en la lista queda."
+msgid "¿Quitar la tanda «{nombre}» de la programación?\n\nLo que ya se encoló en la lista queda."
 msgstr "Remove the break «{nombre}» from the schedule?\n\nWhat was already queued in the playlist stays."
 
 #: src/interfaz/pauta.rs
@@ -3166,7 +3266,7 @@ msgid "{} (en {})"
 msgstr "{} (in {})"
 
 #: src/interfaz/pauta.rs
-msgid "sin proximas"
+msgid "sin próximas"
 msgstr "none upcoming"
 
 #: src/interfaz/pauta.rs
@@ -3214,27 +3314,27 @@ msgid "{} (no conectada)"
 msgstr "{} (not connected)"
 
 #: src/interfaz/salida_de_preescucha.rs
-msgid "{} (es la de la musica)"
+msgid "{} (es la de la música)"
 msgstr "{} (it is the music one)"
 
 #: src/interfaz/salida_de_preescucha.rs
-msgid "La salida {nombre} no esta conectada: la preescucha usa la de la musica."
+msgid "La salida {nombre} no está conectada: la preescucha usa la de la música."
 msgstr "Output {nombre} is not connected: the preview uses the music one."
 
 #: src/interfaz/salida_de_preescucha.rs
-msgid "{nombre} es la salida de la musica: la preescucha la comparte, con la musica detenida."
+msgid "{nombre} es la salida de la música: la preescucha la comparte, con la música detenida."
 msgstr "{nombre} is the music output: the preview shares it, with the music stopped."
 
 #: src/interfaz/salida_de_preescucha.rs
-msgid "No se pudo abrir la salida {nombre} ({error}): la preescucha usa la de la musica."
+msgid "No se pudo abrir la salida {nombre} ({error}): la preescucha usa la de la música."
 msgstr "Could not open output {nombre} ({error}): the preview uses the music one."
 
 #: src/interfaz/salida_de_preescucha.rs
-msgid "Se desconecto la salida {}: la preescucha vuelve a la de la musica."
+msgid "Se desconectó la salida {}: la preescucha vuelve a la de la música."
 msgstr "Output {} was disconnected: the preview goes back to the music one."
 
 #: src/interfaz/salida_de_preescucha.rs
-msgid "{} paso a ser la salida de la musica: la preescucha la comparte, con la musica detenida."
+msgid "{} pasó a ser la salida de la música: la preescucha la comparte, con la música detenida."
 msgstr "{} became the music output: the preview shares it, with the music stopped."
 
 #: src/interfaz/tandas.rs
@@ -3254,11 +3354,11 @@ msgid "la de las {}"
 msgstr "the one at {}"
 
 #: src/interfaz/tandas.rs
-msgid "{cantidad}, la ultima a las {}"
+msgid "{cantidad}, la última a las {}"
 msgstr "{cantidad}, the last one at {}"
 
 #: src/interfaz/tandas.rs
-msgid "Tanda «{nombre}»: no salio {cuales} (no sonaba nada en su horario)"
+msgid "Tanda «{nombre}»: no salió {cuales} (no sonaba nada en su horario)"
 msgstr "Break «{nombre}»: {cuales} did not air (nothing was playing at its time)"
 
 #: src/interfaz/tandas.rs
@@ -3270,24 +3370,44 @@ msgid "corta lo que suena a las {} con fundido de {} s"
 msgstr "cuts what is playing at {} with a {} s fade"
 
 #: src/interfaz/tandas.rs
-msgid "Tanda «{}»: no salio la de las {} (no sonaba nada en su horario)"
+msgid "Tanda «{}»: no salió la de las {} (no sonaba nada en su horario)"
 msgstr "Break «{}»: the one at {} did not air (nothing was playing at its time)"
 
 #: src/interfaz/tandas.rs
-msgid "Tanda «{}» de las {hora}: no salio, no se encontro ninguno de sus {total} archivo(s)"
+msgid "Tanda «{}» de las {hora}: no salió, no se encontró ninguno de sus {total} archivo(s)"
 msgstr "Break «{}» at {hora}: it did not air, none of its {total} file(s) was found"
 
 #: src/interfaz/tandas.rs
-msgid "Tanda «{}» de las {hora} encolada: {cantidad} aviso(s) a partir de la posicion {}; {entra}"
+msgid "Tanda «{}» de las {hora} encolada: {cantidad} aviso(s) a partir de la posición {}; {entra}"
 msgstr "Break «{}» at {hora} queued: {cantidad} spot(s) from position {}; {entra}"
 
 #: src/interfaz/tandas.rs
-msgid " ({} de ordenes)"
+msgid " ({} de órdenes)"
 msgstr " ({} from orders)"
 
 #: src/interfaz/tandas.rs
 msgid "; faltan {} archivo(s)"
 msgstr "; {} file(s) missing"
+
+#: src/interfaz.rs src/interfaz/tandas.rs
+msgid "No hay tandas encoladas en la lista"
+msgstr "There are no queued breaks in the playlist"
+
+#: src/interfaz/tandas.rs
+msgid "Se quitaron {} tanda(s) encolada(s) de la lista ({avisos} aviso(s))"
+msgstr "{} queued break(s) removed from the playlist ({avisos} spot(s))"
+
+#: src/interfaz/tandas.rs
+msgid "; {repuestos} aviso(s) de órdenes se reponen en la próxima tanda al aire"
+msgstr "; {repuestos} order spot(s) are made up in the next break on air"
+
+#: src/interfaz/tandas.rs
+msgid "Tandas automáticas solo al aire: en modo EDITOR la pauta no encola tandas y al salir del aire se quitan las que no sonaron"
+msgstr "Automatic breaks on air only: in EDITOR mode the schedule queues no breaks, and the ones that didn't air are removed when leaving ON AIR"
+
+#: src/interfaz/tandas.rs
+msgid "Tandas automáticas siempre: la pauta encola las tandas también en modo EDITOR"
+msgstr "Automatic breaks always: the schedule also queues breaks in EDITOR mode"
 
 #: src/interfaz/tandas.rs
 msgid "Tanda «{}» de las {}: fundido de {} s y entra a hora exacta"
@@ -3322,15 +3442,15 @@ msgid "Tanda «{}» {}: corta en {}"
 msgstr "Break «{}» {}: cuts in {}"
 
 #: src/interfaz/tandas.rs
-msgid "Proxima tanda: «{nombre}» {}{exacta}"
+msgid "Próxima tanda: «{nombre}» {}{exacta}"
 msgstr "Next break: «{nombre}» {}{exacta}"
 
 #: src/interfaz/tandas.rs
-msgid "Proxima tanda: «{nombre}» {}{exacta} (en {})"
+msgid "Próxima tanda: «{nombre}» {}{exacta} (en {})"
 msgstr "Next break: «{nombre}» {}{exacta} (in {})"
 
 #: src/interfaz/tandas.rs
-msgid "{nombre}: no tiene tipo; asignele Comercial, Publicidad o Anuncio"
+msgid "{nombre}: no tiene tipo; asígnele Comercial, Publicidad o Anuncio"
 msgstr "{nombre}: it has no type; assign Commercial, Advertising or Announcement"
 
 #: src/interfaz/tandas.rs
@@ -3342,7 +3462,7 @@ msgid "{nombre}: es de tipo {}; en una tanda van Comercial, Publicidad, Anuncio,
 msgstr "{nombre}: its type is {}; a break takes Commercial, Advertising, Announcement, Podcast or Dry voice"
 
 #: src/interfaz/tandas.rs
-msgid "La tanda no se programo. {}."
+msgid "La tanda no se programó. {}."
 msgstr "The break was not scheduled. {}."
 
 #: src/interfaz/tandas.rs
@@ -3354,11 +3474,11 @@ msgid "Tanda programada: {resumen}"
 msgstr "Break scheduled: {resumen}"
 
 #: src/interfaz/tandas.rs
-msgid "Tanda «{}» quitada de la programacion (lo ya encolado queda en la lista)"
+msgid "Tanda «{}» quitada de la programación (lo ya encolado queda en la lista)"
 msgstr "Break «{}» removed from the schedule (what was already queued stays in the playlist)"
 
 #: src/interfaz/tandas.rs
-msgid "«{}»{}: {}; {}, entra hasta {} antes o {} despues; prioridad {} | {} aviso(s), {}"
+msgid "«{}»{}: {}; {}, entra hasta {} antes o {} después; prioridad {} | {} aviso(s), {}"
 msgstr "«{}»{}: {}; {}, goes in up to {} before or {} after; priority {} | {} spot(s), {}"
 
 #: src/interfaz/tandas.rs
@@ -3366,15 +3486,15 @@ msgid " ({faltan} SIN ARCHIVO)"
 msgstr " ({faltan} WITHOUT A FILE)"
 
 #: src/interfaz/tandas.rs
-msgid " | proxima: {}"
+msgid " | próxima: {}"
 msgstr " | next: {}"
 
 #: src/interfaz/tandas.rs
-msgid " | sin proximas salidas"
+msgid " | sin próximas salidas"
 msgstr " | no upcoming airings"
 
 #: src/interfaz/tandas.rs
-msgid " | ultima atendida: {}"
+msgid " | última atendida: {}"
 msgstr " | last handled: {}"
 
 #: src/interfaz/tandas.rs
@@ -3406,7 +3526,7 @@ msgid " | orden {}"
 msgstr " | order {}"
 
 #: src/interfaz/tandas.rs
-msgid "(se detallan las ultimas {EMISIONES_A_DETALLAR})\n"
+msgid "(se detallan las últimas {EMISIONES_A_DETALLAR})\n"
 msgstr "(the last {EMISIONES_A_DETALLAR} are detailed)\n"
 
 #: src/interfaz/ubicacion.rs
@@ -3426,7 +3546,7 @@ msgid "No se pudo crear el editor de pistas: {error}"
 msgstr "Could not create the track editor: {error}"
 
 #: src/interfaz.rs
-msgid "No se pudo crear la ventana de mantenimiento del catalogo: {error}"
+msgid "No se pudo crear la ventana de mantenimiento del catálogo: {error}"
 msgstr "Could not create the catalog maintenance window: {error}"
 
 #: src/interfaz.rs
@@ -3438,32 +3558,20 @@ msgid "Idioma de la interfaz: {}"
 msgstr "Interface language: {}"
 
 #: src/interfaz.rs
-msgid "Error de la aplicacion"
+msgid "Error de la aplicación"
 msgstr "Application error"
 
 #: src/interfaz.rs
-msgid "Ocurrio un problema inesperado\n\n{mensaje}"
+msgid "Ocurrió un problema inesperado\n\n{mensaje}"
 msgstr "An unexpected problem occurred\n\n{mensaje}"
 
 #: src/interfaz.rs
-msgid "La interfaz no esta disponible: {error}"
+msgid "La interfaz no está disponible: {error}"
 msgstr "The interface is not available: {error}"
 
 #: src/interfaz.rs
-msgid "La interfaz no respondio a tiempo"
+msgid "La interfaz no respondió a tiempo"
 msgstr "The interface did not respond in time"
-
-#: src/interfaz.rs
-msgid "Salir de MCP Raptor Player"
-msgstr "Exit MCP Raptor Player"
-
-#: src/interfaz.rs
-msgid "Hay musica sonando. ¿Desea salir del programa?"
-msgstr "Music is playing. Do you want to exit the program?"
-
-#: src/interfaz.rs
-msgid "No se pudo crear la ventana Acerca de: {error}"
-msgstr "Could not create the About window: {error}"
 
 #: src/interfaz.rs
 msgid "Sacar del bloque fijo"
@@ -3472,6 +3580,18 @@ msgstr "Take out of the locked block"
 #: src/interfaz.rs
 msgid "Encolar cancelado: el tema sigue en su bloque fijo"
 msgstr "Queue canceled: the song stays in its locked block"
+
+#: src/interfaz.rs
+msgid "Salir de MCP Raptor Player"
+msgstr "Exit MCP Raptor Player"
+
+#: src/interfaz.rs
+msgid "Hay música sonando. ¿Desea salir del programa?"
+msgstr "Music is playing. Do you want to exit the program?"
+
+#: src/interfaz.rs
+msgid "No se pudo crear la ventana Acerca de: {error}"
+msgstr "Could not create the About window: {error}"
 
 #: src/interfaz.rs
 msgid "Audio ({})"
@@ -3486,7 +3606,7 @@ msgid "Seleccione una pista para quitarla"
 msgstr "Select a track to remove it"
 
 #: src/interfaz.rs
-msgid "No se encontro {MANUAL}. Copielo junto al programa. Se busco en:\n{}"
+msgid "No se encontró {MANUAL}. Cópielo junto al programa. Se buscó en:\n{}"
 msgstr "{MANUAL} was not found. Copy it next to the program. It was looked for in:\n{}"
 
 #: src/interfaz.rs
@@ -3502,7 +3622,7 @@ msgid "La hoja {} tiene {asignados} efecto(s) asignado(s). ¿Quitarla? Los archi
 msgstr "Page {} has {asignados} effect(s) assigned. Remove it? The files are not deleted."
 
 #: src/interfaz.rs
-msgid "Archivo de sonido para el boton {indice}"
+msgid "Archivo de sonido para el botón {indice}"
 msgstr "Sound file for button {indice}"
 
 #: src/interfaz.rs
@@ -3510,7 +3630,7 @@ msgid "Efecto repetido"
 msgstr "Repeated effect"
 
 #: src/interfaz.rs
-msgid "{motivo}\nCada efecto puede estar en un solo boton de la hoja."
+msgid "{motivo}\nCada efecto puede estar en un solo botón de la hoja."
 msgstr "{motivo}\nEach effect can be on only one button of the page."
 
 #: src/interfaz.rs
@@ -3542,20 +3662,8 @@ msgid "La lista actual tiene cambios sin guardar. ¿Guardarla antes de cargar ot
 msgstr "The current playlist has unsaved changes. Save it before opening another one?"
 
 #: src/interfaz.rs
-msgid "Reproduccion detenida"
-msgstr "Playback stopped"
-
-#: src/interfaz.rs
-msgid "La reproducción se detuvo en modo AL AIRE. ¿Salir del modo AL AIRE y pasar a modo EDITOR?\n\nSí: todos los comandos quedan habilitados.\nNo: sigue AL AIRE para cuando se vuelva a reproducir."
-msgstr "Playback stopped in ON AIR mode. Leave ON AIR mode and switch to EDITOR mode?\n\nYes: all commands are enabled.\nNo: it stays ON AIR for when playback starts again."
-
-#: src/interfaz.rs
-msgid "¿Salir del modo AL AIRE y pasar a modo EDITOR?\n\nSí: todos los comandos quedan habilitados.\nNo: sigue AL AIRE."
-msgstr "Leave ON AIR mode and switch to EDITOR mode?\n\nYes: all commands are enabled.\nNo: it stays ON AIR."
-
-#: src/interfaz.rs
-msgid "Sigue en modo AL AIRE"
-msgstr "Still in ON AIR mode"
+msgid "¿Quitar de la lista {tandas} tanda(s) encolada(s) ({avisos} aviso(s))?\n\nLa que está sonando queda. Los avisos de órdenes que no sonaron se reponen en la próxima tanda al aire."
+msgstr "Remove {tandas} queued break(s) ({avisos} spot(s)) from the playlist?\n\nThe one playing stays. Order spots that didn't air are made up in the next break on air."
 
 #: src/interfaz.rs
 msgid "Limpiar la lista"
@@ -3570,7 +3678,7 @@ msgid "¿Quitar {} pistas de la lista? Los archivos y sus datos guardados no se 
 msgstr "Remove {} tracks from the playlist? The files and their saved data are not deleted."
 
 #: src/interfaz.rs
-msgid "Se quitaron {} pista(s); la que suena quedo en la lista ({} pista(s))"
+msgid "Se quitaron {} pista(s); la que suena quedó en la lista ({} pista(s))"
 msgstr "{} track(s) were removed; the playing one stayed in the playlist ({} track(s))"
 
 #: src/interfaz.rs
@@ -3590,7 +3698,7 @@ msgid "{cantidad} tema(s) repetido(s), {} quitado(s)"
 msgstr "{cantidad} repeated song(s), {} removed"
 
 #: src/interfaz.rs
-msgid " (revision cancelada)"
+msgid " (revisión cancelada)"
 msgstr " (check canceled)"
 
 #: src/interfaz.rs
@@ -3634,7 +3742,7 @@ msgid "No se encontraron archivos de audio en {} ni en sus {subcarpetas} subcarp
 msgstr "No audio files were found in {} or in its {subcarpetas} subfolder(s).{ilegibles}"
 
 #: src/interfaz.rs
-msgid "No se agrego la carpeta"
+msgid "No se agregó la carpeta"
 msgstr "The folder was not added"
 
 #: src/interfaz.rs
@@ -3698,11 +3806,11 @@ msgid "Domingo"
 msgstr "Sunday"
 
 #: src/interfaz.rs
-msgid "El aviso de la orden «{orden}» salio cortado: se repone en la proxima tanda posible"
+msgid "El aviso de la orden «{orden}» salió cortado: se repone en la próxima tanda posible"
 msgstr "The spot of order «{orden}» aired cut: it is replaced in the next possible break"
 
 #: src/interfaz.rs
-msgid "Se recupero la lista anterior{nombre}: {} pista(s)"
+msgid "Se recuperó la lista anterior{nombre}: {} pista(s)"
 msgstr "The previous playlist{nombre} was restored: {} track(s)"
 
 #: src/interfaz.rs
@@ -3718,7 +3826,7 @@ msgid "Lista guardada en {}"
 msgstr "Playlist saved in {}"
 
 #: src/interfaz.rs
-msgid "No hay una pista en reproduccion"
+msgid "No hay una pista en reproducción"
 msgstr "No track is playing"
 
 #: src/interfaz.rs
@@ -3734,11 +3842,11 @@ msgid "No existe la hoja {} (hay {})."
 msgstr "Page {} does not exist (there are {})."
 
 #: src/interfaz.rs
-msgid "Se agrego la hoja de efectos {}."
+msgid "Se agregó la hoja de efectos {}."
 msgstr "Effects page {} was added."
 
 #: src/interfaz.rs
-msgid "Se quito la hoja {}; quedan {}."
+msgid "Se quitó la hoja {}; quedan {}."
 msgstr "Page {} was removed; {} left."
 
 #: src/interfaz.rs
@@ -3754,7 +3862,7 @@ msgid "  ·  Restante {}"
 msgstr "  ·  Remaining {}"
 
 #: src/interfaz.rs
-msgid "  (+{sin_duracion} sin duracion)"
+msgid "  (+{sin_duracion} sin duración)"
 msgstr "  (+{sin_duracion} without length)"
 
 #: src/interfaz.rs
@@ -3766,15 +3874,15 @@ msgid "nunca"
 msgstr "never"
 
 #: src/interfaz.rs
-msgid "Seleccione una o mas pistas para moverlas"
+msgid "Seleccione una o más pistas para moverlas"
 msgstr "Select one or more tracks to move them"
 
 #: src/interfaz.rs
-msgid "Ya esta al final de la lista"
+msgid "Ya está al final de la lista"
 msgstr "It is already at the end of the playlist"
 
 #: src/interfaz.rs
-msgid "Ya esta al principio de la lista"
+msgid "Ya está al principio de la lista"
 msgstr "It is already at the start of the playlist"
 
 #: src/interfaz.rs
@@ -3786,7 +3894,7 @@ msgid "{} pistas movidas {}"
 msgstr "{} tracks moved {}"
 
 #: src/interfaz.rs
-msgid "Posicion fuera de la lista (1 a {})."
+msgid "Posición fuera de la lista (1 a {})."
 msgstr "Position outside the playlist (1 to {})."
 
 #: src/interfaz.rs
@@ -3806,7 +3914,7 @@ msgid "mezclada con el final de la actual"
 msgstr "mixed with the end of the current one"
 
 #: src/interfaz.rs
-msgid "a continuacion"
+msgid "a continuación"
 msgstr "right after"
 
 #: src/interfaz.rs
@@ -3818,7 +3926,7 @@ msgid "{nombre} encolada (antes # {}): suena {como}"
 msgstr "{nombre} queued (was # {}): it plays {como}"
 
 #: src/interfaz.rs
-msgid "Posicion fuera de la lista (1 a {tamano})."
+msgid "Posición fuera de la lista (1 a {tamano})."
 msgstr "Position outside the playlist (1 to {tamano})."
 
 #: src/interfaz.rs
@@ -3862,11 +3970,11 @@ msgid " ({sin_tempo} sin tempo, al final)"
 msgstr " ({sin_tempo} without tempo, at the end)"
 
 #: src/interfaz.rs
-msgid "Se salteo {} porque el archivo no existe (Validar ofrece quitarlo de la lista)"
+msgid "Se salteó {} porque el archivo no existe (Validar ofrece quitarlo de la lista)"
 msgstr "{} was skipped because the file does not exist (Validate offers to remove it from the playlist)"
 
 #: src/interfaz.rs
-msgid "Crossfade inteligente: saltea silencios, adapta la duracion, usa curvas de potencia y alinea los golpes"
+msgid "Crossfade inteligente: saltea silencios, adapta la duración, usa curvas de potencia y alinea los golpes"
 msgstr "Smart crossfade: skips silences, adapts the length, uses power curves and aligns the beats"
 
 #: src/interfaz.rs
@@ -3882,7 +3990,7 @@ msgid "Nivelar volumen desactivado"
 msgstr "Level volume off"
 
 #: src/interfaz.rs
-msgid "Objetivo de nivelacion: {} LUFS (active Nivelar volumen para aplicarlo)"
+msgid "Objetivo de nivelación: {} LUFS (active Nivelar volumen para aplicarlo)"
 msgstr "Leveling target: {} LUFS (turn on Level volume to apply it)"
 
 #: src/interfaz.rs
@@ -3918,11 +4026,11 @@ msgid "El anuncio de hora, temperatura y humedad se arma solo al salir al aire: 
 msgstr "The time, temperature and humidity announcement is built when it goes on air: it has no data or points to edit."
 
 #: src/interfaz.rs
-msgid "{} esta en la lista y el tipo Efecto es solo para la botonera: quitelo de la lista antes de darle ese tipo."
+msgid "{} está en la lista y el tipo Efecto es solo para la botonera: quítelo de la lista antes de darle ese tipo."
 msgstr "{} is in the playlist and the Effect type is only for the effects panel: remove it from the playlist before giving it that type."
 
 #: src/interfaz.rs
-msgid "duracion desconocida"
+msgid "duración desconocida"
 msgstr "unknown length"
 
 #: src/interfaz.rs
@@ -3930,11 +4038,11 @@ msgid "Ya estaba"
 msgstr "Already there"
 
 #: src/interfaz.rs
-msgid "Recien agregada"
+msgid "Recién agregada"
 msgstr "Just added"
 
 #: src/interfaz.rs
-msgid "¿Quitar de la lista la pista recien agregada?"
+msgid "¿Quitar de la lista la pista recién agregada?"
 msgstr "Remove the just added track from the playlist?"
 
 #: src/interfaz.rs
@@ -3950,7 +4058,7 @@ msgid "¿Quitar de la lista la pista repetida?"
 msgstr "Remove the repeated track from the playlist?"
 
 #: src/interfaz.rs
-msgid "\"{titulo}\"{artista} esta mas de una vez en la lista.\n\n{rotulo_conservar}: {conservar}\n{rotulo_quitar}: {quitar}\n\n{pregunta}\n(Cancelar termina la revision.)"
+msgid "\"{titulo}\"{artista} está más de una vez en la lista.\n\n{rotulo_conservar}: {conservar}\n{rotulo_quitar}: {quitar}\n\n{pregunta}\n(Cancelar termina la revisión.)"
 msgstr "\"{titulo}\"{artista} is in the playlist more than once.\n\n{rotulo_conservar}: {conservar}\n{rotulo_quitar}: {quitar}\n\n{pregunta}\n(Cancel ends the check.)"
 
 #: src/interfaz.rs
@@ -3958,11 +4066,11 @@ msgid "{} es de tipo Efecto: solo puede estar en la botonera"
 msgstr "{} is of type Effect: it can only be in the effects panel"
 
 #: src/interfaz.rs
-msgid "{} ya esta en la lista"
+msgid "{} ya está en la lista"
 msgstr "{} is already in the playlist"
 
 #: src/interfaz.rs
-msgid "La pista que suena no se quita: detengala o pase a otra antes"
+msgid "La pista que suena no se quita: deténgala o pase a otra antes"
 msgstr "The playing track is not removed: stop it or move to another one first"
 
 #: src/interfaz.rs
@@ -4002,7 +4110,7 @@ msgid "Estado: {estado}\n"
 msgstr "Status: {estado}\n"
 
 #: src/interfaz.rs
-msgid "Ultima pista: {} (detenida)\n"
+msgid "Última pista: {} (detenida)\n"
 msgstr "Last track: {} (stopped)\n"
 
 #: src/interfaz.rs
@@ -4014,7 +4122,7 @@ msgid "Pista actual: ninguna\n"
 msgstr "Current track: none\n"
 
 #: src/interfaz.rs
-msgid "Mezcla en curso: si\n"
+msgid "Mezcla en curso: sí\n"
 msgstr "Mix in progress: yes\n"
 
 #: src/interfaz.rs
@@ -4022,15 +4130,15 @@ msgid "Mezcla en curso: {detalle}\n"
 msgstr "Mix in progress: {detalle}\n"
 
 #: src/interfaz.rs
-msgid "Proxima con Siguiente (selector): {}\n"
+msgid "Próxima con Siguiente (selector): {}\n"
 msgstr "Next with Next (selector): {}\n"
 
 #: src/interfaz.rs
-msgid "Proxima con Siguiente: {natural}\n"
+msgid "Próxima con Siguiente: {natural}\n"
 msgstr "Next with Next: {natural}\n"
 
 #: src/interfaz.rs
-msgid "Duracion total de la lista: {} | Restante: {}{}\n"
+msgid "Duración total de la lista: {} | Restante: {}{}\n"
 msgstr "Total playlist length: {} | Remaining: {}{}\n"
 
 #: src/interfaz.rs
@@ -4050,11 +4158,11 @@ msgid " | Analizando {pendientes} tema(s)"
 msgstr " | Analyzing {pendientes} song(s)"
 
 #: src/interfaz.rs
-msgid "Botonera visible: {} | Modo libre: {} | Volumen de los efectos: {:+.1} dB | Bajar la musica durante el efecto: {} | Ajuste inteligente: {} | Musica al {} % (sin ajuste inteligente) | Atenua en: {:.2} s | Recuperacion: {:.1} s\n"
+msgid "Botonera visible: {} | Modo libre: {} | Volumen de los efectos: {:+.1} dB | Bajar la música durante el efecto: {} | Ajuste inteligente: {} | Música al {} % (sin ajuste inteligente) | Atenúa en: {:.2} s | Recuperación: {:.1} s\n"
 msgstr "Effects panel visible: {} | Free mode: {} | Effects volume: {:+.1} dB | Duck the music during the effect: {} | Smart adjustment: {} | Music at {} % (without smart adjustment) | Ducks in: {:.2} s | Recovery: {:.1} s\n"
 
 #: src/interfaz.rs
-msgid "Ultimo efecto: {}\n"
+msgid "Último efecto: {}\n"
 msgstr "Last effect: {}\n"
 
 #: src/interfaz.rs
@@ -4086,15 +4194,15 @@ msgid "Los anuncios y bases HTH no se descatalogan: use Quitar de la lista."
 msgstr "TTH announcements and beds are not removed from the catalog: use Remove from the playlist."
 
 #: src/interfaz.rs
-msgid "{nombre} descatalogada: se quito de la lista y se borraron sus datos"
+msgid "{nombre} descatalogada: se quitó de la lista y se borraron sus datos"
 msgstr "{nombre} removed from the catalog: it was removed from the playlist and its data deleted"
 
 #: src/interfaz.rs
-msgid "{nombre} se quito de la lista (no tenia datos guardados)"
+msgid "{nombre} se quitó de la lista (no tenía datos guardados)"
 msgstr "{nombre} was removed from the playlist (it had no saved data)"
 
 #: src/interfaz.rs
-msgid "Lista vacia"
+msgid "Lista vacía"
 msgstr "Empty playlist"
 
 #: src/interfaz.rs
@@ -4106,7 +4214,7 @@ msgid "mezcla de {segundos} s"
 msgstr "{segundos} s mix"
 
 #: src/interfaz.rs
-msgid "Proxima con Siguiente: {} ({como})"
+msgid "Próxima con Siguiente: {} ({como})"
 msgstr "Next with Next: {} ({como})"
 
 #: src/interfaz.rs
@@ -4126,7 +4234,7 @@ msgid "No se puede pasar a {}: el archivo no existe"
 msgstr "Cannot move to {}: the file does not exist"
 
 #: src/interfaz.rs
-msgid "Fundido de salida de {} s y despues {} (tipo sin mezcla: sin mezcla)"
+msgid "Fundido de salida de {} s y después {} (tipo sin mezcla: sin mezcla)"
 msgstr "{} s fade-out and then {} (type without mixing: no mix)"
 
 #: src/interfaz.rs
@@ -4134,7 +4242,7 @@ msgid "Mezclando hacia {} ({} s)"
 msgstr "Mixing into {} ({} s)"
 
 #: src/interfaz.rs
-msgid "Pista invalida: {error}"
+msgid "Pista inválida: {error}"
 msgstr "Invalid track: {error}"
 
 #: src/interfaz.rs
@@ -4146,11 +4254,15 @@ msgid "Deteniendo con fundido de {} s (Detener otra vez corta ya)"
 msgstr "Stopping with a {} s fade (Stop again cuts right away)"
 
 #: src/interfaz.rs
+msgid "Reproducción detenida"
+msgstr "Playback stopped"
+
+#: src/interfaz.rs
 msgid "Secuencia finalizada"
 msgstr "Sequence finished"
 
 #: src/interfaz.rs
-msgid "Secuencia finalizada: los archivos que seguian en la lista no existen"
+msgid "Secuencia finalizada: los archivos que seguían en la lista no existen"
 msgstr "Sequence finished: the following files in the playlist do not exist"
 
 #: src/interfaz.rs
@@ -4158,7 +4270,7 @@ msgid "Mezclando hacia {}{detalle}"
 msgstr "Mixing into {}{detalle}"
 
 #: src/interfaz.rs
-msgid "Los marcadores de bloque fijo no suenan y no hay temas despues"
+msgid "Los marcadores de bloque fijo no suenan y no hay temas después"
 msgstr "Locked block markers do not play and there are no songs after"
 
 #: src/interfaz.rs
@@ -4182,11 +4294,11 @@ msgid "HTH · {titulo}"
 msgstr "TTH · {titulo}"
 
 #: src/interfaz.rs
-msgid "El boton {indice} de la hoja {} esta vacio."
+msgid "El botón {indice} de la hoja {} está vacío."
 msgstr "Button {indice} of page {} is empty."
 
 #: src/interfaz.rs
-msgid "Se cancelo el efecto en espera del boton {indice}."
+msgid "Se canceló el efecto en espera del botón {indice}."
 msgstr "The waiting effect of button {indice} was canceled."
 
 #: src/interfaz.rs
@@ -4206,15 +4318,15 @@ msgid "hoja {}: {}"
 msgstr "page {}: {}"
 
 #: src/interfaz.rs
-msgid "Boton {indice}: {nombre} espera la ventana de overlay (faltan {:.1} s)."
+msgid "Botón {indice}: {nombre} espera la ventana de overlay (faltan {:.1} s)."
 msgstr "Button {indice}: {nombre} waits for the overlay window ({:.1} s to go)."
 
 #: src/interfaz.rs
-msgid "Boton {indice}: {nombre} ya no cabe en la ventana; espera la de la proxima pista."
+msgid "Botón {indice}: {nombre} ya no cabe en la ventana; espera la de la próxima pista."
 msgstr "Button {indice}: {nombre} no longer fits in the window; it waits for the next track's."
 
 #: src/interfaz.rs
-msgid "Boton {indice}: sonando {nombre}{plan}."
+msgid "Botón {indice}: sonando {nombre}{plan}."
 msgstr "Button {indice}: playing {nombre}{plan}."
 
 #: src/interfaz.rs
@@ -4238,7 +4350,7 @@ msgid " (faltan {:.1} s)"
 msgstr " ({:.1} s to go)"
 
 #: src/interfaz.rs
-msgid " (espera la ventana de la proxima pista)"
+msgid " (espera la ventana de la próxima pista)"
 msgstr " (waits for the next track's window)"
 
 #: src/interfaz.rs
@@ -4250,7 +4362,7 @@ msgid "Sonando: {}"
 msgstr "Playing: {}"
 
 #: src/interfaz.rs
-msgid "Clic derecho en un boton para cambiar su archivo"
+msgid "Clic derecho en un botón para cambiar su archivo"
 msgstr "Right-click a button to change its file"
 
 #: src/interfaz.rs
@@ -4274,7 +4386,7 @@ msgid "No se pudo crear la ventana: {error}"
 msgstr "Could not create the window: {error}"
 
 #: src/main.rs
-msgid "Fallo la ventana: {error}"
+msgid "Falló la ventana: {error}"
 msgstr "The window failed: {error}"
 
 #: src/persistencia.rs
@@ -4318,7 +4430,7 @@ msgid "falta la lista 'anunciantes'"
 msgstr "the 'anunciantes' list is missing"
 
 #: src/persistencia.rs
-msgid "falta la lista 'ordenes'"
+msgid "falta la lista 'órdenes'"
 msgstr "the 'ordenes' list is missing"
 
 #: src/persistencia.rs
@@ -4350,11 +4462,11 @@ msgid "No existe la hoja {}."
 msgstr "Page {} does not exist."
 
 #: src/persistencia.rs
-msgid "{} ya esta asignado al boton {repetido} de la hoja {}."
+msgid "{} ya está asignado al botón {repetido} de la hoja {}."
 msgstr "{} is already assigned to button {repetido} of page {}."
 
 #: src/persistencia.rs
-msgid "No existe el boton {boton}."
+msgid "No existe el botón {boton}."
 msgstr "Button {boton} does not exist."
 
 #: src/persistencia.rs
@@ -4366,11 +4478,11 @@ msgid "{clave} debe ser booleano"
 msgstr "{clave} must be a boolean"
 
 #: src/persistencia.rs
-msgid "{clave} debe ser numerico"
+msgid "{clave} debe ser numérico"
 msgstr "{clave} must be a number"
 
 #: src/persistencia.rs
-msgid "hojas invalidas: {otro}"
+msgid "hojas inválidas: {otro}"
 msgstr "invalid pages: {otro}"
 
 #: src/persistencia.rs
@@ -4378,11 +4490,11 @@ msgid "cada hoja debe ser una lista"
 msgstr "each page must be a list"
 
 #: src/persistencia.rs
-msgid "boton invalido: {otro}"
+msgid "botón inválido: {otro}"
 msgstr "invalid button: {otro}"
 
 #: src/persistencia.rs
-msgid "{} no es una lista valida: {error}"
+msgid "{} no es una lista válida: {error}"
 msgstr "{} is not a valid playlist: {error}"
 
 #: src/persistencia.rs
@@ -4402,11 +4514,11 @@ msgid "{hora:02}:{minutos:02} (sin datos del clima)"
 msgstr "{hora:02}:{minutos:02} (no weather data)"
 
 #: src/servicio/anuncio_hth.rs
-msgid "Falta la locucion {}/{}.mp3 en {}"
+msgid "Falta la locución {}/{}.mp3 en {}"
 msgstr "The voice clip {}/{}.mp3 is missing in {}"
 
 #: src/servicio/anuncio_hth.rs
-msgid "{} esta a {frecuencia_de_la_toma} Hz y las demas locuciones a {frecuencia} Hz"
+msgid "{} está a {frecuencia_de_la_toma} Hz y las demás locuciones a {frecuencia} Hz"
 msgstr "{} is at {frecuencia_de_la_toma} Hz and the other voice clips at {frecuencia} Hz"
 
 #: src/servicio/anuncio_hth.rs
@@ -4466,15 +4578,15 @@ msgid "No se pudo descargar la carátula: {error}"
 msgstr "Could not download the cover art: {error}"
 
 #: src/servicio/caratulas.rs src/servicio/datos_de_internet.rs
-msgid "Deezer rechazo la busqueda: {error}"
+msgid "Deezer rechazo la búsqueda: {error}"
 msgstr "Deezer refused the search: {error}"
 
 #: src/servicio/clima.rs
-msgid "Respuesta de la busqueda de localidades ilegible: {error}"
+msgid "Respuesta de la búsqueda de localidades ilegible: {error}"
 msgstr "Unreadable location search response: {error}"
 
 #: src/servicio/clima.rs
-msgid "La busqueda de localidades fallo: {motivo}"
+msgid "La búsqueda de localidades falló: {motivo}"
 msgstr "The location search failed: {motivo}"
 
 #: src/servicio/clima.rs
@@ -4482,7 +4594,7 @@ msgid "No se pudo buscar la localidad: {error}"
 msgstr "Could not search for the location: {error}"
 
 #: src/servicio/clima.rs
-msgid "No se pudo leer la busqueda de localidades: {error}"
+msgid "No se pudo leer la búsqueda de localidades: {error}"
 msgstr "Could not read the location search: {error}"
 
 #: src/servicio/clima.rs
@@ -4514,7 +4626,7 @@ msgid "efecto {:+.1} dB"
 msgstr "effect {:+.1} dB"
 
 #: src/servicio/mezcla_de_efectos.rs
-msgid ", musica -{:.1} dB en {:.0} ms, vuelve en {:.1} s"
+msgid ", música -{:.1} dB en {:.0} ms, vuelve en {:.1} s"
 msgstr ", music -{:.1} dB in {:.0} ms, returns in {:.1} s"
 
 #: src/servicio/mezcla_inteligente.rs

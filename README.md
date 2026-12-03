@@ -2,7 +2,7 @@
 
 [Español](README.es.md) · **English**
 
-**Version 1.1.0** · [Release notes](docs/release-notes-v1.1.0.md)
+**Version 1.2.0** · [Release notes](docs/release-notes-v1.2.0.md) · [1.1.0](docs/release-notes-v1.1.0.md)
 
 **MCP Radio Automation Software.** A desktop player for radio automation, written in Rust with a [Slint](https://slint.dev) user interface and a built-in **MCP server** so an AI assistant can operate it.
 

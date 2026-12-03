@@ -18,7 +18,7 @@ const TAMANOS: [u32; 9] = [16, 20, 24, 32, 40, 48, 64, 128, 256];
 
 /// Dibuja el SVG en un lienzo cuadrado del tamano pedido.
 fn dibujar(arbol: &usvg::Tree, lado: u32) -> tiny_skia::Pixmap {
-    let mut lienzo = tiny_skia::Pixmap::new(lado, lado).expect("tamano valido");
+    let mut lienzo = tiny_skia::Pixmap::new(lado, lado).expect("tamaño válido");
     let escala = lado as f32 / arbol.size().width().max(arbol.size().height());
     resvg::render(arbol, tiny_skia::Transform::from_scale(escala, escala), &mut lienzo.as_mut());
     lienzo
@@ -95,7 +95,7 @@ const ENTRADAS_DEL_ICNS: [(&[u8; 4], u32); 10] = [
 /// Dibuja el SVG dejando un margen alrededor, como piden las guias de Apple
 /// para los iconos de aplicacion (el dibujo ocupa el 80 % del lienzo).
 fn dibujar_con_margen(arbol: &usvg::Tree, lado: u32) -> tiny_skia::Pixmap {
-    let mut lienzo = tiny_skia::Pixmap::new(lado, lado).expect("tamano valido");
+    let mut lienzo = tiny_skia::Pixmap::new(lado, lado).expect("tamaño válido");
     let contenido = lado as f32 * 0.8;
     let escala = contenido / arbol.size().width().max(arbol.size().height());
     let margen = (lado as f32 - contenido) / 2.0;
@@ -134,7 +134,7 @@ fn el_icns_tiene_su_cabecera_y_cada_entrada() {
 fn generar_icono_de_macos() {
     let raiz = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let svg = std::fs::read(raiz.join("ui/iconos/ventana-raptor.svg")).expect("SVG del icono");
-    let arbol = usvg::Tree::from_data(&svg, &usvg::Options::default()).expect("SVG valido");
+    let arbol = usvg::Tree::from_data(&svg, &usvg::Options::default()).expect("SVG válido");
     let entradas: Vec<(&[u8; 4], Vec<u8>)> = ENTRADAS_DEL_ICNS
         .iter()
         .map(|&(tipo, lado)| (tipo, dibujar_con_margen(&arbol, lado).encode_png().expect("PNG del icono")))
@@ -148,7 +148,7 @@ fn generar_icono_de_macos() {
 fn generar_icono_de_windows() {
     let raiz = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let svg = std::fs::read(raiz.join("ui/iconos/ventana-raptor.svg")).expect("SVG del icono");
-    let arbol = usvg::Tree::from_data(&svg, &usvg::Options::default()).expect("SVG valido");
+    let arbol = usvg::Tree::from_data(&svg, &usvg::Options::default()).expect("SVG válido");
     let imagenes: Vec<(u32, Vec<u8>)> =
         TAMANOS.iter().map(|&lado| (lado, imagen_del_ico(&dibujar(&arbol, lado)))).collect();
     let ico = ico_de(&imagenes);
@@ -164,7 +164,7 @@ fn generar_icono_del_mcp() {
     // clientes junto al conector): la R con el margen del de macOS.
     let raiz = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let svg = std::fs::read(raiz.join("ui/iconos/ventana-raptor.svg")).expect("SVG del icono");
-    let arbol = usvg::Tree::from_data(&svg, &usvg::Options::default()).expect("SVG valido");
+    let arbol = usvg::Tree::from_data(&svg, &usvg::Options::default()).expect("SVG válido");
     let png = dibujar_con_margen(&arbol, 64).encode_png().expect("PNG del icono");
     std::fs::write(raiz.join("recursos/raptor-mcp.png"), png).expect("escribir raptor-mcp.png");
 }

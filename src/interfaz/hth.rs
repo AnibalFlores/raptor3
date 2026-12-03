@@ -106,12 +106,12 @@ fn con_coma(valor: f64, decimales: usize) -> String {
     format!("{valor:.decimales$}").replace('.', ",")
 }
 
-/// Antiguedad en palabras cortas: "recien", "hace 40 s", "hace 3 min",
+/// Antiguedad en palabras cortas: "recién", "hace 40 s", "hace 3 min",
 /// "hace 1 h 5 min".
 fn hace_cuanto(antiguedad: Duration) -> String {
     let segundos = antiguedad.as_secs();
     match segundos {
-        0..5 => "recien".into(),
+        0..5 => tr!("recién").into(),
         5..60 => tr!("hace {segundos} s", segundos = segundos),
         60..3600 => tr!("hace {} min", segundos / 60),
         _ if segundos % 3600 / 60 == 0 => tr!("hace {} h", segundos / 3600),
@@ -125,16 +125,16 @@ fn hace_cuanto(antiguedad: Duration) -> String {
 pub(super) fn resumen_del_clima(localidad: &str, lectura: &LecturaDeClima) -> (String, bool) {
     match (lectura.vigente(), lectura.ultima) {
         (Some((clima, antiguedad)), _) => {
-            let mut texto = tr!("{localidad}: {} °C, humedad {} %\nUltima lectura {}", con_coma(clima.temperatura, 1), con_coma(clima.humedad, 0), hace_cuanto(antiguedad), localidad = localidad);
+            let mut texto = tr!("{localidad}: {} °C, humedad {} %\nÚltima lectura {}", con_coma(clima.temperatura, 1), con_coma(clima.humedad, 0), hace_cuanto(antiguedad), localidad = localidad);
             if lectura.sin_conexion {
-                texto.push_str(&tr!(" (sin conexion: reintentando)"));
+                texto.push_str(&tr!(" (sin conexión: reintentando)"));
             }
             (texto, false)
         }
         (None, Some((_, antiguedad))) => {
-            (tr!("{localidad}: sin datos\nSin conexion; ultima lectura {}", hace_cuanto(antiguedad), localidad = localidad), true)
+            (tr!("{localidad}: sin datos\nSin conexión; última lectura {}", hace_cuanto(antiguedad), localidad = localidad), true)
         }
-        (None, None) if lectura.sin_conexion => (tr!("{localidad}: sin datos\nSin conexion con el servicio del clima", localidad = localidad), true),
+        (None, None) if lectura.sin_conexion => (tr!("{localidad}: sin datos\nSin conexión con el servicio del clima", localidad = localidad), true),
         (None, None) if lectura.iniciado => (tr!("{localidad}: consultando el clima...", localidad = localidad), true),
         (None, None) => (tr!("{localidad}: sin datos\nSe consulta al usar el anuncio HTH", localidad = localidad), true),
     }
@@ -166,7 +166,7 @@ impl Controlador {
         let faltantes = Locuciones::new(carpeta).faltantes();
         if !faltantes.is_empty() {
             let muestra: Vec<&str> = faltantes.iter().take(5).map(String::as_str).collect();
-            return Err(tr!("En {} faltan {} locucion(es) de la hora, por ejemplo: {}. Se esperan las carpetas hora (00 a 23) y minutos (00 a 59), y opcionalmente temperatura y humedad.", carpeta.display(), faltantes.len(), muestra.join(", ")));
+            return Err(tr!("En {} faltan {} locución(es) de la hora, por ejemplo: {}. Se esperan las carpetas hora (00 a 23) y minutos (00 a 59), y opcionalmente temperatura y humedad.", carpeta.display(), faltantes.len(), muestra.join(", ")));
         }
         self.repositorio_de_preferencias.guardar_carpeta_de_locuciones(carpeta);
         Ok(tr!("Locuciones del anuncio HTH: {}", carpeta.display()))
@@ -246,7 +246,7 @@ impl Controlador {
         if let Some(base) = elegir_base_hth(&bases, self.ultima_base_hth.as_deref(), &mut |cantidad| azar.elegir(cantidad)).cloned() {
             let posicion = posicion.unwrap_or_else(|| self.punto_de_insercion()).min(self.lista.tamano());
             self.insertar_pistas(vec![base.clone()], Some(posicion), true);
-            let mensaje = tr!("Se inserto el anuncio de hora, temperatura y humedad con la base {} en la posicion {}: la voz se dice en su ventana de overlay", nombre_de_archivo(&base), posicion + 1);
+            let mensaje = tr!("Se insertó el anuncio de hora, temperatura y humedad con la base {} en la posición {}: la voz se dice en su ventana de overlay", nombre_de_archivo(&base), posicion + 1);
             self.ultima_base_hth = Some(base);
             self.mostrar_estado(&mensaje);
             return Ok(mensaje);
@@ -256,7 +256,7 @@ impl Controlador {
         self.armar_anuncio_hth()?;
         let posicion = posicion.unwrap_or_else(|| self.punto_de_insercion()).min(self.lista.tamano());
         self.insertar_pistas(vec![pista_del_anuncio_hth().archivo().to_path_buf()], Some(posicion), true);
-        let mensaje = tr!("Se inserto el anuncio de hora, temperatura y humedad en la posicion {}", posicion + 1);
+        let mensaje = tr!("Se insertó el anuncio de hora, temperatura y humedad en la posición {}", posicion + 1);
         self.mostrar_estado(&mensaje);
         Ok(mensaje)
     }
@@ -273,7 +273,7 @@ impl Controlador {
     /// segundos. Devuelve lo que dice y lo que dura.
     fn armar_voz_hth(&mut self, destino: &Path, adelanto: f64) -> Result<(String, f64), String> {
         let locuciones = self.locuciones().ok_or_else(|| {
-            tr!("No se encontraron las locuciones del anuncio HTH: elija la carpeta con el boton de la carpeta, junto al boton HTH.")
+            tr!("No se encontraron las locuciones del anuncio HTH: elija la carpeta con el botón de la carpeta, junto al botón HTH.")
         })?;
         // La hora que se anuncia es la del reloj: la de la localidad elegida.
         let ahora = self.ahora_en_la_localidad();
@@ -347,13 +347,13 @@ impl Controlador {
             .lista
             .pista_en(indice)
             .cloned()
-            .ok_or_else(|| tr!("Posicion {} fuera de la lista (1 a {}).", indice + 1, self.lista.tamano()))?;
+            .ok_or_else(|| tr!("Posición {} fuera de la lista (1 a {}).", indice + 1, self.lista.tamano()))?;
         let es_anuncio = es_anuncio_hth(pista.archivo());
         if !es_anuncio && !self.es_base_del_anuncio_hth(&pista) {
-            return Err(tr!("La posicion {} no es un anuncio de hora, temperatura y humedad.", indice + 1));
+            return Err(tr!("La posición {} no es un anuncio de hora, temperatura y humedad.", indice + 1));
         }
         if self.gestor.hay_pista_cargada() && self.lista.indice_actual() == Some(indice) {
-            return Err(tr!("El anuncio HTH esta sonando: su base se puede cambiar cuando termine.").into());
+            return Err(tr!("El anuncio HTH está sonando: su base se puede cambiar cuando termine.").into());
         }
         let nuevo = match base {
             Some(posicion) => {
@@ -367,13 +367,13 @@ impl Controlador {
             }
         };
         if Pista::new(&nuevo) == pista {
-            return Ok(tr!("El anuncio HTH ya tenia esa base.").into());
+            return Ok(tr!("El anuncio HTH ya tenía esa base.").into());
         }
         self.quitar_posiciones(&[indice]);
         self.insertar_pistas(vec![nuevo.clone()], Some(indice), true);
         let mensaje = match base {
-            Some(_) => tr!("El anuncio HTH de la posicion {} ahora usa la base {}", indice + 1, nombre_de_archivo(&nuevo)),
-            None => tr!("El anuncio HTH de la posicion {} quedo sin base: la voz sola, sin mezcla", indice + 1),
+            Some(_) => tr!("El anuncio HTH de la posición {} ahora usa la base {}", indice + 1, nombre_de_archivo(&nuevo)),
+            None => tr!("El anuncio HTH de la posición {} quedó sin base: la voz sola, sin mezcla", indice + 1),
         };
         if base.is_some() {
             self.ultima_base_hth = Some(nuevo);
@@ -404,7 +404,7 @@ impl Controlador {
             }
             Err(error) => {
                 log::warn!("No se pudo armar el anuncio HTH: {error}");
-                self.mostrar_estado(&tr!("Se salteo el anuncio HTH: {error}", error = error));
+                self.mostrar_estado(&tr!("Se salteó el anuncio HTH: {error}", error = error));
                 false
             }
         }
@@ -440,7 +440,7 @@ impl Controlador {
 fn aviso_de_ventana(ventana: Option<f64>, voz: f64) -> Option<String> {
     match ventana {
         None => Some(tr!("la base no tiene ventana de overlay: la voz arranca con la base").into()),
-        Some(segundos) if segundos + 0.05 < voz => Some(tr!("la ventana de overlay dura {segundos:.1} s y la voz {voz:.1} s: la voz sigue despues de la ventana", segundos = segundos, voz = voz)),
+        Some(segundos) if segundos + 0.05 < voz => Some(tr!("la ventana de overlay dura {segundos:.1} s y la voz {voz:.1} s: la voz sigue después de la ventana", segundos = segundos, voz = voz)),
         Some(_) => None,
     }
 }
@@ -448,10 +448,10 @@ fn aviso_de_ventana(ventana: Option<f64>, voz: f64) -> Option<String> {
 /// Boton HTH: inserta el anuncio; si todavia no hay locuciones, primero pide
 /// la carpeta (el dialogo se muestra fuera del controlador, para no frenar la
 /// reproduccion).
-pub(super) fn insertar_anuncio_hth_con_dialogo(ventana: &slint::Weak<VentanaPrincipal>) {
+pub(super) async fn insertar_anuncio_hth_con_dialogo(ventana: &slint::Weak<VentanaPrincipal>) {
     let mut faltan = false;
     con_controlador(|c| faltan = c.locuciones().is_none());
-    if faltan && !elegir_carpeta_de_locuciones_con_dialogo(ventana) {
+    if faltan && !elegir_carpeta_de_locuciones_con_dialogo(ventana).await {
         return;
     }
     con_controlador(|c| {
@@ -463,13 +463,13 @@ pub(super) fn insertar_anuncio_hth_con_dialogo(ventana: &slint::Weak<VentanaPrin
 
 /// Pide la carpeta de las locuciones y la guarda si sirve. Devuelve si quedo
 /// elegida una carpeta valida.
-pub(super) fn elegir_carpeta_de_locuciones_con_dialogo(ventana: &slint::Weak<VentanaPrincipal>) -> bool {
-    let mut dialogo = rfd::FileDialog::new()
+pub(super) async fn elegir_carpeta_de_locuciones_con_dialogo(ventana: &slint::Weak<VentanaPrincipal>) -> bool {
+    let mut dialogo = rfd::AsyncFileDialog::new()
         .set_title(&tr!("Carpeta de las locuciones del anuncio HTH (con hora, minutos, temperatura y humedad)"));
     if let Some(principal) = ventana.upgrade() {
         dialogo = dialogo.set_parent(&principal.window().window_handle());
     }
-    let Some(carpeta) = dialogo.pick_folder() else {
+    let Some(carpeta) = super::dialogos::ruta(dialogo.pick_folder().await) else {
         return false;
     };
     let mut resultado = Err(String::new());
@@ -480,15 +480,14 @@ pub(super) fn elegir_carpeta_de_locuciones_con_dialogo(ventana: &slint::Weak<Ven
             true
         }
         Err(error) => {
-            let mut aviso = rfd::MessageDialog::new()
-                .set_level(rfd::MessageLevel::Warning)
-                .set_title(&tr!("Locuciones del anuncio HTH"))
-                .set_description(&error)
-                .set_buttons(rfd::MessageButtons::Ok);
-            if let Some(principal) = ventana.upgrade() {
-                aviso = aviso.set_parent(&principal.window().window_handle());
-            }
-            aviso.show();
+            let aviso = super::dialogos::Pregunta::new(
+        &ventana,
+        super::dialogos::Nivel::Advertencia,
+        &tr!("Locuciones del anuncio HTH"),
+        &error,
+        super::dialogos::Botones::Aceptar,
+    );
+            aviso.show().await;
             false
         }
     }
@@ -510,25 +509,25 @@ mod tests {
 
         let (texto, sin_datos) = resumen_del_clima("Buenos Aires", &lectura(false, Some((clima, minutos(3)))));
         assert_eq!(texto, "Buenos Aires: 17,4 °C, humedad 76 %
-Ultima lectura hace 3 min");
+Última lectura hace 3 min");
         assert!(!sin_datos);
 
         // Fallo la ultima consulta pero el dato todavia sirve.
         let (texto, sin_datos) = resumen_del_clima("Buenos Aires", &lectura(true, Some((clima, minutos(25)))));
-        assert!(texto.ends_with("hace 25 min (sin conexion: reintentando)") && !sin_datos);
+        assert!(texto.ends_with("hace 25 min (sin conexión: reintentando)") && !sin_datos);
 
         // Pasada una hora, el dato ya no se anuncia: sin datos.
         let (texto, sin_datos) = resumen_del_clima("Buenos Aires", &lectura(true, Some((clima, minutos(65)))));
         assert_eq!(texto, "Buenos Aires: sin datos
-Sin conexion; ultima lectura hace 1 h 5 min");
+Sin conexión; última lectura hace 1 h 5 min");
         assert!(sin_datos);
 
         assert_eq!(resumen_del_clima("Cordoba", &lectura(true, None)).0, "Cordoba: sin datos
-Sin conexion con el servicio del clima");
+Sin conexión con el servicio del clima");
         assert_eq!(resumen_del_clima("Cordoba", &lectura(false, None)).0, "Cordoba: consultando el clima...");
         let sin_iniciar = LecturaDeClima { iniciado: false, sin_conexion: false, ultima: None };
         assert!(resumen_del_clima("Cordoba", &sin_iniciar).0.ends_with("Se consulta al usar el anuncio HTH"));
-        assert_eq!(hace_cuanto(Duration::from_secs(2)), "recien");
+        assert_eq!(hace_cuanto(Duration::from_secs(2)), "recién");
         assert_eq!(hace_cuanto(Duration::from_secs(40)), "hace 40 s");
         assert_eq!(hace_cuanto(Duration::from_secs(7200)), "hace 2 h");
     }

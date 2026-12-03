@@ -100,10 +100,10 @@ impl Decodificador {
             .codec_params
             .as_ref()
             .and_then(|parametros| parametros.audio())
-            .ok_or_else(|| tr!("{nombre} no tiene parametros de audio", nombre = nombre))?;
+            .ok_or_else(|| tr!("{nombre} no tiene parámetros de audio", nombre = nombre))?;
         let decodificador = symphonia::default::get_codecs()
             .make_audio_decoder(parametros, &AudioDecoderOptions::default())
-            .map_err(|error| tr!("Codec no soportado en {nombre}: {error}", nombre = nombre, error = error))?;
+            .map_err(|error| tr!("Códec no soportado en {nombre}: {error}", nombre = nombre, error = error))?;
 
         let pista_id = track.id;
         let base_de_tiempo = track
@@ -270,11 +270,11 @@ impl Decodificador {
         if segundos <= 0.0 {
             return Ok(());
         }
-        let tiempo = Time::try_from_secs_f64(segundos).ok_or_else(|| tr!("Posicion de busqueda invalida"))?;
+        let tiempo = Time::try_from_secs_f64(segundos).ok_or_else(|| tr!("Posición de búsqueda inválida"))?;
         let destino = self
             .formato
             .seek(SeekMode::Accurate, SeekTo::Time { time: tiempo, track_id: Some(self.pista_id) })
-            .map_err(|error| tr!("No se pudo buscar la posicion: {error}", error = error))?;
+            .map_err(|error| tr!("No se pudo buscar la posición: {error}", error = error))?;
         self.decodificador.reset();
         self.descartar_hasta = Some(destino.required_ts);
         Ok(())

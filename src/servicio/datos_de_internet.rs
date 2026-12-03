@@ -218,7 +218,7 @@ fn buscar_en_deezer(agente: &ureq::Agent, tema: &TemaBuscado) -> Result<Option<D
     let terminos = format!("{} {}", tema.artista.as_deref().unwrap_or_default(), sin_parentesis(&tema.titulo));
     let respuesta = pedir_json(agente, DEEZER_TEMAS, &[("q", terminos.as_str()), ("limit", RESULTADOS)])?;
     if let Some(error) = respuesta.get("error") {
-        return Err(tr!("Deezer rechazo la busqueda: {error}", error = error));
+        return Err(tr!("Deezer rechazo la búsqueda: {error}", error = error));
     }
     let Some((mut datos, album)) = elegir_de_deezer(&respuesta, tema) else {
         return Ok(None);

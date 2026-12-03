@@ -1,4 +1,7 @@
 import { Button, ComboBox, LineEdit, ListView, ScrollView, Palette } from "std-widgets.slint";
+// Rust abre las preguntas de cada ventana con este global.
+export { DialogoEnVentana } from "dialogo.slint";
+import { TarjetaDeDialogo } from "dialogo.slint";
 import { IdiomaDeLaInterfaz } from "idioma.slint";
 // Rust lo fija en cada ventana al cambiar el idioma.
 export { IdiomaDeLaInterfaz }
@@ -905,6 +908,10 @@ export component VentanaPrincipal inherits Window {
     // ciclo con el ancho minimo del contenido.)
     property <bool> transporte-angosto;
     property <bool> opciones-angostas;
+    // Poco lugar para la tabla (FullHD al 150 % con la botonera abierta):
+    // las columnas fijas se angostan y el Tipo queda solo con su icono, asi
+    // la botonera entra entera a la derecha.
+    property <bool> columnas-compactas;
     property <bool> transporte-compacto: root.botones-compactos || (root.controles-visibles && root.transporte-angosto);
     property <bool> opciones-con-texto: !root.ocultar-textos && !root.opciones-angostas;
     function medir-ancho() {
@@ -912,6 +919,7 @@ export component VentanaPrincipal inherits Window {
         root.ventana-angosta = root.width < (root.botonera-visible ? 1400px : 1120px);
         root.transporte-angosto = root.width < (root.botonera-visible ? 1650px : 1360px);
         root.opciones-angostas = root.width < (root.botonera-visible ? 1360px : 1080px);
+        root.columnas-compactas = root.width < (root.botonera-visible ? 1600px : 1300px);
     }
     // Nombres de los botones de transporte, que cambian con el estado.
     property <string> texto-detener: root.deteniendo ? @tr("Deteniendo...") : @tr("Detener");
@@ -1117,6 +1125,18 @@ export component VentanaPrincipal inherits Window {
     // Buscar en internet la carátula de los temas que no la traen.
     callback alternar-caratulas-de-internet();
     in property <bool> caratulas-de-internet;
+    // La pauta encola las tandas solo en modo AL AIRE (si no, tambien en EDITOR).
+    // Pregunta de salir del aire, dentro de la ventana (no bloquea nada):
+    // 0 ninguna, 1 por el boton de modo, 2 al detener.
+    in property <int> pregunta-de-salir-del-aire;
+    // Al pasar a EDITOR se quitan las tandas encoladas que no sonaron.
+    in property <bool> pregunta-quita-tandas;
+    callback respuesta-salir-del-aire(salir: bool);
+    callback alternar-tandas-solo-al-aire();
+    in property <bool> tandas-solo-al-aire: true;
+    // Hay tandas encoladas por la pauta en la lista (para quitarlas en EDITOR).
+    in property <bool> hay-tandas-encoladas;
+    callback quitar-tandas-encoladas();
     callback insertar-efecto(indice: int);
     // Anuncio de hora, temperatura y humedad: insertarlo en la lista y elegir
     // la carpeta de sus locuciones.
@@ -1195,7 +1215,7 @@ export component VentanaPrincipal inherits Window {
     property <length> ancho-del-reloj: 270px;
     callback detener-efecto();
 
-    property <length> ancho-posicion: 66px;
+    property <length> ancho-posicion: root.columnas-compactas ? 54px : 66px;
     // Fondo de la pista que suena (ambar) y su icono.
     property <color> color-sonando: #f59f00;
     // Marcadores de bloque fijo y linea de las pistas que encierran (gris
@@ -1203,17 +1223,20 @@ export component VentanaPrincipal inherits Window {
     property <color> color-de-bloque-fijo: Iconografia.color-de-bloque-fijo;
     // Las columnas angostas muestran solo el icono del encabezado si su
     // titulo no entra (se ve en el tooltip).
-    property <length> ancho-segundos: 80px;
-    property <length> ancho-overlay: 86px;
-    property <length> ancho-duracion: 86px;
-    // Entra "Publicidad" con su icono.
-    property <length> ancho-tipo: 114px;
-    property <length> ancho-ranking: 86px;
-    // Entra "2026-11-23 14:05:33" (año-mes-dia lleva el año completo).
-    property <length> ancho-sono: 156px;
-    property <length> ancho-genero: 124px;
-    property <length> ancho-anio: 64px;
-    property <length> ancho-bpm: 66px;
+    // En modo compacto, el minimo para el dato (el encabezado queda con su
+    // icono y el titulo va en el globo).
+    property <length> ancho-segundos: root.columnas-compactas ? 64px : 80px;
+    property <length> ancho-overlay: root.columnas-compactas ? 64px : 86px;
+    property <length> ancho-duracion: root.columnas-compactas ? 72px : 86px;
+    // Entra "Publicidad" con su icono; compacto, solo el icono.
+    property <length> ancho-tipo: root.columnas-compactas ? 44px : 114px;
+    property <length> ancho-ranking: root.columnas-compactas ? 80px : 86px;
+    // Entra "23/11/26 14:05:33" o, en año-mes-dia (formato 2), que lleva el
+    // año completo, "2026-11-23 14:05:33".
+    property <length> ancho-sono: root.formato-de-fecha == 2 ? 156px : 140px;
+    property <length> ancho-genero: root.columnas-compactas ? 96px : 124px;
+    property <length> ancho-anio: root.columnas-compactas ? 52px : 64px;
+    property <length> ancho-bpm: root.columnas-compactas ? 52px : 66px;
     property <length> alto-de-fila: 30px;
     // Fondo de las tandas comerciales (verde azulado, distinto de los avisos naranjas).
     property <color> color-comercial: Iconografia.color-comercial;
@@ -1249,12 +1272,12 @@ export component VentanaPrincipal inherits Window {
                 activated => { root.guardar-lista(); }
             }
             MenuItem {
-                title: @tr("Guardar lista como... (Ctrl+Mayus+S)");
+                title: @tr("Guardar lista como... (Ctrl+Mayús+S)");
                 activated => { root.guardar-lista-como(); }
             }
             MenuSeparator { }
             MenuItem {
-                title: @tr("Buscar en el catalogo... (Ctrl+Mayus+F)");
+                title: @tr("Buscar en el catálogo... (Ctrl+Mayús+F)");
                 activated => { root.buscar-en-el-catalogo(); }
             }
             MenuItem {
@@ -1262,7 +1285,7 @@ export component VentanaPrincipal inherits Window {
                 activated => { root.abrir-pauta(); }
             }
             MenuItem {
-                title: @tr("Ordenes de publicidad... (Ctrl+Mayus+T)");
+                title: @tr("Órdenes de publicidad... (Ctrl+Mayús+T)");
                 activated => { root.abrir-ordenes(); }
             }
             MenuItem {
@@ -1291,6 +1314,10 @@ export component VentanaPrincipal inherits Window {
             MenuItem {
                 title: root.caratulas-de-internet ? @tr("Buscar carátulas en internet: Sí") : @tr("Buscar carátulas en internet: No");
                 activated => { root.alternar-caratulas-de-internet(); }
+            }
+            MenuItem {
+                title: root.tandas-solo-al-aire ? @tr("Tandas automáticas: solo al aire") : @tr("Tandas automáticas: siempre");
+                activated => { root.alternar-tandas-solo-al-aire(); }
             }
             // En los dos idiomas, para encontrarlo aunque no se entienda el actual.
             Menu {
@@ -1779,7 +1806,7 @@ export component VentanaPrincipal inherits Window {
                             mezcla-inicio: root.progreso-mezcla-inicio;
                             mezcla-fin: root.progreso-mezcla-fin;
                             changed(valor) => { root.progreso-movido(valor); }
-                            Tooltip { text: @markdown("\{@tr("Ventana de overlay: naranja si es sugerida, rosa si la fijo usted. Outro (desde donde el tema empieza a bajar): celeste si es sugerida, verde si la fijo usted. Violeta: donde el overlay se solapa con la outro. Recuadro rojo: la mezcla efectiva con la siguiente (con el crossfade inteligente dura de 2 a 12 s). Arrastre hasta una marca para probarla.")}"); }
+                            Tooltip { text: @markdown("\{@tr("Ventana de overlay: naranja si es sugerida, rosa si la fijó usted. Outro (desde donde el tema empieza a bajar): celeste si es sugerida, verde si la fijó usted. Violeta: donde el overlay se solapa con la outro. Recuadro rojo: la mezcla efectiva con la siguiente (con el crossfade inteligente dura de 2 a 12 s). Arrastre hasta una marca para probarla.")}"); }
                         }
                         // Tiempo del tema: lo mas destacado del panel; naranja
                         // mientras dura una mezcla, como el boton Efectos.
@@ -1993,7 +2020,7 @@ export component VentanaPrincipal inherits Window {
                         colorize-icon: true;
                         text: root.botones-compactos ? "" : @tr("Agregar");
                         clicked => { menu-agregar.show(); }
-                        Tooltip { text: @markdown("\{@tr("Agregar archivos, una carpeta con sus subcarpetas, temas del catalogo o marcadores de bloque fijo (lo que queda entre el inicio y el fin no lo cambian Mezclar ni BPM). Lo nuevo se inserta despues de la seleccionada.")}"); }
+                        Tooltip { text: @markdown("\{@tr("Agregar archivos, una carpeta con sus subcarpetas, temas del catálogo o marcadores de bloque fijo (lo que queda entre el inicio y el fin no lo cambian Mezclar ni BPM). Lo nuevo se inserta después de la seleccionada.")}"); }
                     }
                     menu-agregar := PopupWindow {
                         x: boton-agregar.x;
@@ -2018,7 +2045,7 @@ export component VentanaPrincipal inherits Window {
                                 }
                                 OpcionDeMenu {
                                     icono: @image-url("iconos/buscar-en-catalogo.svg");
-                                    texto: @tr("Desde el catalogo... (Ctrl+Mayus+F)");
+                                    texto: @tr("Desde el catálogo... (Ctrl+Mayús+F)");
                                     elegida => { root.buscar-en-el-catalogo(); }
                                 }
                                 Rectangle { height: 1px; background: Palette.border; }
@@ -2102,7 +2129,7 @@ export component VentanaPrincipal inherits Window {
                         text: root.botones-compactos ? "" : @tr("Validar");
                         enabled: root.filas.length > 0;
                         clicked => { root.validar-lista(); }
-                        Tooltip { text: @markdown("\{root.botones-compactos ? @tr("Validar") + ": " : ""}\{@tr("Revisa que existan los archivos de la lista (ofrece quitar los que faltan) y busca temas repetidos: mismo titulo y artista en otro archivo. Por cada repetido pregunta si quitarlo.")}"); }
+                        Tooltip { text: @markdown("\{root.botones-compactos ? @tr("Validar") + ": " : ""}\{@tr("Revisa que existan los archivos de la lista (ofrece quitar los que faltan) y busca temas repetidos: mismo título y artista en otro archivo. Por cada repetido pregunta si quitarlo.")}"); }
                     }
                     buscador := LineEdit {
                         // Se achica hasta 140 px en ventanas angostas, pero no crece.
@@ -2128,7 +2155,7 @@ export component VentanaPrincipal inherits Window {
                             }
                             return reject;
                         }
-                        Tooltip { text: IdiomaDeLaInterfaz.ingles ? @markdown("Searches by title, artist, genre, album or file (all the words, ignoring accents).\n\nUp and down arrows (or Enter): jump between the results. Escape: clear.\n\n- **#508**: jumps to position 508 (**#10..20**, a range)\n- **artist:sanz**, **title:**, **genre:**, **album:**, **type:**, **note:**, **file:** (phrases in quotes: genre:\"rock nacional\")\n- **rating:>=4**, **year:1990..1999**, **bpm:120-128**, **duration:<3:30** (=, >, >=, <, <= or ranges)\n- **played:today**, **yesterday**, **never**, **7d** (last 7 days), **>30d** (more than 30 ago), **2026-11-03**, **<\{IdiomaDeLaInterfaz.ejemplo-de-fecha}**\n- A leading **-** negates: **-genre:cumbia**\n\nThe Spanish prefixes (artista:, titulo:, sonado:...) also work.") : @markdown("Busca por titulo, artista, genero, album o archivo (todas las palabras, sin importar acentos).\n\nFlechas arriba y abajo (o Enter): saltar entre los resultados. Escape: limpiar.\n\n- **#508**: salta a la posicion 508 (**#10..20**, un tramo)\n- **artista:sanz**, **titulo:**, **genero:**, **album:**, **tipo:**, **nota:**, **archivo:** (frases entre comillas: genero:\"rock nacional\")\n- **ranking:>=4**, **anio:1990..1999**, **bpm:120-128**, **duracion:<3:30** (=, >, >=, <, <= o tramos)\n- **sonado:hoy**, **ayer**, **nunca**, **7d** (ultimos 7 dias), **>30d** (hace mas de 30), **2026-11-03**, **<\{IdiomaDeLaInterfaz.ejemplo-de-fecha}**\n- Un **-** adelante niega: **-genero:cumbia**"); }
+                        Tooltip { text: IdiomaDeLaInterfaz.ingles ? @markdown("Searches by title, artist, genre, album or file (all the words, ignoring accents).\n\nUp and down arrows (or Enter): jump between the results. Escape: clear.\n\n- **#508**: jumps to position 508 (**#10..20**, a range)\n- **artist:sanz**, **title:**, **genre:**, **album:**, **type:**, **note:**, **file:** (phrases in quotes: genre:\"rock nacional\")\n- **rating:>=4**, **year:1990..1999**, **bpm:120-128**, **duration:<3:30** (=, >, >=, <, <= or ranges)\n- **played:today**, **yesterday**, **never**, **7d** (last 7 days), **>30d** (more than 30 ago), **2026-11-03**, **<\{IdiomaDeLaInterfaz.ejemplo-de-fecha}**\n- Empty quotes find what has no value: **genre:\"\"** (no genre), **type:\"\"** (unclassified), **year:\"\"**\n- A leading **-** negates: **-genre:cumbia**, **-genre:\"\"** (has a genre)\n\nThe Spanish prefixes (artista:, titulo:, sonado:...) also work.") : @markdown("Busca por título, artista, género, álbum o archivo (todas las palabras, sin importar acentos).\n\nFlechas arriba y abajo (o Enter): saltar entre los resultados. Escape: limpiar.\n\n- **#508**: salta a la posición 508 (**#10..20**, un tramo)\n- **artista:sanz**, **título:**, **género:**, **álbum:**, **tipo:**, **nota:**, **archivo:** (frases entre comillas: género:\"rock nacional\")\n- **ranking:>=4**, **año:1990..1999**, **bpm:120-128**, **duración:<3:30** (=, >, >=, <, <= o tramos)\n- **sonado:hoy**, **ayer**, **nunca**, **7d** (ultimos 7 días), **>30d** (hace más de 30), **2026-11-03**, **<\{IdiomaDeLaInterfaz.ejemplo-de-fecha}**\n- Comillas vacias buscan lo que no tiene el dato: **género:\"\"** (sin género), **tipo:\"\"** (sin clasificar), **año:\"\"**\n- Un **-** adelante niega: **-género:cumbia**, **-género:\"\"** (con género)"); }
                     }
                     Text {
                         text: root.resultado-de-busqueda;
@@ -2177,7 +2204,7 @@ export component VentanaPrincipal inherits Window {
                                         min-width: 40px;
                                         texto: @tr("Título");
                                         icono: @image-url("iconos/dato-titulo.svg");
-                                        ayuda: @tr("Título del tema, leido de sus etiquetas o corregido en el editor. Al pasar el puntero por un titulo se ve la ruta del archivo. Doble clic: reproducir.");
+                                        ayuda: @tr("Título del tema, leído de sus etiquetas o corregido en el editor. Al pasar el puntero por un título se ve la ruta del archivo. Doble clic: reproducir.");
                                     }
                                     Encabezado {
                                         horizontal-stretch: 1;
@@ -2185,14 +2212,14 @@ export component VentanaPrincipal inherits Window {
                                         min-width: 40px;
                                         texto: @tr("Artista");
                                         icono: @image-url("iconos/dato-artista.svg");
-                                        ayuda: @tr("Artista del tema, leido de sus etiquetas o corregido en el editor. Doble clic: reproducir.");
+                                        ayuda: @tr("Artista del tema, leído de sus etiquetas o corregido en el editor. Doble clic: reproducir.");
                                     }
                                     Encabezado {
                                         width: root.ancho-duracion;
                                         texto: @tr("Duración");
                                         icono: @image-url("iconos/dato-duracion.svg");
                                         alineacion: right;
-                                        ayuda: @tr("Duración del tema en minutos, segundos y decimas. Doble clic: abrir el editor.");
+                                        ayuda: @tr("Duración del tema en minutos, segundos y décimas. Doble clic: abrir el editor.");
                                     }
                                     Encabezado {
                                         width: root.ancho-sono;
@@ -2205,7 +2232,7 @@ export component VentanaPrincipal inherits Window {
                                         width: root.ancho-tipo;
                                         texto: @tr("Tipo");
                                         icono: @image-url("iconos/dato-tipo.svg");
-                                        ayuda: @tr("Que es cada elemento: Tema, Tema editado, Comercial, Anuncio, Publicidad, Podcast, Efecto o Seco (vacio: sin clasificar, suena como un Tema). Se fija en el editor. Todo lo que no es un Tema (o Tema editado) suena sin mezcla, puede repetirse y lleva una franja de color; comercial, anuncio y publicidad ademas se pintan en verde azulado. Para que Mezclar no desarme una tanda, enciérrela en un bloque fijo. Doble clic: abrir el editor.");
+                                        ayuda: @tr("Que es cada elemento: Tema, Tema editado, Comercial, Anuncio, Publicidad, Podcast, Efecto o Seco (vacío: sin clasificar, suena como un Tema). Se fija en el editor. Todo lo que no es un Tema (o Tema editado) suena sin mezcla, puede repetirse y lleva una franja de color; comercial, anuncio y publicidad además se pintan en verde azulado. Para que Mezclar no desarme una tanda, enciérrela en un bloque fijo. Doble clic: abrir el editor.");
                                     }
                                     Encabezado {
                                         width: root.ancho-ranking;
@@ -2217,21 +2244,21 @@ export component VentanaPrincipal inherits Window {
                                         width: root.ancho-genero;
                                         texto: @tr("Género");
                                         icono: @image-url("iconos/dato-genero.svg");
-                                        ayuda: @tr("Estilo musical del tema, leido de sus etiquetas o corregido en el editor; no cambia como suena (eso lo decide el Tipo). Al pasar el puntero se ve completo. Doble clic: abrir el editor.");
+                                        ayuda: @tr("Estilo musical del tema, leído de sus etiquetas o corregido en el editor; no cambia cómo suena (eso lo decide el Tipo). Al pasar el puntero se ve completo. Doble clic: abrir el editor.");
                                     }
                                     Encabezado {
                                         width: root.ancho-anio;
                                         texto: @tr("Año");
                                         icono: @image-url("iconos/dato-anio.svg");
                                         alineacion: right;
-                                        ayuda: @tr("Año de edición del tema, leído de sus etiquetas, corregido en el editor o completado desde internet. Se busca con anio:, por ejemplo anio:1990..1999. Doble clic: abrir el editor.");
+                                        ayuda: @tr("Año de edición del tema, leído de sus etiquetas, corregido en el editor o completado desde internet. Se busca con año:, por ejemplo año:1990..1999. Doble clic: abrir el editor.");
                                     }
                                     Encabezado {
                                         width: root.ancho-bpm;
                                         texto: @tr("BPM");
                                         icono: @image-url("iconos/dato-bpm.svg");
                                         alineacion: right;
-                                        ayuda: @tr("Tempo del tema en golpes por minuto, estimado en el analisis. Con el boton BPM se ordena la lista por este valor. Doble clic: abrir el editor.");
+                                        ayuda: @tr("Tempo del tema en golpes por minuto, estimado en el análisis. Con el botón BPM se ordena la lista por este valor. Doble clic: abrir el editor.");
                                     }
                                     Encabezado {
                                         width: root.ancho-overlay;
@@ -2301,6 +2328,15 @@ export component VentanaPrincipal inherits Window {
                                                         title: @tr("Releer las etiquetas...");
                                                         activated => { root.actualizar-datos-de-fila(indice, 0); }
                                                     }
+                                                }
+                                                // Las tandas de la pauta salen al aire; en EDITOR se quitan
+                                                // todas juntas. Siempre a la vista, para encontrarlo: se
+                                                // habilita en EDITOR cuando hay alguna en la lista.
+                                                MenuSeparator { }
+                                                MenuItem {
+                                                    title: @tr("Quitar las tandas encoladas");
+                                                    enabled: root.hay-tandas-encoladas && !root.al-aire;
+                                                    activated => { root.quitar-tandas-encoladas(); }
                                                 }
                                                 // Los marcadores de bloque fijo y los HTH no son temas del catalogo.
                                                 if fila.marcador == 0 && fila.hth == 0: MenuItem {
@@ -2391,7 +2427,9 @@ export component VentanaPrincipal inherits Window {
                                             }
                                             Celda {
                                                 width: root.ancho-tipo;
-                                                valor: Iconografia.nombre-de-tipo(fila.tipo);
+                                                // Compacto: solo el icono; el nombre, en el globo.
+                                                valor: root.columnas-compactas ? "" : Iconografia.nombre-de-tipo(fila.tipo);
+                                                ayuda: root.columnas-compactas ? Iconografia.nombre-de-tipo(fila.tipo) : "";
                                                 tono: root.tono-de-fila(fila);
                                                 alineacion: left;
                                                 // Icono del tipo, con el color de su franja.
@@ -2482,7 +2520,7 @@ export component VentanaPrincipal inherits Window {
                                     }
                                 }
                                 if root.filas.length == 0: Text {
-                                    text: @tr("La lista esta vacia");
+                                    text: @tr("La lista está vacía");
                                     color: Palette.foreground.transparentize(40%);
                                     horizontal-alignment: center;
                                     vertical-alignment: center;
@@ -2495,7 +2533,7 @@ export component VentanaPrincipal inherits Window {
                         spacing: 8px;
                         ayuda-de-la-lista := Text {
                             horizontal-stretch: 1;
-                            text: @tr("Doble clic en el numero, el titulo o el artista: reproducir. En las demas columnas: abrir el editor (overlay en cursiva: sugerido). En un marcador: seleccionar el bloque. Las pistas nuevas se insertan despues de la seleccionada.");
+                            text: @tr("Doble clic en el número, el título o el artista: reproducir. En las demás columnas: abrir el editor (overlay en cursiva: sugerido). En un marcador: seleccionar el bloque. Las pistas nuevas se insertan después de la seleccionada.");
                             color: Palette.foreground.transparentize(40%);
                             font-size: 12px;
                             vertical-alignment: center;
@@ -2508,7 +2546,7 @@ export component VentanaPrincipal inherits Window {
                             vertical-alignment: center;
                             TouchArea {
                                 Tooltip {
-                                    text: @markdown("\{@tr("Suma de las duraciones descontando los segundos de mezcla entre temas. El restante cuenta desde la posicion actual hasta el final de la lista.")}");
+                                    text: @markdown("\{@tr("Suma de las duraciones descontando los segundos de mezcla entre temas. El restante cuenta desde la posición actual hasta el final de la lista.")}");
                                 }
                             }
                         }
@@ -2618,7 +2656,7 @@ export component VentanaPrincipal inherits Window {
                         if root.ajustes-de-efectos-visibles: BotonEncendido {
                             texto: @tr("Ajuste inteligente");
                             icono: @image-url("iconos/ajuste-inteligente.svg");
-                            ayuda: @tr("Iguala el efecto con la musica y baja la musica segun lo fuerte que suena ese tramo");
+                            ayuda: @tr("Iguala el efecto con la música y baja la música según lo fuerte que suena ese tramo");
                             activo <=> root.efecto-inteligente;
                             alternado => { root.efecto-ajustado(); }
                         }
@@ -2640,10 +2678,10 @@ export component VentanaPrincipal inherits Window {
                                     value <=> root.volumen-de-efecto;
                                     changed => { root.efecto-ajustado(); }
                                     doble-clic => {
-                                        root.volumen-de-efecto = 0;
+                                        root.volumen-de-efecto = 3;
                                         root.efecto-ajustado();
                                     }
-                                    Tooltip { text: @markdown("\{@tr("Volumen del efecto. Con ajuste inteligente, 0 dB es la sonoridad de la musica. Doble clic: 0 dB")}"); }
+                                    Tooltip { text: @markdown("\{@tr("Volumen del efecto. Con ajuste inteligente, 0 dB es la sonoridad de la música. Doble clic: +3 dB")}"); }
                                 }
                                 Text {
                                     min-width: 50px;
@@ -2667,10 +2705,10 @@ export component VentanaPrincipal inherits Window {
                                     value <=> root.separacion;
                                     changed => { root.efecto-ajustado(); }
                                     doble-clic => {
-                                        root.separacion = 12;
+                                        root.separacion = 10;
                                         root.efecto-ajustado();
                                     }
-                                    Tooltip { text: @markdown("\{@tr("Con ajuste inteligente: cuántos dB por debajo del efecto queda la música (más, la baja más). También vale para la voz del anuncio HTH sobre su base. Doble clic: 12 dB")}"); }
+                                    Tooltip { text: @markdown("\{@tr("Con ajuste inteligente: cuántos dB por debajo del efecto queda la música (más, la baja más). También vale para la voz del anuncio HTH sobre su base. Doble clic: 10 dB")}"); }
                                 }
                                 if !root.efecto-inteligente: Deslizante {
                                     horizontal-stretch: 1;
@@ -2690,7 +2728,7 @@ export component VentanaPrincipal inherits Window {
                             }
                             Row {
                                 Text {
-                                    text: @tr("Atenua en");
+                                    text: @tr("Atenúa en");
                                     vertical-alignment: center;
                                 }
                                 Deslizante {
@@ -2702,10 +2740,10 @@ export component VentanaPrincipal inherits Window {
                                     enabled: root.atenuar;
                                     changed => { root.efecto-ajustado(); }
                                     doble-clic => {
-                                        root.anticipacion = 0.04;
+                                        root.anticipacion = 0.24;
                                         root.efecto-ajustado();
                                     }
-                                    Tooltip { text: @markdown("\{@tr("Segundos en que la musica baja; la bajada termina justo cuando arranca el efecto. Doble clic: 40 ms (1/25 s)")}"); }
+                                    Tooltip { text: @markdown("\{@tr("Segundos en que la música baja; la bajada termina justo cuando arranca el efecto. Doble clic: 0,24 s")}"); }
                                 }
                                 Text {
                                     min-width: 50px;
@@ -2727,10 +2765,10 @@ export component VentanaPrincipal inherits Window {
                                     value <=> root.recuperacion;
                                     changed => { root.efecto-ajustado(); }
                                     doble-clic => {
-                                        root.recuperacion = 0.8;
+                                        root.recuperacion = 1.2;
                                         root.efecto-ajustado();
                                     }
-                                    Tooltip { text: @markdown("\{@tr("Recuperacion: segundos en que la musica vuelve despues del efecto. Doble clic: 0,8 s")}"); }
+                                    Tooltip { text: @markdown("\{@tr("Recuperación: segundos en que la música vuelve después del efecto. Doble clic: 1,2 s")}"); }
                                 }
                                 Text {
                                     min-width: 50px;
@@ -2809,7 +2847,7 @@ export component VentanaPrincipal inherits Window {
                                                 menu-hth.show({ x: self.mouse-x, y: self.mouse-y });
                                             }
                                         }
-                                        Tooltip { text: @markdown("\{root.ocultar-textos ? @tr("HTH") + ": " : ""}\{@tr("Inserta en la lista el anuncio de hora, temperatura y humedad, despues de la pista seleccionada. Se arma con la hora del momento en que sale al aire; con bases musicales, se dice sobre una base en su ventana de overlay. Clic derecho: cambiar la localidad del clima, actualizarlo ahora o elegir la carpeta de las locuciones")}"); }
+                                        Tooltip { text: @markdown("\{root.ocultar-textos ? @tr("HTH") + ": " : ""}\{@tr("Inserta en la lista el anuncio de hora, temperatura y humedad, después de la pista seleccionada. Se arma con la hora del momento en que sale al aire; con bases musicales, se dice sobre una base en su ventana de overlay. Clic derecho: cambiar la localidad del clima, actualizarlo ahora o elegir la carpeta de las locuciones")}"); }
                                     }
                                 }
                             }
@@ -2863,5 +2901,68 @@ export component VentanaPrincipal inherits Window {
                 overflow: elide;
             }
         }
+    }
+
+    // Salir del aire: una tarjeta dentro de la ventana, no un dialogo modal,
+    // asi la emision, el reloj, las tandas y el MCP siguen andando mientras
+    // se decide (y no puede quedar escondida detras de otra ventana).
+    if root.pregunta-de-salir-del-aire > 0: Rectangle {
+        x: (root.width - self.width) / 2;
+        y: 150px;
+        width: min(560px, root.width - 32px);
+        height: pregunta.preferred-height;
+        border-radius: 8px;
+        border-width: 2px;
+        border-color: #dc3545;
+        background: Palette.background;
+        drop-shadow-blur: 16px;
+        drop-shadow-color: #000000a0;
+        drop-shadow-offset-y: 4px;
+        // Los clics no pasan a la lista de abajo.
+        TouchArea { }
+        pregunta := VerticalLayout {
+            padding: 16px;
+            spacing: 10px;
+            Text {
+                text: root.pregunta-de-salir-del-aire == 2
+                    ? @tr("La reproducción se detuvo en modo AL AIRE. ¿Pasar a modo EDITOR?")
+                    : @tr("¿Salir del modo AL AIRE y pasar a modo EDITOR?");
+                font-size: 16px;
+                font-weight: 700;
+                wrap: word-wrap;
+            }
+            Text {
+                text: @tr("En EDITOR todos los comandos quedan habilitados. Si sigue AL AIRE, la secuencia queda protegida para cuando se vuelva a reproducir.");
+                wrap: word-wrap;
+                color: Palette.foreground.transparentize(15%);
+            }
+            if root.pregunta-quita-tandas: Text {
+                text: @tr("Al pasar a EDITOR se quitan de la lista las tandas encoladas que todavía no sonaron; los avisos de órdenes se reponen en la próxima tanda al aire.");
+                wrap: word-wrap;
+                color: #f0ad4e;
+            }
+            HorizontalLayout {
+                alignment: end;
+                spacing: 8px;
+                Button {
+                    text: @tr("Pasar a EDITOR");
+                    primary: true;
+                    clicked => { root.respuesta-salir-del-aire(true); }
+                }
+                Button {
+                    text: @tr("Seguir AL AIRE");
+                    clicked => { root.respuesta-salir-del-aire(false); }
+                }
+            }
+        }
+    }
+
+    // Preguntas y avisos al usuario, dentro de la ventana (va ultima:
+    // queda por encima de todo).
+    TarjetaDeDialogo {
+        x: 0;
+        y: 0;
+        width: root.width;
+        height: root.height;
     }
 }

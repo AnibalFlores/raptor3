@@ -86,20 +86,22 @@ fn cablear(ventana: &PautaDeTandas) {
     ventana.on_nueva(|| con_controlador(Controlador::nueva_tanda_en_la_pauta));
     let debil = ventana.as_weak();
     ventana.on_quitar(move || {
-        let mut nombre = None;
-        con_controlador(|c| nombre = c.pauta.elegida.clone());
-        let Some(nombre) = nombre else { return };
-        let mut dialogo = rfd::MessageDialog::new()
-            .set_level(rfd::MessageLevel::Warning)
-            .set_title(&tr!("Quitar tanda"))
-            .set_description(tr!("¿Quitar la tanda «{nombre}» de la programacion?\n\nLo que ya se encolo en la lista queda.", nombre = nombre))
-            .set_buttons(rfd::MessageButtons::OkCancel);
-        if let Some(ventana) = debil.upgrade() {
-            dialogo = dialogo.set_parent(&ventana.window().window_handle());
-        }
-        if dialogo.show() == rfd::MessageDialogResult::Ok {
-            con_controlador(Controlador::quitar_tanda_de_la_pauta);
-        }
+        let debil = debil.clone();
+        super::dialogos::sin_bloquear(async move {
+            let mut nombre = None;
+            con_controlador(|c| nombre = c.pauta.elegida.clone());
+            let Some(nombre) = nombre else { return };
+            let dialogo = super::dialogos::Pregunta::new(
+        &debil,
+        super::dialogos::Nivel::Advertencia,
+        &tr!("Quitar tanda"),
+        tr!("¿Quitar la tanda «{nombre}» de la programación?\n\nLo que ya se encoló en la lista queda.", nombre = nombre),
+        super::dialogos::Botones::AceptarCancelar,
+    );
+            if dialogo.show().await == super::dialogos::Respuesta::Si {
+                con_controlador(Controlador::quitar_tanda_de_la_pauta);
+            }
+        });
     });
     ventana.on_encolar_ahora(|| con_controlador(Controlador::encolar_desde_la_pauta));
     ventana.on_guardar(|| con_controlador(Controlador::guardar_tanda_de_la_pauta));
@@ -154,7 +156,7 @@ impl Controlador {
                             fecha_con_anio(salida)
                         }
                     }
-                    None if tanda.activa => tr!("sin proximas").into(),
+                    None if tanda.activa => tr!("sin próximas").into(),
                     None => tr!("inactiva"),
                 };
                 let tolerancia = format!("-{} / +{}", describir_minutos(tanda.antes), describir_minutos(tanda.despues));

@@ -110,13 +110,13 @@ impl Controlador {
         selector.ventana.set_buscando(false);
         let (encontradas, resumen) = match resultado {
             Ok(encontradas) if encontradas.is_empty() => {
-                (encontradas, tr!("No se encontro «{nombre}». Pruebe con otro nombre o sin abreviaturas.", nombre = nombre))
+                (encontradas, tr!("No se encontró «{nombre}». Pruebe con otro nombre o sin abreviaturas.", nombre = nombre))
             }
             Ok(encontradas) => {
-                let resumen = tr!("{} localidad(es) para «{nombre}»; elija la suya por la region.", encontradas.len(), nombre = nombre);
+                let resumen = tr!("{} localidad(es) para «{nombre}»; elija la suya por la región.", encontradas.len(), nombre = nombre);
                 (encontradas, resumen)
             }
-            Err(error) => (Vec::new(), tr!("{error}. Revise la conexion a internet.", error = error)),
+            Err(error) => (Vec::new(), tr!("{error}. Revise la conexión a internet.", error = error)),
         };
         selector.modelo.set_vec(encontradas.iter().map(fila).collect::<Vec<_>>());
         // Con una sola coincidencia queda elegida.

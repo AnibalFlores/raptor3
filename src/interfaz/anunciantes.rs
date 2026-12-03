@@ -49,28 +49,30 @@ fn cablear(ventana: &AnunciantesDeLaEmisora) {
     }));
     let debil = ventana.as_weak();
     ventana.on_quitar(move || {
-        let mut nombre = None;
-        con_controlador(|c| nombre = c.anunciantes_de_la_ventana.elegido.clone());
-        let Some(nombre) = nombre else { return };
-        let mut dialogo = rfd::MessageDialog::new()
-            .set_level(rfd::MessageLevel::Warning)
-            .set_title(&tr!("Quitar anunciante"))
-            .set_description(tr!("¿Quitar la ficha del anunciante «{nombre}»?", nombre = nombre))
-            .set_buttons(rfd::MessageButtons::OkCancel);
-        if let Some(ventana) = debil.upgrade() {
-            dialogo = dialogo.set_parent(&ventana.window().window_handle());
-        }
-        if dialogo.show() == rfd::MessageDialogResult::Ok {
-            con_controlador(|c| match c.quitar_anunciante(&nombre) {
-                Ok(mensaje) => {
-                    c.cargar_formulario_de_anunciante(None, None);
-                    c.anunciantes_de_la_ventana.es_nuevo = false;
-                    c.anunciantes_de_la_ventana.ventana.set_editando(false);
-                    c.avisar_en_anunciantes(&mensaje, false);
-                }
-                Err(error) => c.avisar_en_anunciantes(&error, true),
-            });
-        }
+        let debil = debil.clone();
+        super::dialogos::sin_bloquear(async move {
+            let mut nombre = None;
+            con_controlador(|c| nombre = c.anunciantes_de_la_ventana.elegido.clone());
+            let Some(nombre) = nombre else { return };
+            let dialogo = super::dialogos::Pregunta::new(
+        &debil,
+        super::dialogos::Nivel::Advertencia,
+        &tr!("Quitar anunciante"),
+        tr!("¿Quitar la ficha del anunciante «{nombre}»?", nombre = nombre),
+        super::dialogos::Botones::AceptarCancelar,
+    );
+            if dialogo.show().await == super::dialogos::Respuesta::Si {
+                con_controlador(|c| match c.quitar_anunciante(&nombre) {
+                    Ok(mensaje) => {
+                        c.cargar_formulario_de_anunciante(None, None);
+                        c.anunciantes_de_la_ventana.es_nuevo = false;
+                        c.anunciantes_de_la_ventana.ventana.set_editando(false);
+                        c.avisar_en_anunciantes(&mensaje, false);
+                    }
+                    Err(error) => c.avisar_en_anunciantes(&error, true),
+                });
+            }
+        });
     });
     ventana.on_nueva_orden(|| con_controlador(Controlador::nueva_orden_del_anunciante));
     ventana.on_guardar(|| con_controlador(Controlador::guardar_anunciante_de_la_ventana));
@@ -166,7 +168,7 @@ impl Controlador {
         let ficha = self.ficha_de_anunciante(nombre).cloned().ok_or_else(|| tr!("No hay un anunciante llamado «{nombre}».", nombre = nombre))?;
         let ordenes = self.ordenes.ordenes().iter().filter(|orden| ficha.se_llama(&orden.anunciante)).count();
         if ordenes > 0 {
-            return Err(tr!("«{}» tiene {ordenes} orden(es): quitelas antes o desactive el anunciante para conservar su historial.", ficha.nombre, ordenes = ordenes));
+            return Err(tr!("«{}» tiene {ordenes} orden(es): quítelas antes o desactive el anunciante para conservar su historial.", ficha.nombre, ordenes = ordenes));
         }
         self.anunciantes.quitar_anunciante(&ficha.nombre);
         let mensaje = tr!("Anunciante «{}» quitado.", ficha.nombre);
@@ -189,13 +191,13 @@ impl Controlador {
             let (total, activas) = cuentas.get(&crate::dominio::simplificar_nombre(&ficha.nombre)).map_or((0, 0), |cuenta| (cuenta.1, cuenta.2));
             let dato = |etiqueta: &str, valor: &str| if valor.is_empty() { None } else { Some(format!("{etiqueta} {valor}")) };
             let datos: Vec<String> = [
-                dato("razon social", &ficha.razon_social),
+                dato("razón social", &ficha.razon_social),
                 dato("CUIT", &ficha.cuit),
                 dato("rubro", &ficha.rubro),
                 dato("contacto", &ficha.contacto),
                 dato("tel.", &ficha.telefono),
                 dato("correo", &ficha.correo),
-                dato("direccion", &ficha.direccion),
+                dato("dirección", &ficha.direccion),
                 dato("agencia", &ficha.agencia),
                 dato("notas", &ficha.notas),
             ]
@@ -211,7 +213,7 @@ impl Controlador {
             .map(|(_, (nombre, total, _))| tr!("{nombre} ({total} orden(es))", nombre = nombre, total = total))
             .collect();
         if !sin_ficha.is_empty() {
-            texto.push_str(&tr!("Nombrados en ordenes sin ficha: {}.", sin_ficha.join(", ")));
+            texto.push_str(&tr!("Nombrados en órdenes sin ficha: {}.", sin_ficha.join(", ")));
         }
         texto.trim_end().to_string()
     }
@@ -311,7 +313,7 @@ impl Controlador {
             filas.push(FilaDeAnunciante {
                 nombre: nombre.clone().into(),
                 ordenes: tr!("{activas} activa(s) de {total}", activas = activas, total = total).into(),
-                estado: tr!("sin ficha: elijalo y carguela").into(),
+                estado: tr!("sin ficha: elíjalo y cárguela").into(),
                 sin_ficha: true,
                 activo: true,
                 seleccionada: es_el_elegido(nombre),
@@ -323,10 +325,10 @@ impl Controlador {
         let incompletos = filas.iter().filter(|fila| !fila.sin_ficha && !fila.estado.is_empty()).count();
         let mut resumen = tr!("{} anunciante(s) con ficha", self.anunciantes.anunciantes().len());
         if sin_ficha > 0 {
-            resumen.push_str(&tr!("; {sin_ficha} nombrado(s) en ordenes SIN FICHA", sin_ficha = sin_ficha));
+            resumen.push_str(&tr!("; {sin_ficha} nombrado(s) en órdenes SIN FICHA", sin_ficha = sin_ficha));
         }
         if incompletos > 0 {
-            resumen.push_str(&tr!("; {incompletos} con datos de facturacion incompletos", incompletos = incompletos));
+            resumen.push_str(&tr!("; {incompletos} con datos de facturación incompletos", incompletos = incompletos));
         }
         resumen.push('.');
         let ventana = &self.anunciantes_de_la_ventana;
@@ -351,7 +353,7 @@ impl Controlador {
         let ficha = self.ficha_de_anunciante(&nombre).cloned();
         self.cargar_formulario_de_anunciante(ficha.as_ref(), Some(&nombre));
         let aviso = match &ficha {
-            None => tr!("«{nombre}» esta nombrado en ordenes pero no tiene ficha: complete sus datos y pulse Cargar anunciante.", nombre = nombre),
+            None => tr!("«{nombre}» está nombrado en órdenes pero no tiene ficha: complete sus datos y pulse Cargar anunciante.", nombre = nombre),
             Some(ficha) if !ficha.faltantes().is_empty() => tr!("Para facturarle falta: {}.", ficha.faltantes().join(", ")),
             Some(_) => String::new(),
         };
@@ -397,7 +399,7 @@ impl Controlador {
             return;
         };
         if !ficha.activo {
-            return self.avisar_en_anunciantes(&tr!("«{}» esta inactivo: activelo para cargarle ordenes.", ficha.nombre), true);
+            return self.avisar_en_anunciantes(&tr!("«{}» está inactivo: actívelo para cargarle órdenes.", ficha.nombre), true);
         }
         if let Err(error) = self.abrir_orden_nueva_de(&ficha) {
             self.avisar_en_anunciantes(&error, true);

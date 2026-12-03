@@ -51,7 +51,7 @@
   <svg class="logo" viewBox="0 0 24 24" fill="#fd7e14" xmlns="http://www.w3.org/2000/svg"><path d="M12 2c5.523 0 10 4.477 10 10s-4.477 10 -10 10s-10 -4.477 -10 -10s4.477 -10 10 -10m0 5h-2a1 1 0 0 0 -1 1v8a1 1 0 0 0 1 1l.117 -.007a1 1 0 0 0 .883 -.993v-2.332l2.2 2.932a1 1 0 0 0 1.4 .2l.096 -.081a1 1 0 0 0 .104 -1.319l-1.903 -2.538l.115 -.037a3.001 3.001 0 0 0 -1.012 -5.825m0 2a1 1 0 0 1 0 2h-1v-2z"/></svg>
   <h1>MCP Raptor Player</h1>
   <div class="sub">Manual de usuario</div>
-  <div class="datos">Versión 1.1.0 · Noviembre de 2026<br>Windows 10/11, Linux y macOS</div>
+  <div class="datos">Versión 1.2.0 · Diciembre de 2026<br>Windows 10/11, Linux y macOS</div>
 </section>
 
 <h1>Un poco de historia</h1>
@@ -302,7 +302,7 @@
   <li><strong>Sonoridad</strong> en LUFS y pico real, para nivelar el volumen entre temas.</li>
   <li><strong>Ventana de overlay sugerida:</strong> busca un tramo instrumental de al menos 4 segundos (sin voz cantada) donde se puede pisar el tema. Acierta en la mayoría de los temas con voz; con voces muy procesadas, coros o rap puede fallar, y siempre se puede corregir a mano.</li>
 </ul>
-<div class="nota">Todo lo que el análisis propone se muestra como <strong>Automático</strong>. Si el usuario lo cambia, pasa a <strong>Manual</strong> y el análisis ya no lo toca. El botón <span class="ui">Volver al automatico</span> del editor deshace los cambios manuales.</div>
+<div class="nota">Todo lo que el análisis propone se muestra como <strong>Automático</strong>. Si el usuario lo cambia, pasa a <strong>Manual</strong> y el análisis ya no lo toca. El botón <span class="ui">Volver al automático</span> del editor deshace los cambios manuales.</div>
 
 <h2>5. Mezcla entre temas y nivelación</h2>
 <h3>Fader (mezcla manual)</h3>
@@ -323,7 +323,7 @@
 </ul>
 <h3>Nivelar volumen</h3>
 <p>La opción <span class="ui">Autonivel</span> lleva cada tema a una misma sonoridad, elegida en el combo de al lado: <strong>−14 LUFS</strong> (más rango dinámico), <strong>−11 LUFS</strong> (el predeterminado) o <strong>−8 LUFS</strong> (más fuerte). Cada objetivo tiene límites de subida y de bajada y un techo de pico real.</p>
-<p><strong>Avisos al máximo volumen.</strong> Los elementos de tipo <strong>Comercial</strong>, <strong>Publicidad</strong> y <strong>Anuncio</strong> suenan siempre al máximo volumen sin distorsionar, para destacarse de la música, esté o no activa la nivelación: se suben hasta que su pico real llega a −1 dBTP (como mucho +6 dB) y nunca se bajan. Un aviso que ya viene al tope suena como está. El ajuste se ve en <code>listar_pistas</code> por MCP («aviso al maximo volumen»).</p>
+<p><strong>Avisos al máximo volumen.</strong> Los elementos de tipo <strong>Comercial</strong>, <strong>Publicidad</strong> y <strong>Anuncio</strong> suenan siempre al máximo volumen sin distorsionar, para destacarse de la música, esté o no activa la nivelación: se suben hasta que su pico real llega a −1 dBTP (como mucho +6 dB) y nunca se bajan. Un aviso que ya viene al tope suena como está. El ajuste se ve en <code>listar_pistas</code> por MCP («aviso al máximo volumen»).</p>
 
 <h2>6. Efectos, overlay y botonera</h2>
 <ul>
@@ -404,6 +404,7 @@
   <tr><td><code>encolar_tanda</code></td><td>Encola ya una tanda programada en el próximo corte, fuera de su horario.</td></tr>
   <tr><td><code>listar_tandas</code></td><td>Las tandas programadas con su regla, sus avisos, la próxima salida y la última atendida.</td></tr>
   <tr><td><code>quitar_tanda</code></td><td>Quita una tanda de la programación (lo ya encolado queda en la lista).</td></tr>
+  <tr><td><code>quitar_tandas_encoladas</code></td><td>En modo EDITOR, quita de la lista las tandas que encoló la pauta (menos la que suena); los avisos de órdenes que no sonaron se reponen en la próxima tanda al aire.</td></tr>
   <tr><td><code>registro_de_comerciales</code></td><td>Salidas al aire entre dos fechas, con su tanda y su orden; se puede filtrar por anunciante, título o tanda.</td></tr>
   <tr><td><code>programar_orden</code></td><td>Carga una orden de publicidad (o reemplaza la del mismo nombre): anunciante, rubro, vigencia, días, franja, una frecuencia (<code>cada_minutos</code>, <code>veces_por_dia</code> u <code>horarios</code>), avisos, tandas permitidas y prioridad.</td></tr>
   <tr><td><code>listar_ordenes</code></td><td>Las órdenes con cuántas salidas se ubicaron hoy de las que piden.</td></tr>
@@ -435,7 +436,9 @@
 <h3>Al abrir</h3>
 <p>La ventana se maximiza y recupera la última lista, con el último tema marcado. Si el servidor MCP no puede usar su puerto, el reproductor funciona igual, sin control remoto.</p>
 <h3>Al salir</h3>
-<p>Al cerrar la ventana principal (si hay música sonando, después de confirmar) se guarda la lista y se cierran antes todas las ventanas que estén abiertas: el editor (con su preescucha), el catálogo (y su descarga de carátulas), la actualización de datos, el mantenimiento, la pauta, las órdenes, los avisos, los anunciantes, la localidad del clima y Acerca de.</p>
+<p>Al cerrar la ventana principal (si hay música sonando, después de confirmar; mientras se decide, la emisión sigue) se guarda la lista y se cierran antes todas las ventanas que estén abiertas: el editor (con su preescucha), el catálogo (y su descarga de carátulas), la actualización de datos, el mantenimiento, la pauta, las órdenes, los avisos, los anunciantes, la localidad del clima y Acerca de.</p>
+<h3>Preguntas y avisos</h3>
+<p>Las confirmaciones (limpiar la lista, quitar varias pistas, descatalogar, salir con música, quitar una tanda u orden...) y los avisos aparecen como una <strong>tarjeta dentro de la ventana</strong> que los pide, con el fondo oscurecido y un borde azul (información), naranja (advertencia) o rojo (error). <kbd>Enter</kbd> elige el primer botón y <kbd>Escape</kbd> cancela (o responde No). Mientras la tarjeta está abierta el programa sigue funcionando: la emisión, el paso al tema siguiente, las tandas, el reloj y el MCP no se detienen. Solo elegir archivos o carpetas usa el selector del sistema, que tampoco frena nada.</p>
 <h3>Idioma</h3>
 <p>La interfaz está en <strong>español</strong> y en <strong>inglés</strong>. La primera vez se abre en inglés si la cuenta del sistema está en inglés, y en español en cualquier otro caso. Para cambiarlo, use <span class="ui">Ventana › Idioma / Language</span> (el menú se llama igual en los dos idiomas, para encontrarlo aunque no se entienda el actual). El cambio es inmediato, sin reiniciar, y se recuerda para la próxima vez.</p>
 <ul>
@@ -548,7 +551,7 @@
 <h3>Bloques fijos</h3>
 <p>Un <strong>bloque fijo</strong> es un tramo de la lista que <span class="ui">Mezclar</span> y <span class="ui">BPM</span> no cambian: por ejemplo, una tanda con su orden, un programa armado a mano o lo que tiene que salir a una hora. Se marca con dos filas especiales, un <strong>inicio</strong> y un <strong>fin</strong>, que se ven en gris con su propio ícono; las pistas que quedan entre los dos llevan una línea gris a la derecha.</p>
 <ul>
-  <li><span class="ui">Agregar › Fijar la seleccion como bloque</span> pone un inicio antes de la primera pista seleccionada y un fin después de la última. <span class="ui">Inicio de bloque fijo</span> y <span class="ui">Fin de bloque fijo</span> insertan uno solo, después de la seleccionada.</li>
+  <li><span class="ui">Agregar › Fijar la selección como bloque</span> pone un inicio antes de la primera pista seleccionada y un fin después de la última. <span class="ui">Inicio de bloque fijo</span> y <span class="ui">Fin de bloque fijo</span> insertan uno solo, después de la seleccionada.</li>
   <li>Al mezclar u ordenar, lo de adentro queda en su lugar y en su orden, y solo se reordena lo que está afuera. La barra de estado dice cuántos temas quedaron sin cambios.</li>
   <li>Los marcadores <strong>no suenan</strong>: la reproducción y las mezclas pasan de largo, sin aviso, y la mezcla se hace entre el tema anterior y el siguiente. No suman duración y se guardan con la lista.</li>
   <li>Un inicio sin fin fija hasta el final de la lista; un fin sin inicio fija desde el fin anterior (o desde el principio).</li>
@@ -557,7 +560,7 @@
 </ul>
 
 <h3>Buscar en el catálogo</h3>
-<p>El <strong>catálogo</strong> guarda los datos de cada tema que alguna vez entró a la lista. <span class="ui">Archivo › Buscar en el catalogo...</span>, <span class="ui">Agregar › Desde el catalogo...</span> o <kbd>Ctrl</kbd>+<kbd>Mayús</kbd>+<kbd>F</kbd> abren un buscador para volver a traerlos sin recorrer carpetas.</p>
+<p>El <strong>catálogo</strong> guarda los datos de cada tema que alguna vez entró a la lista. <span class="ui">Archivo › Buscar en el catálogo...</span>, <span class="ui">Agregar › Desde el catálogo...</span> o <kbd>Ctrl</kbd>+<kbd>Mayús</kbd>+<kbd>F</kbd> abren un buscador para volver a traerlos sin recorrer carpetas.</p>
 <figure>
   <img src="imagenes/buscador.png" alt="Buscador del catálogo">
   <figcaption>Temas de Alejandro Sanz que no suenan hace más de 30 días («artista:sanz sonado:>30d»); dos elegidos para insertar.</figcaption>
@@ -569,7 +572,7 @@
   <li>Se elige como en la lista: clic, <kbd>Ctrl</kbd>+clic y <kbd>Mayús</kbd>+clic.</li>
   <li><strong>Clic derecho</strong> en un tema: <span class="ui">Editar...</span> (abre el editor, aunque el tema no esté en la lista), <span class="ui">Actualizar datos</span> (releer las etiquetas o completar desde internet) y <span class="ui">Descatalogar...</span> (lo quita de la lista y borra sus datos guardados, después de confirmar; el archivo no se borra). Sobre un tema elegido, vale para todos los elegidos.</li>
   <li><span class="ui">Carátulas</span> busca la carátula de los temas elegidos (o de todos los resultados, si no hay elegidos): los que tienen la suya, en el archivo o en su carpeta, no se consultan; las que faltan se descargan de internet (Deezer, iTunes y MusicBrainz, una consulta por segundo) y quedan guardadas en la carpeta de datos. El aviso de abajo dice cuántas eran propias, cuántas se descargaron y cuántas no se encontraron.</li>
-  <li><span class="ui">Insertar despues de la seleccionada</span> (o <kbd>Enter</kbd>, o doble clic en un tema) los pone en la lista después de la pista seleccionada en la ventana principal; <span class="ui">Agregar al final</span>, al final. Los que ya están en la lista no se repiten.</li>
+  <li><span class="ui">Insertar después de la seleccionada</span> (o <kbd>Enter</kbd>, o doble clic en un tema) los pone en la lista después de la pista seleccionada en la ventana principal; <span class="ui">Agregar al final</span>, al final. Los que ya están en la lista no se repiten.</li>
   <li>La columna <em>En lista</em> marca los que ya están. Los que figuran <em>sin archivo</em> se movieron o se borraron: no se insertan (ver la sección 19). Los de tipo Efecto no aparecen, porque solo van en la botonera.</li>
   <li><kbd>Esc</kbd> limpia la búsqueda y, con el texto vacío, cierra la ventana.</li>
 </ul>
@@ -592,6 +595,7 @@
       <li>Una fecha: <code>sonado:2026-11-03</code>, <code>sonado:03/11/2026</code>, <code>sonado:3/11</code> (de este año) o un mes entero, <code>sonado:2026-11</code>. Las fechas con barras se escriben en el orden del formato de fecha elegido (en mes/día/año, <code>sonado:11/03/2026</code>), también con el año corto como en la columna (<code>sonado:03/11/26</code>); el día es el de la localidad del HTH.</li>
       <li>Antes o después de una fecha, o entre dos: <code>sonado:&lt;01/10/2026</code>, <code>sonado:&gt;=2026-11-01</code>, <code>sonado:2026-10-01..2026-10-15</code>.</li>
     </ul></td></tr>
+  <tr><td>Comillas vacías</td><td>Lo que no tiene ese dato: <code>genero:""</code> (sin género), <code>tipo:""</code> (sin clasificar), <code>album:""</code>, <code>anio:""</code>, <code>bpm:""</code>, <code>ranking:""</code> (sin estrellas). Negado, <code>-genero:""</code>, lo que sí lo tiene. Un espacio después de los dos puntos no cambia nada: <code>tipo: tema genero: ""</code> es lo mismo que <code>tipo:tema genero:""</code>.</td></tr>
   <tr><td><code>-</code> adelante</td><td>Niega cualquier condición o palabra: <code>-genero:cumbia</code>, <code>-sanz</code>. <code>-sonado:&lt;30d</code> encuentra lo que no sonó en los últimos 30 días, <strong>incluidos los que nunca sonaron</strong> (en cambio <code>sonado:&gt;30d</code> deja afuera a los que nunca sonaron).</td></tr>
 </table>
 <p>Los datos con número se comparan con <code>=</code>, <code>&gt;</code>, <code>&gt;=</code>, <code>&lt;</code> y <code>&lt;=</code>, o con un tramo <code>desde..hasta</code> (se puede dejar abierto un lado: <code>anio:..1979</code>, <code>bpm:130..</code>). Un tema sin el dato (sin año, sin BPM, nunca reproducido) no cumple la condición. Si un prefijo tiene un valor que no se entiende, el buscador muestra <em>Búsqueda no válida</em> y la barra de estado explica qué escribir. Una palabra con dos puntos que no es un prefijo (<code>12:30</code>) se busca como texto.</p>
@@ -620,8 +624,8 @@
 <ul>
   <li><strong>EDITOR</strong> (el de siempre): todo está permitido.</li>
   <li><strong>AL AIRE</strong> (en rojo) protege la secuencia que sale al aire. Se puede <span class="ui">Detener</span> y pasar con <span class="ui">Siguiente</span> usando los segundos del fader, y agregar o quitar temas de a uno (también <span class="ui">Encolar como siguiente</span>). No se admite lo que la altera mucho o la rompe: adelantar o retroceder dentro del tema (la barra y la onda no responden, pero siguen mostrando el avance y las marcas de overlay, outro y mezcla), <span class="ui">Anterior</span>, saltar a otra pista con doble clic o <span class="ui">Reproducir</span> mientras suena una, <span class="ui">Mezclar</span>, <span class="ui">BPM</span>, <span class="ui">Limpiar</span>, cargar otra lista y quitar o mover varias pistas de una vez. <span class="ui">Siguiente</span> sigue el orden de la lista, sin saltar al tema marcado con el selector, y el renglón grande alterna el tema que suena con el siguiente, para saber siempre qué viene. Cada comando rechazado avisa por qué en la línea de estado.</li>
-  <li>Al pulsar <span class="ui">Detener</span> al aire, cuando termina el fundido el programa pregunta si salir del modo AL AIRE: <strong>Sí</strong> pasa a EDITOR; <strong>No</strong> sigue AL AIRE para cuando se vuelva a reproducir.</li>
-  <li>Pasar a AL AIRE es inmediato; un clic en el botón rojo pregunta si salir del modo AL AIRE, igual que al detener: <strong>Sí</strong> pasa a EDITOR y <strong>No</strong> sigue AL AIRE.</li>
+  <li>Al pulsar <span class="ui">Detener</span> al aire, cuando termina el fundido aparece en la ventana una tarjeta que pregunta si salir del modo AL AIRE: <span class="ui">Pasar a EDITOR</span> o <span class="ui">Seguir AL AIRE</span> (para cuando se vuelva a reproducir). No es un diálogo aparte: mientras se decide, el reloj, las tandas, la botonera y el MCP siguen funcionando.</li>
+  <li>Pasar a AL AIRE es inmediato; un clic en el botón rojo muestra la misma tarjeta que al detener: <span class="ui">Pasar a EDITOR</span> o <span class="ui">Seguir AL AIRE</span>.</li>
   <li>Rige también para los comandos por MCP: <code>controlar_reproduccion</code> con <code>anterior</code>, <code>ordenar_lista</code>, <code>ajustar_controles</code> con <code>posicion_segundos</code> y <code>quitar_pistas</code> con más de una pista responden con el motivo. Por MCP, <code>detener</code> no pregunta: sigue AL AIRE, salvo que se pase <code>salir_del_aire: true</code>, que pasa a EDITOR. <code>estado_del_reproductor</code> informa el modo.</li>
 </ul>
 
@@ -641,7 +645,7 @@
 </ul>
 <h3>Anuncio de hora, temperatura y humedad (HTH)</h3>
 <p>Al final del panel, debajo de los mensajes de la botonera, el botón <span class="ui">HTH</span> inserta en la lista, después de la pista seleccionada, el servicio de hora, temperatura y humedad. En la lista se ve como «Hora, temperatura y humedad», con tipo <em>HTH</em> y franja celeste verdosa.</p>
-<p>El <strong>clima</strong> que dirá el anuncio se ve en el reloj de la ventana principal: la temperatura, la humedad y la localidad; al pasar el puntero, cuánto hace de la última lectura (por ejemplo «Buenos Aires: 13,9 °C, humedad 84 % — Ultima lectura hace 4 min»). Se consulta a Open-Meteo cada 10 minutos desde que se abre el programa. Si no hay conexión el reloj lo muestra en rojo <strong>sin datos</strong>, con la antigüedad de la última lectura si la hubo; mientras el dato tenga menos de una hora se sigue usando, y pasada la hora el anuncio dice solo la hora.</p>
+<p>El <strong>clima</strong> que dirá el anuncio se ve en el reloj de la ventana principal: la temperatura, la humedad y la localidad; al pasar el puntero, cuánto hace de la última lectura (por ejemplo «Buenos Aires: 13,9 °C, humedad 84 % — Última lectura hace 4 min»). Se consulta a Open-Meteo cada 10 minutos desde que se abre el programa. Si no hay conexión el reloj lo muestra en rojo <strong>sin datos</strong>, con la antigüedad de la última lectura si la hubo; mientras el dato tenga menos de una hora se sigue usando, y pasada la hora el anuncio dice solo la hora.</p>
 <p><strong>Clic derecho en <span class="ui">HTH</span></strong> abre un menú con:</p>
 <ul>
   <li><span class="ui">Insertar el anuncio HTH</span>: lo mismo que el clic.</li>
@@ -677,11 +681,11 @@
   <tr><td><span class="ui">Modo libre</span></td><td>Botón de dos estados, como el de AL AIRE. En <strong>verde</strong> (activo): el efecto suena al pulsarlo. Gris (trabado): espera la ventana de overlay del tema. Cada clic alterna.</td></tr>
   <tr><td><span class="ui">Bajar la música durante el efecto</span></td><td>Activa la atenuación de la música.</td></tr>
   <tr><td><span class="ui">Ajuste inteligente</span></td><td>Iguala el efecto con la música y decide cuánto bajarla según lo fuerte de ese tramo.</td></tr>
-  <tr><td><span class="ui">Efecto</span> (dB)</td><td>Volumen del efecto. Con ajuste inteligente, 0 dB es la sonoridad de la música. Doble clic: 0 dB.</td></tr>
-  <tr><td><span class="ui">Separación</span> (con ajuste inteligente)</td><td>Cuántos dB por debajo del efecto queda la música: con más separación, la música baja más. Según lo fuerte del tramo, baja hasta la separación más 6 dB. Va de 4 a 24 dB; doble clic: 12 dB. También vale para la <strong>voz del anuncio HTH sobre su base</strong>, que siempre baja la base con el ajuste inteligente, aunque el panel diga lo contrario: si la locución se pierde en la base, suba la separación.</td></tr>
+  <tr><td><span class="ui">Efecto</span> (dB)</td><td>Volumen del efecto. Con ajuste inteligente, 0 dB es la sonoridad de la música. Doble clic: +3 dB.</td></tr>
+  <tr><td><span class="ui">Separación</span> (con ajuste inteligente)</td><td>Cuántos dB por debajo del efecto queda la música: con más separación, la música baja más. Según lo fuerte del tramo, baja hasta la separación más 6 dB. Va de 4 a 24 dB; doble clic: 10 dB. También vale para la <strong>voz del anuncio HTH sobre su base</strong>, que siempre baja la base con el ajuste inteligente, aunque el panel diga lo contrario: si la locución se pierde en la base, suba la separación.</td></tr>
   <tr><td><span class="ui">Música al</span> (sin ajuste inteligente)</td><td>Nivel fijo de la música durante el efecto. Doble clic: 50 %. El mismo deslizante muestra la separación o este nivel, según esté o no el ajuste inteligente.</td></tr>
-  <tr><td><span class="ui">Atenua en</span></td><td>Lo que tarda en bajar la música; termina justo cuando arranca el efecto. Doble clic: 40 ms.</td></tr>
-  <tr><td><span class="ui">Vuelve en</span></td><td>Lo que tarda la música en volver después del efecto. Doble clic: 0,8 s.</td></tr>
+  <tr><td><span class="ui">Atenúa en</span></td><td>Lo que tarda en bajar la música; termina justo cuando arranca el efecto. Doble clic: 0,24 s.</td></tr>
+  <tr><td><span class="ui">Vuelve en</span></td><td>Lo que tarda la música en volver después del efecto. Doble clic: 1,2 s.</td></tr>
 </table>
 
 <h2>15. El editor de pistas</h2>
@@ -702,7 +706,7 @@
   <li><strong>Inicio y Fin</strong> (primer renglón): dónde empieza y dónde termina de sonar el tema; lo que queda afuera se saltea.</li>
   <li><strong>Intro y Outro</strong> (segundo renglón): duración del comienzo y del final que se usan para mezclar.</li>
   <li>Cada valor se edita con un clic en su campo (<kbd>Enter</kbd> confirma) o con su botón <span class="ui">Cursor</span>, que lo lleva a la posición del cursor. El botón <strong>deshacer</strong> de al lado recupera el valor previo.</li>
-  <li>El rótulo <strong>Automático</strong> / <strong>Manual</strong> indica el origen; <span class="ui">Volver al automatico</span> vuelve a lo que propone el análisis.</li>
+  <li>El rótulo <strong>Automático</strong> / <strong>Manual</strong> indica el origen; <span class="ui">Volver al automático</span> vuelve a lo que propone el análisis.</li>
 </ul>
 <figure>
   <img src="imagenes/editor-solapa1.png" alt="Editor: overlay">
@@ -733,7 +737,7 @@
 </table>
 <p><strong>Salida y volumen.</strong> El combo <span class="ui">Salida</span> elige por dónde suena la preescucha:</p>
 <ul>
-  <li><em>Misma salida de la musica</em>: solo se puede preescuchar con la música detenida o en pausa.</li>
+  <li><em>Misma salida de la música</em>: solo se puede preescuchar con la música detenida o en pausa.</li>
   <li><strong>Otra salida</strong> (por ejemplo, unos auriculares): se puede preescuchar con la música al aire, y el efecto de prueba también sale por allí. No puede ser la misma salida de la música; si la placa se desconecta, la preescucha vuelve sola a la salida de la música y avisa.</li>
 </ul>
 <p>El botón de la lupa vuelve a buscar las salidas. <span class="ui">Volumen</span> es el volumen propio de la preescucha (tema y efecto de prueba). La salida y el volumen se recuerdan.</p>
@@ -759,10 +763,10 @@
 </figure>
 <ul>
   <li><strong>La tabla</strong> muestra cada tanda con sus horarios, cómo entra, sus avisos (en rojo si alguno falta o no tiene un tipo válido) y la próxima salida (día, fecha con el año en el formato elegido y hora) con su cuenta regresiva. La casilla <span class="ui">Activa</span> la suspende o la reanuda sin borrarla; al reanudarla, lo que ya pasó no se cuenta como perdido.</li>
-  <li><strong>El formulario:</strong> nombre, primer horario, <span class="ui">Repetir cada</span> (0 = una vez por día), <span class="ui">Hasta</span> (último horario del día), días, tolerancia antes y después, qué hacer <span class="ui">Sin corte a tiempo</span>, <span class="ui">Duracion maxima</span> (lo que puede durar con los avisos de las órdenes; 0 = sin límite), prioridad y si está activa. <span class="ui">Programar tanda</span> o <span class="ui">Guardar cambios</span> lo aplica; <span class="ui">Descartar cambios</span> vuelve a lo guardado. Al renombrarla conserva su última salida.</li>
-  <li><strong>Los avisos</strong> salen en el orden de la lista: <span class="ui">Agregar del catalogo...</span> abre el selector de avisos (ver más abajo) y las flechas los ordenan. Si un aviso no tiene tipo, elíjalo y use <span class="ui">Asignar tipo</span> (Comercial, Publicidad o Anuncio; se guarda en el catálogo, no en el archivo).</li>
+  <li><strong>El formulario:</strong> nombre, primer horario, <span class="ui">Repetir cada</span> (0 = una vez por día), <span class="ui">Hasta</span> (último horario del día), días, tolerancia antes y después, qué hacer <span class="ui">Sin corte a tiempo</span>, <span class="ui">Duración máxima</span> (lo que puede durar con los avisos de las órdenes; 0 = sin límite), prioridad y si está activa. <span class="ui">Programar tanda</span> o <span class="ui">Guardar cambios</span> lo aplica; <span class="ui">Descartar cambios</span> vuelve a lo guardado. Al renombrarla conserva su última salida.</li>
+  <li><strong>Los avisos</strong> salen en el orden de la lista: <span class="ui">Agregar del catálogo...</span> abre el selector de avisos (ver más abajo) y las flechas los ordenan. Si un aviso no tiene tipo, elíjalo y use <span class="ui">Asignar tipo</span> (Comercial, Publicidad o Anuncio; se guarda en el catálogo, no en el archivo).</li>
   <li><span class="ui">Encolar ahora</span> pone la tanda en el próximo corte, fuera de su horario, sin cambiar su programación (por ejemplo, para reponer una salida perdida).</li>
-  <li><strong>Bajo el reloj</strong> de la ventana principal se ve la próxima tanda y cuánto falta («Proxima tanda: «Tanda A» 10:30 (en 4:12)»); un clic abre la pauta.</li>
+  <li><strong>Bajo el reloj</strong> de la ventana principal se ve la próxima tanda y cuánto falta («Próxima tanda: «Tanda A» 10:30 (en 4:12)»); un clic abre la pauta.</li>
 </ul>
 <ul>
   <li><strong>Sin cortar temas:</strong> la tanda entra en el corte natural entre dos temas más cercano a su hora, dentro de la tolerancia (por defecto, hasta 3 minutos antes o 2 después). Si el tema termina temprano y el siguiente se pasaría mucho, entra antes; si el que suena termina después de la ventana, sale tarde, al final de ese tema.</li>
@@ -773,21 +777,30 @@
   <li><strong>Prioridad:</strong> de 1 a 9. Si dos tandas tienen la misma hora, sale primero la de mayor prioridad y la otra va pegada detrás.</li>
   <li><strong>Salidas perdidas:</strong> si en la ventana de una tanda no suena nada (reproductor detenido o en pausa, o el programa cerrado), esa salida se da por perdida, se avisa en la barra de estado y queda en la bitácora.</li>
 </ul>
-<p>Por MCP, <code>listar_tandas</code> muestra cada tanda con su próxima salida, <code>encolar_tanda</code> la encola ya y <code>quitar_tanda</code> la saca de la programación.</p>
+<h3>Tandas solo al aire</h3>
+<p>Las tandas son de la emisión, no de la programación musical: la lista se arma solo con música y las tandas se cumplen al salir al aire, según la pauta y las órdenes de los anunciantes. Así funciona con <span class="ui">Ventana › Tandas automáticas: solo al aire</span> (la opción inicial):</p>
+<ul>
+  <li><strong>En modo EDITOR</strong> la pauta no encola tandas: se puede armar y ordenar la lista sin que aparezcan avisos. Las salidas que pasan mientras tanto no cuentan como perdidas, porque no se estaba emitiendo. <span class="ui">Encolar ahora</span> sigue funcionando a mano.</li>
+  <li><strong>En modo AL AIRE</strong> cada tanda entra a su hora, en el corte natural entre temas, como se explica arriba. Va encerrada entre un <span class="ui">Inicio de tanda</span> y un <span class="ui">Fin de tanda</span>, que funcionan como un bloque fijo.</li>
+  <li><strong>Al salir del aire</strong> (a modo EDITOR) se quitan de la lista las tandas encoladas que todavía no sonaron. En modo EDITOR también se pueden quitar con el clic derecho sobre cualquier fila de la lista › <span class="ui">Quitar las tandas encoladas</span> (aparece siempre; se habilita en modo EDITOR cuando hay tandas encoladas), que antes pide confirmación con cuántas tandas y avisos se van a quitar. En los dos casos, los avisos de órdenes que no sonaron no cuentan como emitidos y se reponen en la próxima tanda al aire.</li>
+  <li><strong>Guardar la lista</strong> graba solo la música: las tandas encoladas nunca se guardan con ella, y no cuentan como un cambio pendiente de la lista. Si el programa se cierra al aire, la tanda ya encolada se recupera al volver a abrirlo.</li>
+</ul>
+<p>Con <span class="ui">Tandas automáticas: siempre</span>, la pauta encola las tandas también en modo EDITOR, y al salir del aire no se quitan.</p>
+<p>Por MCP, <code>listar_tandas</code> muestra cada tanda con su próxima salida, <code>encolar_tanda</code> la encola ya, <code>quitar_tanda</code> la saca de la programación y <code>quitar_tandas_encoladas</code> quita de la lista las tandas encoladas (en modo EDITOR).</p>
 <h3>Selector de avisos del catálogo</h3>
-<p>Los avisos de las tandas y de las órdenes se eligen del <strong>catálogo de la emisora</strong> (todo lo que alguna vez entró a la lista), no del explorador de archivos. <span class="ui">Agregar del catalogo...</span>, en la pauta o en las órdenes, abre el selector para la tanda u orden que se está editando.</p>
+<p>Los avisos de las tandas y de las órdenes se eligen del <strong>catálogo de la emisora</strong> (todo lo que alguna vez entró a la lista), no del explorador de archivos. <span class="ui">Agregar del catálogo...</span>, en la pauta o en las órdenes, abre el selector para la tanda u orden que se está editando.</p>
 <figure>
   <img src="imagenes/avisos.png" alt="Selector de avisos del catálogo">
   <figcaption>El selector con dos avisos elegidos; arriba, en naranja, la advertencia de los elementos del catálogo que no tienen tipo.</figcaption>
 </figure>
 <ul>
-  <li><strong>Búsqueda y filtro:</strong> se busca por título, anunciante (el artista de la ficha), tipo, género, álbum o archivo. El filtro muestra los <em>Avisos</em> (tipos de tanda: Comercial, Publicidad, Anuncio o Seco), los elementos <em>Sin tipo</em> o <em>Todo el catalogo</em> (menos los efectos, que solo van en la botonera).</li>
-  <li><strong>Validación:</strong> solo se agregan los que tienen archivo y un tipo de tanda. Los demás quedan en la columna <span class="ui">Estado</span> en rojo con su motivo («sin tipo: asignele uno», «Tema: no va en tandas», «sin archivo»), y si se eligen no se agregan: el aviso de abajo dice cuáles y por qué. Los que ya están en la tanda u orden se marcan «ya esta» y no se repiten.</li>
+  <li><strong>Búsqueda y filtro:</strong> se busca por título, anunciante (el artista de la ficha), tipo, género, álbum o archivo. El filtro muestra los <em>Avisos</em> (tipos de tanda: Comercial, Publicidad, Anuncio o Seco), los elementos <em>Sin tipo</em> o <em>Todo el catálogo</em> (menos los efectos, que solo van en la botonera).</li>
+  <li><strong>Validación:</strong> solo se agregan los que tienen archivo y un tipo de tanda. Los demás quedan en la columna <span class="ui">Estado</span> en rojo con su motivo («sin tipo: asígnele uno», «Tema: no va en tandas», «sin archivo»), y si se eligen no se agregan: el aviso de abajo dice cuáles y por qué. Los que ya están en la tanda u orden se marcan «ya esta» y no se repiten.</li>
   <li><strong>Advertencia de tipos faltantes:</strong> el resumen cuenta los avisos del catálogo y, en naranja, los elementos <strong>sin tipo</strong>. Con el filtro <em>Sin tipo</em> se revisan todos y, eligiendo varios, <span class="ui">Asignar tipo</span> les pone Comercial, Publicidad, Anuncio o Seco de una vez. El tipo queda en el catálogo y vale para la lista, las tandas y las órdenes; el género no cambia.</li>
   <li><strong>Desde un archivo...</strong> es para un aviso nuevo que todavía no está en el catálogo. Entra aunque no tenga tipo, pero se advierte, y la tanda u orden no se guarda hasta asignárselo; al hacerlo, queda en el catálogo.</li>
 </ul>
 <h3>Órdenes de publicidad</h3>
-<p>Una <strong>orden de publicidad</strong> es lo que contrata un anunciante: por ejemplo, «el anunciante A, del 1 al 30 de noviembre, cada 2 horas de 08:00 a 20:00» o «el anunciante B, 3 veces por día». Se cargan en <span class="ui">Archivo › Ordenes de publicidad...</span> (<kbd>Ctrl</kbd>+<kbd>Mayús</kbd>+<kbd>T</kbd>) o por MCP con <code>programar_orden</code>. Sus avisos no se ponen a mano: se reparten solos en las tandas programadas.</p>
+<p>Una <strong>orden de publicidad</strong> es lo que contrata un anunciante: por ejemplo, «el anunciante A, del 1 al 30 de noviembre, cada 2 horas de 08:00 a 20:00» o «el anunciante B, 3 veces por día». Se cargan en <span class="ui">Archivo › Órdenes de publicidad...</span> (<kbd>Ctrl</kbd>+<kbd>Mayús</kbd>+<kbd>T</kbd>) o por MCP con <code>programar_orden</code>. Sus avisos no se ponen a mano: se reparten solos en las tandas programadas.</p>
 <figure>
   <img src="imagenes/ordenes.png" alt="Órdenes de publicidad">
   <figcaption>Las órdenes con cuántas salidas se ubicaron hoy; abajo, la pauta de hoy con una salida sin ubicar por competencia.</figcaption>
@@ -795,7 +808,7 @@
 <ul>
   <li><strong>Frecuencia:</strong> <em>cada tantos minutos</em> desde el inicio de la franja (cada 120 = cada 2 horas: 08:00, 10:00… 20:00); <em>veces por día</em>, una en cada parte igual de la franja (3 por día de 08 a 20: una a la mañana, una a la tarde y una a la noche, en la tanda menos cargada de cada parte); o <em>a horas fijas</em> (menciones), en la tanda más cercana hasta 15 minutos antes o después.</li>
   <li><strong>Vigencia, días y franja:</strong> la orden solo pide salidas entre sus fechas, en sus días y dentro de su franja horaria. <span class="ui">Solo en tandas</span> la limita a ciertas tandas (vacío: cualquiera).</li>
-  <li><strong>Avisos en rotación:</strong> cada salida lleva el aviso que le toca, y la rotación sigue de un día al otro. Se agregan con <span class="ui">Agregar del catalogo...</span>, igual que en las tandas, y deben ser de tipo Comercial, Publicidad, Anuncio o Seco.</li>
+  <li><strong>Avisos en rotación:</strong> cada salida lleva el aviso que le toca, y la rotación sigue de un día al otro. Se agregan con <span class="ui">Agregar del catálogo...</span>, igual que en las tandas, y deben ser de tipo Comercial, Publicidad, Anuncio o Seco.</li>
   <li><strong>El reparto (pauta del día)</strong> ubica primero las salidas más difíciles, las que tienen menos tandas posibles, y a igual dificultad las de mayor prioridad. Respeta la <strong>duración máxima</strong> de cada tanda, no pone dos avisos del mismo <strong>rubro</strong> en la misma tanda (separación de competencia) ni dos de la misma orden. Al encolarse la tanda, sus avisos fijos van primero y después los de las órdenes.</li>
   <li><strong>Sin ubicar:</strong> lo que no entra queda en rojo en <span class="ui">Pauta de hoy</span> con su motivo («no hay tandas entre…», «las tandas posibles están llenas», «otro aviso de su rubro…»), para resolverlo <strong>antes</strong> de salir al aire: agregar una tanda, ampliar su duración o la franja de la orden. La columna <span class="ui">Hoy</span> muestra cuántas salidas se ubicaron de las que pide la orden.</li>
   <li><strong>Reposición:</strong> si una tanda se pierde (nada sonaba en su horario) o un aviso de una orden sale cortado, ese aviso se repone solo en la próxima tanda posible del mismo día, dentro de la franja de la orden. Las reposiciones pendientes sobreviven a un reinicio.</li>
@@ -861,7 +874,7 @@
 </div>
 
 <h2>19. Mantenimiento del catálogo</h2>
-<p>El catálogo reconoce cada archivo por su ruta. Si se mueve una carpeta de música a otro disco o a otra carpeta, las fichas siguen apuntando a la ruta anterior y el programa ve esos archivos como nuevos, sin sus datos. <span class="ui">Archivo › Mantenimiento del catalogo...</span> resuelve esto sin perder nada.</p>
+<p>El catálogo reconoce cada archivo por su ruta. Si se mueve una carpeta de música a otro disco o a otra carpeta, las fichas siguen apuntando a la ruta anterior y el programa ve esos archivos como nuevos, sin sus datos. <span class="ui">Archivo › Mantenimiento del catálogo...</span> resuelve esto sin perder nada.</p>
 <figure>
   <img src="imagenes/mantenimiento.png" alt="Ventana de mantenimiento del catálogo">
   <figcaption>Fichas cuyo archivo ya no existe, con la nueva ubicación encontrada.</figcaption>
@@ -873,7 +886,7 @@
   <li>El programa recuerda cada reubicación: una lista guardada antes del cambio se abre con las rutas nuevas (queda marcada con <code>*</code> para guardarla al día).</li>
 </ol>
 <ul>
-  <li><span class="ui">Quitar elegidas del catalogo</span> borra las fichas de archivos que ya no se van a usar. Pide confirmación y no toca ningún archivo de audio.</li>
+  <li><span class="ui">Quitar elegidas del catálogo</span> borra las fichas de archivos que ya no se van a usar. Pide confirmación y no toca ningún archivo de audio.</li>
   <li><span class="ui">Limpiar cache de ondas</span> borra las formas de onda guardadas de archivos que ya no existen, se movieron o cambiaron, y muestra el espacio liberado.</li>
   <li>Las casillas de la izquierda eligen a qué fichas se aplican las acciones; la del encabezado marca o desmarca todas.</li>
 </ul>
@@ -922,7 +935,7 @@
   <tr><td>La preescucha dice que la salida no está conectada</td><td>Conecte la placa y pulse la lupa junto al combo <span class="ui">Salida</span>. Mientras tanto, la preescucha usa la salida de la música.</td></tr>
   <tr><td>Un efecto trabado no suena</td><td>Espera la ventana de overlay del tema (el botón queda naranja). Si lo que suena no es un Tema (un comercial, un seco), espera al siguiente. Use <span class="ui">Modo libre</span> para que suene ya.</td></tr>
   <tr><td>Un efecto no aparece en los combos del editor</td><td>Solo se ofrecen los de la botonera de tipo Efecto o Seco: márquelo desde <span class="ui">Editar...</span> del botón.</td></tr>
-  <tr><td>La barra de estado dice «Se salteo … porque el archivo no existe»</td><td>El archivo se movió, se renombró o se borró. La reproducción siguió con el próximo tema. Si lo movió, use <span class="ui">Archivo › Mantenimiento del catalogo...</span> para reubicarlo sin perder sus datos; si lo borró, <span class="ui">Validar</span> ofrece quitarlo de la lista.</td></tr>
+  <tr><td>La barra de estado dice «Se salteó … porque el archivo no existe»</td><td>El archivo se movió, se renombró o se borró. La reproducción siguió con el próximo tema. Si lo movió, use <span class="ui">Archivo › Mantenimiento del catálogo...</span> para reubicarlo sin perder sus datos; si lo borró, <span class="ui">Validar</span> ofrece quitarlo de la lista.</td></tr>
   <tr><td>No se puede agregar un archivo a la lista</td><td>Probablemente es de tipo Efecto: solo puede estar en la botonera.</td></tr>
   <tr><td>El control por MCP no responde</td><td>El reproductor debe estar abierto. Verifique el puerto 8765 (o el de <code>RAPTOR_MCP_PUERTO</code>) y que ningún otro programa lo use.</td></tr>
   <tr><td>El icono anclado en la barra de tareas no se actualiza</td><td>Desancle el programa y vuelva a anclarlo: Windows guarda los iconos en caché.</td></tr>

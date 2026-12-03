@@ -79,7 +79,7 @@ fn carpeta_de_capturas() -> PathBuf {
 fn elegir_idioma_de_las_capturas() {
     let idioma = std::env::var(VARIABLE_DE_IDIOMA).ok().and_then(|codigo| Idioma::desde_codigo(&codigo)).unwrap_or_default();
     crate::idioma::establecer(idioma);
-    slint::select_bundled_translation(idioma.codigo_para_slint()).expect("traduccion de la interfaz");
+    slint::select_bundled_translation(idioma.codigo_para_slint()).expect("traducción de la interfaz");
 }
 
 /// Los datos de muestra en inglés: primero el texto completo y, si no esta,
@@ -93,7 +93,7 @@ const MUESTRAS_COMPLETAS: &[(&str, &str)] = &[
     ("Anuncio", "Announcement"),
     ("Publicidad", "Advertising"),
     ("Efecto", "Effect"),
-    ("Version editada para radio", "Radio edit"),
+    ("Versión editada para radio", "Radio edit"),
     ("Rock alternativo latino", "Latin alternative rock"),
     ("Hora, temperatura y humedad", "Time, temperature and humidity"),
     ("Inicio de bloque fijo", "Locked block start"),
@@ -101,25 +101,25 @@ const MUESTRAS_COMPLETAS: &[(&str, &str)] = &[
     ("Mezclar y BPM no cambian lo que queda dentro", "Shuffle and BPM do not change what lies inside"),
     ("Bloque fijo", "Locked block"),
     ("Programa de la tarde *", "Afternoon show *"),
-    ("Proxima tanda: «Tanda A» 10:30 (en 4:12)", "Next break: «Break A» 10:30 (in 4:12)"),
-    ("Buenos Aires: 13,9 °C, humedad 84 %\nUltima lectura hace 4 min", "Buenos Aires: 13.9 °C, humidity 84 %\nLast reading 4 min ago"),
+    ("Próxima tanda: «Tanda A» 10:30 (en 4:12)", "Next break: «Break A» 10:30 (in 4:12)"),
+    ("Buenos Aires: 13,9 °C, humedad 84 %\nÚltima lectura hace 4 min", "Buenos Aires: 13.9 °C, humidity 84 %\nLast reading 4 min ago"),
     ("13,9 °C · humedad 84 % · Buenos Aires", "13.9 °C · humidity 84 % · Buenos Aires"),
     ("Reproducir", "Play"),
-    ("Analizando 12 tema(s) para la mezcla y la nivelacion (a -11 LUFS)...", "Analyzing 12 song(s) for mixing and leveling (to -11 LUFS)..."),
-    ("Total 12:34:56  ·  Restante 11:22:33  (+3 sin duracion)", "Total 12:34:56  ·  Remaining 11:22:33  (+3 without length)"),
-    ("Grandes exitos de la orquesta, volumen tres (edicion de lujo)", "The orchestra's greatest hits, volume three (deluxe edition)"),
-    ("Grandes exitos de la orquesta, volumen tres", "The orchestra's greatest hits, volume three"),
+    ("Analizando 12 tema(s) para la mezcla y la nivelación (a -11 LUFS)...", "Analyzing 12 song(s) for mixing and leveling (to -11 LUFS)..."),
+    ("Total 12:34:56  ·  Restante 11:22:33  (+3 sin duración)", "Total 12:34:56  ·  Remaining 11:22:33  (+3 without length)"),
+    ("Grandes éxitos de la orquesta, volumen tres (edición de lujo)", "The orchestra's greatest hits, volume three (deluxe edition)"),
+    ("Grandes éxitos de la orquesta, volumen tres", "The orchestra's greatest hits, volume three"),
     ("Hace 3 horas", "3 hours ago"),
     ("Miercoles 30/09/2026", "Wednesday 30/09/2026"),
     ("Hoja 12 de 12", "Page 12 of 12"),
-    ("Boton 4: Aplausos del publico en vivo espera la ventana de overlay (faltan 12.5 s).", "Button 4: Live audience applause waits for the overlay window (12.5 s to go)."),
-    ("En espera: Aplausos del publico en vivo (faltan 12.5 s)", "Waiting: Live audience applause (12.5 s to go)"),
-    ("Version editada para radio: sin el solo de guitarra del final", "Radio edit: without the final guitar solo"),
+    ("Botón 4: Aplausos del público en vivo espera la ventana de overlay (faltan 12.5 s).", "Button 4: Live audience applause waits for the overlay window (12.5 s to go)."),
+    ("En espera: Aplausos del público en vivo (faltan 12.5 s)", "Waiting: Live audience applause (12.5 s to go)"),
+    ("Versión editada para radio: sin el solo de guitarra del final", "Radio edit: without the final guitar solo"),
     ("(ninguno)", "(none)"),
-    ("Misma salida de la musica (con la musica detenida)", "Same output as the music (with the music stopped)"),
-    ("Audifono de los auriculares con microfono (4- Microsoft LifeChat LX-3000 )", "Headset earphone (4- Microsoft LifeChat LX-3000 )"),
+    ("Misma salida de la música (con la música detenida)", "Same output as the music (with the music stopped)"),
+    ("Audífono de los auriculares con micrófono (4- Microsoft LifeChat LX-3000 )", "Headset earphone (4- Microsoft LifeChat LX-3000 )"),
     ("Altavoces (FxSound Audio Enhancer)", "Speakers (FxSound Audio Enhancer)"),
-    ("Efecto a -3.5 dB, musica al 42 % en 40 ms y vuelve en 0.8 s", "Effect at -3.5 dB, music at 42 % in 40 ms and back in 0.8 s"),
+    ("Efecto a -3.5 dB, música al 42 % en 40 ms y vuelve en 0.8 s", "Effect at -3.5 dB, music at 42 % in 40 ms and back in 0.8 s"),
     ("Los cambios se aplican al guardar.", "Changes apply when saved."),
     ("6 tema(s) coinciden", "6 song(s) match"),
     ("Pop latino", "Latin pop"),
@@ -127,24 +127,24 @@ const MUESTRAS_COMPLETAS: &[(&str, &str)] = &[
     ("Supermercados", "Supermarkets"),
     ("Farmacias", "Pharmacies"),
     ("ninguna", "none"),
-    ("falta razon social, CUIT, telefono o correo", "missing company name, tax ID, phone or email"),
-    ("sin ficha: elijalo y carguela", "no record: choose it and fill it in"),
+    ("falta razón social, CUIT, teléfono o correo", "missing company name, tax ID, phone or email"),
+    ("sin ficha: elíjalo y cárguela", "no record: choose it and fill it in"),
     ("Sol - Noviembre: cada 2 h de 08:00 a 20:00, lun a vie, del 2026-11-01 al 2026-11-30", "Sol - November: every 2 h from 08:00 to 20:00, Mon to Fri, from 2026-11-01 to 2026-11-30"),
-    ("Sol - Fin de semana: 3 por dia de 09:00 a 13:00, sab y dom, del 2026-11-01 al 2026-11-30", "Sol - Weekend: 3 per day from 09:00 to 13:00, Sat and Sun, from 2026-11-01 to 2026-11-30"),
+    ("Sol - Fin de semana: 3 por día de 09:00 a 13:00, sáb y dom, del 2026-11-01 al 2026-11-30", "Sol - Weekend: 3 per day from 09:00 to 13:00, Sat and Sun, from 2026-11-01 to 2026-11-30"),
     ("Sol - Octubre (inactiva): cada 1 h de 08:00 a 20:00, lun a vie, del 2026-10-01 al 2026-10-31", "Sol - October (inactive): every 1 h from 08:00 to 20:00, Mon to Fri, from 2026-10-01 to 2026-10-31"),
-    ("3 anunciante(s) con ficha; 1 nombrado(s) en ordenes SIN FICHA; 1 con datos de facturacion incompletos.", "3 advertiser(s) with a record; 1 named in orders WITHOUT A RECORD; 1 with incomplete billing data."),
+    ("3 anunciante(s) con ficha; 1 nombrado(s) en órdenes SIN FICHA; 1 con datos de facturación incompletos.", "3 advertiser(s) with a record; 1 named in orders WITHOUT A RECORD; 1 with incomplete billing data."),
     ("Agencia Norte", "North Agency"),
-    ("Factura a 30 dias", "Invoice at 30 days"),
+    ("Factura a 30 días", "Invoice at 30 days"),
     ("Anunciante «Supermercado Sol» actualizado.", "Advertiser «Supermercado Sol» updated."),
-    ("Buenos Aires: 13,9 °C, humedad 84 % · Ultima lectura hace 4 min", "Buenos Aires: 13.9 °C, humidity 84 % · Last reading 4 min ago"),
-    ("3 localidad(es) para «Cordoba»; elija la suya por la region.", "3 location(s) for «Cordoba»; choose yours by its region."),
+    ("Buenos Aires: 13,9 °C, humedad 84 % · Última lectura hace 4 min", "Buenos Aires: 13.9 °C, humidity 84 % · Last reading 4 min ago"),
+    ("3 localidad(es) para «Córdoba»; elija la suya por la región.", "3 location(s) for «Córdoba»; choose yours by its región."),
     ("Capital, Córdoba, Argentina", "Capital, Córdoba, Argentina"),
     ("Andalucía, España", "Andalusia, Spain"),
     ("Veracruz, México", "Veracruz, Mexico"),
     ("Ofertas de noviembre", "November deals"),
-    ("Campana de vacunacion", "Vaccination campaign"),
+    ("Campaña de vacunación", "Vaccination campaign"),
     ("Municipalidad", "City council"),
-    ("ya esta", "already there"),
+    ("ya está", "already there"),
     ("Vuelve el 0 km", "Brand-new cars are back"),
     ("La hora", "The time"),
     ("Emisora", "Station"),
@@ -153,37 +153,37 @@ const MUESTRAS_COMPLETAS: &[(&str, &str)] = &[
     ("Institucional", "Institutional"),
     ("la tanda «Tanda A»", "the break «Break A»"),
     (
-        "5 tema(s). En el catalogo hay 18 aviso(s) con tipo de tanda y 3 elemento(s) SIN TIPO: reviselos con el filtro «Sin tipo» y asigneles uno (un aviso sin tipo no puede ir en tandas ni ordenes).",
+        "5 tema(s). En el catálogo hay 18 aviso(s) con tipo de tanda y 3 elemento(s) SIN TIPO: revíselos con el filtro «Sin tipo» y asígneles uno (un aviso sin tipo no puede ir en tandas ni órdenes).",
         "5 song(s). The catalog has 18 spot(s) with a break type and 3 item(s) WITHOUT A TYPE: review them with the «No type» filter and give them one (a spot without a type cannot go in breaks or orders).",
     ),
     ("Promo fin de semana", "Weekend promo"),
-    ("18:00, sab y dom", "18:00, Sat and Sun"),
+    ("18:00, sáb y dom", "18:00, Sat and Sun"),
     ("2 aviso(s), 0:58.0", "2 spot(s), 0:58.0"),
-    ("sab 07/11/2026 18:00", "Sat 07/11/2026 18:00"),
+    ("sáb 07/11/2026 18:00", "Sat 07/11/2026 18:00"),
     ("Tanda A", "Break A"),
     ("10:30 y cada 30 min hasta 20:00, lun a vie", "10:30 and every 30 min until 20:00, Mon to Fri"),
     ("4 aviso(s), 1:45.0", "4 spot(s), 1:45.0"),
     ("vie 06/11/2026 10:30 (en 4:12)", "Fri 06/11/2026 10:30 (in 4:12)"),
     ("Hora en punto", "Top of the hour"),
-    ("07:00 y cada 60 min hasta 22:00, todos los dias", "07:00 and every 60 min until 22:00, every day"),
+    ("07:00 y cada 60 min hasta 22:00, todos los días", "07:00 and every 60 min until 22:00, every day"),
     ("Exacta (-1 min / +0 min)", "Exact (-1 min / +0 min)"),
     ("1 aviso(s), 0:12.0", "1 spot(s), 0:12.0"),
     ("vie 06/11/2026 11:00 (en 34:12)", "Fri 06/11/2026 11:00 (in 34:12)"),
     ("Navidad", "Christmas"),
-    ("12:00, todos los dias", "12:00, every day"),
+    ("12:00, todos los días", "12:00, every day"),
     ("3 aviso(s), 1:20.0", "3 spot(s), 1:20.0"),
     ("inactiva", "inactive"),
-    ("sin genero", "no genre"),
-    ("promo-nueva.mp3: no tiene genero; asignele Comercial, Publicidad o Anuncio", "promo-nueva.mp3: it has no genre; give it Commercial, Advertising or Announcement"),
+    ("sin género", "no genre"),
+    ("promo-nueva.mp3: no tiene género; asígnele Comercial, Publicidad o Anuncio", "promo-nueva.mp3: it has no genre; give it Commercial, Advertising or Announcement"),
     (
-        "1 aviso(s) agregado(s); se guardan con el boton de abajo. 1 sin un genero valido para una tanda: elijalos y use Asignar genero.",
+        "1 aviso(s) agregado(s); se guardan con el botón de abajo. 1 sin un género válido para una tanda: elíjalos y use Asignar género.",
         "1 spot(s) added; they are saved with the button below. 1 without a valid genre for a break: choose them and use Assign genre.",
     ),
     ("2026-11-01 al 2026-11-30", "2026-11-01 to 2026-11-30"),
     ("Sol - Noviembre", "Sol - November"),
     ("Ruta 3 - Noviembre", "Ruta 3 - November"),
     ("cada 2 h de 08:00 a 20:00, lun a vie", "every 2 h from 08:00 to 20:00, Mon to Fri"),
-    ("3 por dia de 08:00 a 20:00, todos los dias", "3 per day from 08:00 to 20:00, every day"),
+    ("3 por día de 08:00 a 20:00, todos los días", "3 per day from 08:00 to 20:00, every day"),
     ("a las 10:00, 18:00 de 08:00 a 20:00, lun a vie", "at 10:00, 18:00 from 08:00 to 20:00, Mon to Fri"),
     ("7 de 7", "7 of 7"),
     ("3 de 3", "3 of 3"),
@@ -191,30 +191,30 @@ const MUESTRAS_COMPLETAS: &[(&str, &str)] = &[
     ("Sol - ofertas de la semana", "Sol - deals of the week"),
     ("Sol - carniceria", "Sol - butcher's"),
     ("08:00 Tanda A: Sol - Noviembre (sol-1.mp3), Ruta 3 - Noviembre (ruta-2.mp3) | 1:35.0 de 3:00.0", "08:00 Break A: Sol - November (sol-1.mp3), Ruta 3 - November (ruta-2.mp3) | 1:35.0 of 3:00.0"),
-    ("10:00 Tanda A: Sol - Noviembre (sol-2.mp3), Luna - Promo (luna.mp3) (reposicion) | 1:50.0 de 3:00.0", "10:00 Break A: Sol - November (sol-2.mp3), Luna - Promo (luna.mp3) (make-good) | 1:50.0 of 3:00.0"),
+    ("10:00 Tanda A: Sol - Noviembre (sol-2.mp3), Luna - Promo (luna.mp3) (reposición) | 1:50.0 de 3:00.0", "10:00 Break A: Sol - November (sol-2.mp3), Luna - Promo (luna.mp3) (make-good) | 1:50.0 of 3:00.0"),
     ("SIN UBICAR 18:00 Luna - Promo: otro aviso de su rubro ocupa las tandas posibles", "NOT PLACED 18:00 Luna - Promo: another spot of its sector takes the possible breaks"),
     ("1 salida(s) sin ubicar", "1 airing(s) not placed"),
     ("Orden actualizada: «Sol - Noviembre» de Supermercado Sol (Supermercados) | hoy: 7 de 7", "Order updated: «Sol - November» from Supermercado Sol (Supermarkets) | today: 7 of 7"),
     ("2 archivos con ese nombre: no se puede elegir uno", "2 files with that name: one cannot be chosen"),
-    ("No esta en la carpeta", "Not in the folder"),
-    ("4 de 1250 fichas del catalogo tienen un archivo que ya no existe", "4 of 1250 catalog records have a file that no longer exists"),
-    ("En E:\\musica se encontraron 2 de 4; 1 con varios archivos del mismo nombre", "In E:\\musica, 2 of 4 were found; 1 with several files of the same name"),
+    ("No está en la carpeta", "Not in the folder"),
+    ("4 de 1250 fichas del catálogo tienen un archivo que ya no existe", "4 of 1250 catalog records have a file that no longer exists"),
+    ("En E:\\música se encontraron 2 de 4; 1 con varios archivos del mismo nombre", "In E:\\música, 2 of 4 were found; 1 with several files of the same name"),
 ];
 
 /// Fragmentos de los textos compuestos (se reemplazan en orden).
 const MUESTRAS_EN_FRAGMENTOS: &[(&str, &str)] = &[
-    ("Orquesta Sinfonica y Coro de la Ciudad", "City Symphony Orchestra and Choir"),
-    ("Orquesta Sinfonica", "City Symphony Orchestra"),
-    ("Tema numero ", "Song number "),
-    ("con un titulo bastante largo", "with a rather long title"),
+    ("Orquesta Sinfónica y Coro de la Ciudad", "City Symphony Orchestra and Choir"),
+    ("Orquesta Sinfónica", "City Symphony Orchestra"),
+    ("Tema número ", "Song number "),
+    ("con un título bastante largo", "with a rather long title"),
     ("(Remix extendido)", "(Extended remix)"),
     ("Mezclando hacia ", "Mixing into "),
     ("Efecto con un nombre muy largo de prueba para la cortina de la tarde", "Effect with a very long test name for the afternoon jingle"),
-    ("Aplausos del publico en vivo", "Live audience applause"),
+    ("Aplausos del público en vivo", "Live audience applause"),
     ("Hoja ", "Page "),
     (" de 340", " of 340"),
     (
-        "Sugerida: 1:05.0 a 1:32.5 (27.5 s), en el tramo instrumental mas parejo despues del primer estribillo.",
+        "Sugerida: 1:05.0 a 1:32.5 (27.5 s), en el tramo instrumental más parejo después del primer estribillo.",
         "Suggested: 1:05.0 to 1:32.5 (27.5 s), in the most even instrumental section after the first chorus.",
     ),
 ];
@@ -279,8 +279,8 @@ fn llenar_ventana(ventana: &VentanaPrincipal) {
     let filas: Vec<FilaDePista> = (0..40)
         .map(|indice| FilaDePista {
             posicion: texto(&(indice + 1).to_string()),
-            titulo: texto(&format!("Tema numero {} con un titulo bastante largo (Remix extendido)", indice + 1)),
-            artista: texto("Orquesta Sinfonica y Coro de la Ciudad"),
+            titulo: texto(&format!("Tema número {} con un título bastante largo (Remix extendido)", indice + 1)),
+            artista: texto("Orquesta Sinfónica y Coro de la Ciudad"),
             ruta: texto("D:\\musica\\tema.mp3"),
             overlay: texto("27.5"),
             ventana_de_overlay: texto("1:05.3 - 1:32.8"),
@@ -291,7 +291,7 @@ fn llenar_ventana(ventana: &VentanaPrincipal) {
                 5 => "Seco",
                 _ => "Tema",
             }),
-            nota: texto(if indice % 4 == 0 { "Version editada para radio" } else { "" }),
+            nota: texto(if indice % 4 == 0 { "Versión editada para radio" } else { "" }),
             ranking: texto(match indice % 7 {
                 3 | 5 => "",
                 _ => "★★★★☆",
@@ -378,12 +378,12 @@ fn llenar_ventana(ventana: &VentanaPrincipal) {
         .collect();
     ventana.set_botones(ModelRc::new(VecModel::from(botones)));
     ventana.set_nombre_de_lista(texto("Programa de la tarde *"));
-    ventana.set_pista_actual(texto("Orquesta Sinfonica y Coro de la Ciudad - Tema numero 3 con un titulo bastante largo"));
+    ventana.set_pista_actual(texto("Orquesta Sinfónica y Coro de la Ciudad - Tema número 3 con un título bastante largo"));
     // El renglon grande por partes: numero, titulo (play) y artista (microfono).
     ventana.set_tipo_en_curso("Tema".into());
     ventana.set_numero_en_curso("3".into());
-    ventana.set_titulo_en_curso(texto(&format!("Tema numero {} con un titulo bastante largo (Remix extendido)", 3)));
-    ventana.set_artista_en_curso(texto("Orquesta Sinfonica y Coro de la Ciudad"));
+    ventana.set_titulo_en_curso(texto(&format!("Tema número {} con un título bastante largo (Remix extendido)", 3)));
+    ventana.set_artista_en_curso(texto("Orquesta Sinfónica y Coro de la Ciudad"));
     // El formato mas largo del tiempo del tema.
     ventana.set_tiempo(texto("-1:02:33.4 / 1:02:33.4"));
     ventana.set_progreso_maximo(300.0);
@@ -399,22 +399,22 @@ fn llenar_ventana(ventana: &VentanaPrincipal) {
     ventana.set_anterior_habilitado(true);
     ventana.set_siguiente_habilitado(true);
     ventana.set_mezclando(true);
-    ventana.set_proxima_tanda(texto("Proxima tanda: «Tanda A» 10:30 (en 4:12)"));
+    ventana.set_proxima_tanda(texto("Próxima tanda: «Tanda A» 10:30 (en 4:12)"));
     ventana.set_clima_hth(texto("Buenos Aires: 13,9 °C, humedad 84 %
-Ultima lectura hace 4 min"));
+Última lectura hace 4 min"));
     ventana.set_clima_del_reloj(texto("13,9 °C · humedad 84 % · Buenos Aires"));
     ventana.set_deteniendo(true);
     ventana.set_texto_reproducir(texto("Reproducir"));
-    ventana.set_analisis_de_mezcla(texto("Analizando 12 tema(s) para la mezcla y la nivelacion (a -11 LUFS)..."));
-    ventana.set_total_de_lista(texto("Total 12:34:56  ·  Restante 11:22:33  (+3 sin duracion)"));
-    ventana.set_detalle_archivo(texto("Tema numero 3 (Remix extendido).flac"));
-    ventana.set_detalle_carpeta(texto("D:\\musica\\coleccion\\rock alternativo\\Orquesta Sinfonica"));
+    ventana.set_analisis_de_mezcla(texto("Analizando 12 tema(s) para la mezcla y la nivelación (a -11 LUFS)..."));
+    ventana.set_total_de_lista(texto("Total 12:34:56  ·  Restante 11:22:33  (+3 sin duración)"));
+    ventana.set_detalle_archivo(texto("Tema número 3 (Remix extendido).flac"));
+    ventana.set_detalle_carpeta(texto("D:\\música\\colección\\rock alternativo\\Orquesta Sinfónica"));
     ventana.set_detalle_genero(texto("Rock alternativo latino"));
     ventana.set_detalle_tipo(texto("Tema"));
     ventana.set_detalle_tipo_clave("Tema".into());
-    ventana.set_detalle_album(texto("Grandes exitos de la orquesta, volumen tres (edicion de lujo)"));
+    ventana.set_detalle_album(texto("Grandes éxitos de la orquesta, volumen tres (edición de lujo)"));
     ventana.set_detalle_anio(texto("1999"));
-    ventana.set_detalle_efecto(texto("Hoja 1 · 4: Aplausos del publico en vivo.mp3"));
+    ventana.set_detalle_efecto(texto("Hoja 1 · 4: Aplausos del público en vivo.mp3"));
     ventana.set_detalle_ranking(texto("★★★★☆"));
     ventana.set_detalle_ultima(texto("02/11/2026 14:05:33"));
     ventana.set_detalle_hace(texto("Hace 3 horas"));
@@ -428,18 +428,18 @@ Ultima lectura hace 4 min"));
     ventana.set_hay_hoja_anterior(true);
     ventana.set_puede_quitar_hoja(true);
     ventana.set_estado(texto(
-        "Mezclando hacia Orquesta Sinfonica y Coro de la Ciudad - Tema numero 4 con un titulo bastante largo (5 s)",
+        "Mezclando hacia Orquesta Sinfónica y Coro de la Ciudad - Tema número 4 con un título bastante largo (5 s)",
     ));
-    ventana.set_estado_de_botonera(texto("Boton 4: Aplausos del publico en vivo espera la ventana de overlay (faltan 12.5 s)."));
+    ventana.set_estado_de_botonera(texto("Botón 4: Aplausos del público en vivo espera la ventana de overlay (faltan 12.5 s)."));
     ventana.set_buscando(true);
     ventana.set_resultado_de_busqueda(texto("12 de 340"));
-    ventana.set_actividad_de_efectos(texto("En espera: Aplausos del publico en vivo (faltan 12.5 s)"));
+    ventana.set_actividad_de_efectos(texto("En espera: Aplausos del público en vivo (faltan 12.5 s)"));
     ventana.set_efecto_en_espera(true);
 }
 
 fn llenar_editor(editor: &EditorDePista) {
-    editor.set_pista(texto("Tema numero 3 con un titulo bastante largo (Remix extendido) - Orquesta Sinfonica"));
-    editor.set_ruta(texto("D:\\musica\\coleccion\\rock alternativo\\Orquesta Sinfonica\\Tema numero 3 (Remix extendido).flac"));
+    editor.set_pista(texto("Tema número 3 con un título bastante largo (Remix extendido) - Orquesta Sinfónica"));
+    editor.set_ruta(texto("D:\\música\\colección\\rock alternativo\\Orquesta Sinfónica\\Tema número 3 (Remix extendido).flac"));
     editor.set_duracion(245.0);
     editor.set_vista_hasta(245.0);
     editor.set_cursor(80.0);
@@ -454,35 +454,35 @@ fn llenar_editor(editor: &EditorDePista) {
     editor.set_hay_automaticos(true);
     editor.set_puntos_manuales(true);
     editor.set_sugerencia_de_overlay(texto(
-        "Sugerida: 1:05.0 a 1:32.5 (27.5 s), en el tramo instrumental mas parejo despues del primer estribillo.",
+        "Sugerida: 1:05.0 a 1:32.5 (27.5 s), en el tramo instrumental más parejo después del primer estribillo.",
     ));
-    editor.set_titulo(texto("Tema numero 3 con un titulo bastante largo (Remix extendido)"));
-    editor.set_artista(texto("Orquesta Sinfonica y Coro de la Ciudad"));
+    editor.set_titulo(texto("Tema número 3 con un título bastante largo (Remix extendido)"));
+    editor.set_artista(texto("Orquesta Sinfónica y Coro de la Ciudad"));
     editor.set_genero(texto("Rock alternativo latino"));
     // Tipo Tema (0 es sin clasificar).
     editor.set_tipo(1);
     editor.set_tipo_anterior(1);
-    editor.set_album(texto("Grandes exitos de la orquesta, volumen tres"));
-    editor.set_nota(texto("Version editada para radio: sin el solo de guitarra del final"));
+    editor.set_album(texto("Grandes éxitos de la orquesta, volumen tres"));
+    editor.set_nota(texto("Versión editada para radio: sin el solo de guitarra del final"));
     editor.set_anio(texto("1999"));
     editor.set_sono(texto("23/11/2026 13:52:07"));
     editor.set_bpm(texto("128.5"));
     let generos = ["Balada", "Cumbia", "Pop", "Rock", "Rock alternativo latino"].map(texto);
     editor.set_generos_sugeridos(ModelRc::new(VecModel::from(generos.to_vec())));
-    let fijables = ["(ninguno)", "Hoja 1 · 4: Aplausos del publico en vivo.mp3"].map(texto);
+    let fijables = ["(ninguno)", "Hoja 1 · 4: Aplausos del público en vivo.mp3"].map(texto);
     editor.set_efectos_fijables(ModelRc::new(VecModel::from(fijables.to_vec())));
     editor.set_efecto_fijado(1);
-    editor.set_efectos(ModelRc::new(VecModel::from(vec![texto("Hoja 1 · 4: Aplausos del publico en vivo.mp3")])));
+    editor.set_efectos(ModelRc::new(VecModel::from(vec![texto("Hoja 1 · 4: Aplausos del público en vivo.mp3")])));
     editor.set_puede_preescuchar(true);
     editor.set_salidas_de_preescucha(ModelRc::new(VecModel::from(vec![
-        texto("Misma salida de la musica (con la musica detenida)"),
-        texto("Audifono de los auriculares con microfono (4- Microsoft LifeChat LX-3000 )"),
+        texto("Misma salida de la música (con la música detenida)"),
+        texto("Audífono de los auriculares con micrófono (4- Microsoft LifeChat LX-3000 )"),
         texto("Altavoces (FxSound Audio Enhancer)"),
     ])));
     editor.set_salida_de_preescucha(1);
     editor.set_preescucha_aparte(true);
     editor.set_volumen_de_preescucha(0.65);
-    editor.set_plan_del_efecto(texto("Efecto a -3.5 dB, musica al 42 % en 40 ms y vuelve en 0.8 s"));
+    editor.set_plan_del_efecto(texto("Efecto a -3.5 dB, música al 42 % en 40 ms y vuelve en 0.8 s"));
     editor.set_aviso(texto("Los cambios se aplican al guardar."));
 }
 
@@ -514,7 +514,7 @@ fn capturas_de_las_ventanas() {
     pauta.show().expect("mostrar pauta");
     let ordenes = OrdenesDePublicidad::new().expect("ordenes");
     llenar_ordenes(&ordenes);
-    ordenes.show().expect("mostrar ordenes");
+    ordenes.show().expect("mostrar órdenes");
     let selector = SelectorDeAvisos::new().expect("selector de avisos");
     llenar_selector_de_avisos(&selector);
     selector.show().expect("mostrar selector de avisos");
@@ -543,8 +543,8 @@ fn capturas_de_las_ventanas() {
         capturar(&del_selector_de_localidad, ancho, alto, 1.0, &format!("localidad-{tamano}"));
     }
     // Actualizar datos del catalogo: con las etiquetas releidas y desde internet.
-    let actualizacion = ActualizacionDeDatos::new().expect("actualizacion de datos");
-    actualizacion.show().expect("mostrar actualizacion de datos");
+    let actualizacion = ActualizacionDeDatos::new().expect("actualización de datos");
+    actualizacion.show().expect("mostrar actualización de datos");
     let de_la_actualizacion = VENTANAS.with(|ventanas| ventanas.borrow()[10].clone());
     for de_internet in [false, true] {
         llenar_actualizacion(&actualizacion, de_internet);
@@ -689,12 +689,12 @@ fn llenar_actualizacion(ventana: &ActualizacionDeDatos, de_internet: bool) {
         let cambios = vec![
             cambio(true, "amiga mia", "titulo", "amiga mia", "Amiga mía", String::new()),
             cambio(false, "amiga mia", "artista", "A. Sanz", "Alejandro Sanz", tr!("corregido a mano")),
-            cambio(false, "Musica ligera", "titulo", "Musica ligera", "De música ligera", anterior()),
-            cambio(false, "Musica ligera", "artista", "Soda", "Soda Stereo", anterior()),
-            cambio(false, "Musica ligera", "genero", "Rock nacional", "Rock", anterior()),
+            cambio(false, "Música ligera", "titulo", "Música ligera", "De música ligera", anterior()),
+            cambio(false, "Música ligera", "artista", "Soda", "Soda Stereo", anterior()),
+            cambio(false, "Música ligera", "genero", "Rock nacional", "Rock", anterior()),
         ];
         (
-            tr!("Etiquetas de los archivos: lo que escribio en ellos otro programa (Picard, Mp3tag...). Los datos que usted corrigio a mano no se marcan solos."),
+            tr!("Etiquetas de los archivos: lo que escribió en ellos otro programa (Picard, Mp3tag...). Los datos que usted corrigió a mano no se marcan solos."),
             cambios,
             tr!("{} de {} tema(s) revisados: {} dato(s) distintos en {} tema(s)", 2, 2, 5, 2),
         )
@@ -728,15 +728,15 @@ fn llenar_anunciantes(ventana: &AnunciantesDeLaEmisora) {
     ventana.set_anunciantes(ModelRc::new(VecModel::from(vec![
         fila("Concesionaria Ruta 3", "Ruta 3 Automotores S.R.L.", "30-71234567-1", "Autos", "Marcos Diaz", "1 activa(s) de 1", "", false, false),
         fila("Supermercado Sol", "Sol S.A.", "30-71234567-1", "Supermercados", "Ana Perez", "2 activa(s) de 3", "", false, true),
-        fila("Farmacia Centro", "", "", "Farmacias", "", "ninguna", "falta razon social, CUIT, telefono o correo", false, false),
-        fila("Almacen Luna", "", "", "", "", "1 activa(s) de 1", "sin ficha: elijalo y carguela", true, false),
+        fila("Farmacia Centro", "", "", "Farmacias", "", "ninguna", "falta razón social, CUIT, teléfono o correo", false, false),
+        fila("Almacen Luna", "", "", "", "", "1 activa(s) de 1", "sin ficha: elíjalo y cárguela", true, false),
     ])));
     ventana.set_ordenes_del_anunciante(ModelRc::new(VecModel::from(vec![
         LineaDePauta { texto: texto("Sol - Noviembre: cada 2 h de 08:00 a 20:00, lun a vie, del 2026-11-01 al 2026-11-30"), problema: false },
-        LineaDePauta { texto: texto("Sol - Fin de semana: 3 por dia de 09:00 a 13:00, sab y dom, del 2026-11-01 al 2026-11-30"), problema: false },
+        LineaDePauta { texto: texto("Sol - Fin de semana: 3 por día de 09:00 a 13:00, sáb y dom, del 2026-11-01 al 2026-11-30"), problema: false },
         LineaDePauta { texto: texto("Sol - Octubre (inactiva): cada 1 h de 08:00 a 20:00, lun a vie, del 2026-10-01 al 2026-10-31"), problema: false },
     ])));
-    ventana.set_resumen(texto("3 anunciante(s) con ficha; 1 nombrado(s) en ordenes SIN FICHA; 1 con datos de facturacion incompletos."));
+    ventana.set_resumen(texto("3 anunciante(s) con ficha; 1 nombrado(s) en órdenes SIN FICHA; 1 con datos de facturación incompletos."));
     ventana.set_editando(true);
     ventana.set_nombre(texto("Supermercado Sol"));
     ventana.set_razon_social(texto("Sol S.A."));
@@ -747,15 +747,15 @@ fn llenar_anunciantes(ventana: &AnunciantesDeLaEmisora) {
     ventana.set_correo(texto("ventas@sol.example"));
     ventana.set_direccion(texto("Av. Siempreviva 742, Springfield"));
     ventana.set_agencia(texto("Agencia Norte"));
-    ventana.set_notas(texto("Factura a 30 dias"));
+    ventana.set_notas(texto("Factura a 30 días"));
     ventana.set_activo(true);
     ventana.set_aviso(texto("Anunciante «Supermercado Sol» actualizado."));
 }
 
 fn llenar_selector_de_localidad(ventana: &SelectorDeLocalidad) {
-    ventana.set_actual(texto("Buenos Aires: 13,9 °C, humedad 84 % · Ultima lectura hace 4 min"));
+    ventana.set_actual(texto("Buenos Aires: 13,9 °C, humedad 84 % · Última lectura hace 4 min"));
     ventana.set_texto(texto("Cordoba"));
-    ventana.set_resumen(texto("3 localidad(es) para «Cordoba»; elija la suya por la region."));
+    ventana.set_resumen(texto("3 localidad(es) para «Córdoba»; elija la suya por la región."));
     let localidad = |nombre: &str, region: &str, coordenadas: &str| crate::LocalidadEncontrada {
         nombre: texto(nombre),
         region: texto(region),
@@ -786,14 +786,14 @@ fn llenar_selector_de_avisos(ventana: &SelectorDeAvisos) {
     };
     ventana.set_avisos(ModelRc::new(VecModel::from(vec![
         aviso("Ofertas de noviembre", "Almacen Luna", "Comercial", "0:20.0", "", false, false, true),
-        aviso("Campana de vacunacion", "Municipalidad", "Anuncio", "0:30.0", "ya esta", false, true, false),
+        aviso("Campaña de vacunación", "Municipalidad", "Anuncio", "0:30.0", "ya está", false, true, false),
         aviso("Vuelve el 0 km", "Concesionaria Ruta 3", "Comercial", "0:25.0", "", false, false, true),
         aviso("La hora", "Emisora", "Seco", "0:05.0", "", false, false, false),
         aviso("Ofertas de fin de semana", "Supermercado Sol", "Publicidad", "0:30.0", "sin archivo", true, false, false),
     ])));
     ventana.set_destino(texto("la tanda «Tanda A»"));
     ventana.set_resumen(texto(
-        "5 tema(s). En el catalogo hay 18 aviso(s) con tipo de tanda y 3 elemento(s) SIN TIPO: reviselos con el filtro «Sin tipo» y asigneles uno (un aviso sin tipo no puede ir en tandas ni ordenes).",
+        "5 tema(s). En el catálogo hay 18 aviso(s) con tipo de tanda y 3 elemento(s) SIN TIPO: revíselos con el filtro «Sin tipo» y asígneles uno (un aviso sin tipo no puede ir en tandas ni órdenes).",
     ));
     ventana.set_faltan_tipos(true);
     ventana.set_seleccionados(2);
@@ -810,13 +810,13 @@ fn llenar_pauta(ventana: &PautaDeTandas) {
         problema: false,
         seleccionada,
     };
-    let mut sin_archivo = fila("Promo fin de semana", "18:00, sab y dom", "-3 min / +2 min", "2 aviso(s), 0:58.0", "sab 07/11/2026 18:00", true, false);
+    let mut sin_archivo = fila("Promo fin de semana", "18:00, sáb y dom", "-3 min / +2 min", "2 aviso(s), 0:58.0", "sáb 07/11/2026 18:00", true, false);
     sin_archivo.problema = true;
     let filas = vec![
         fila("Tanda A", "10:30 y cada 30 min hasta 20:00, lun a vie", "-3 min / +2 min", "4 aviso(s), 1:45.0", "vie 06/11/2026 10:30 (en 4:12)", true, true),
-        fila("Hora en punto", "07:00 y cada 60 min hasta 22:00, todos los dias", "Exacta (-1 min / +0 min)", "1 aviso(s), 0:12.0", "vie 06/11/2026 11:00 (en 34:12)", true, false),
+        fila("Hora en punto", "07:00 y cada 60 min hasta 22:00, todos los días", "Exacta (-1 min / +0 min)", "1 aviso(s), 0:12.0", "vie 06/11/2026 11:00 (en 34:12)", true, false),
         sin_archivo,
-        fila("Navidad", "12:00, todos los dias", "-3 min / +2 min", "3 aviso(s), 1:20.0", "inactiva", false, false),
+        fila("Navidad", "12:00, todos los días", "-3 min / +2 min", "3 aviso(s), 1:20.0", "inactiva", false, false),
     ];
     ventana.set_tandas(ModelRc::new(VecModel::from(filas)));
     let aviso = |nombre: &str, tipo: &str, duracion: &str, problema: &str, seleccionado: bool| AvisoDeTanda {
@@ -830,8 +830,8 @@ fn llenar_pauta(ventana: &PautaDeTandas) {
     let avisos = vec![
         aviso("Supermercado El Sol - Anunciante A", "Comercial", "0:30.0", "", false),
         aviso("Concesionaria Ruta 3", "Comercial", "0:25.0", "", true),
-        aviso("Campana de vacunacion", "Anuncio", "0:20.0", "", false),
-        aviso("promo-nueva.mp3", "sin genero", "0:30.0", "promo-nueva.mp3: no tiene genero; asignele Comercial, Publicidad o Anuncio", false),
+        aviso("Campaña de vacunación", "Anuncio", "0:20.0", "", false),
+        aviso("promo-nueva.mp3", "sin género", "0:30.0", "promo-nueva.mp3: no tiene género; asígnele Comercial, Publicidad o Anuncio", false),
     ];
     ventana.set_avisos(ModelRc::new(VecModel::from(avisos)));
     ventana.set_editando(true);
@@ -855,7 +855,7 @@ fn llenar_pauta(ventana: &PautaDeTandas) {
     ventana.set_despues_minutos(2);
     ventana.set_prioridad(5);
     ventana.set_activa(true);
-    ventana.set_aviso(texto("1 aviso(s) agregado(s); se guardan con el boton de abajo. 1 sin un genero valido para una tanda: elijalos y use Asignar genero."));
+    ventana.set_aviso(texto("1 aviso(s) agregado(s); se guardan con el botón de abajo. 1 sin un género válido para una tanda: elíjalos y use Asignar género."));
     ventana.set_aviso_es_error(true);
 }
 
@@ -873,7 +873,7 @@ fn llenar_ordenes(ventana: &OrdenesDePublicidad) {
     };
     ventana.set_ordenes(ModelRc::new(VecModel::from(vec![
         fila("Sol - Noviembre", "Supermercado Sol", "Supermercados", "cada 2 h de 08:00 a 20:00, lun a vie", "7 de 7", false, true),
-        fila("Ruta 3 - Noviembre", "Concesionaria Ruta 3", "Autos", "3 por dia de 08:00 a 20:00, todos los dias", "3 de 3", false, false),
+        fila("Ruta 3 - Noviembre", "Concesionaria Ruta 3", "Autos", "3 por día de 08:00 a 20:00, todos los días", "3 de 3", false, false),
         fila("Luna - Promo", "Almacen Luna", "Supermercados", "a las 10:00, 18:00 de 08:00 a 20:00, lun a vie", "1 de 2", true, false),
     ])));
     let aviso = |nombre: &str, duracion: &str, seleccionado: bool| AvisoDeTanda {
@@ -888,7 +888,7 @@ fn llenar_ordenes(ventana: &OrdenesDePublicidad) {
     let linea = |texto_de_la_linea: &str, problema: bool| LineaDePauta { texto: texto(texto_de_la_linea), problema };
     ventana.set_pauta_de_hoy(ModelRc::new(VecModel::from(vec![
         linea("08:00 Tanda A: Sol - Noviembre (sol-1.mp3), Ruta 3 - Noviembre (ruta-2.mp3) | 1:35.0 de 3:00.0", false),
-        linea("10:00 Tanda A: Sol - Noviembre (sol-2.mp3), Luna - Promo (luna.mp3) (reposicion) | 1:50.0 de 3:00.0", false),
+        linea("10:00 Tanda A: Sol - Noviembre (sol-2.mp3), Luna - Promo (luna.mp3) (reposición) | 1:50.0 de 3:00.0", false),
         linea("SIN UBICAR 18:00 Luna - Promo: otro aviso de su rubro ocupa las tandas posibles", true),
     ])));
     ventana.set_resumen_de_hoy(texto("1 salida(s) sin ubicar"));
@@ -923,14 +923,14 @@ fn llenar_mantenimiento(ventana: &MantenimientoDelCatalogo) {
         encontrado,
     };
     let fichas = vec![
-        ficha("We Are The Champions - Queen", "D:\\musica\\viejo\\Queen\\We Are The Champions.mp3", "E:\\musica\\Rock\\Queen\\We Are The Champions.mp3", true),
-        ficha("Careless Whisper - George Michael", "D:\\musica\\viejo\\George Michael\\Careless Whisper.mp3", "E:\\musica\\Pop\\George Michael\\Careless Whisper.mp3", true),
-        ficha("Off - Dejate Llevar.mp3", "D:\\musica\\radio\\offs\\Off - Dejate Llevar.mp3", "2 archivos con ese nombre: no se puede elegir uno", false),
-        ficha("Tema numero 3 con un titulo bastante largo (Remix extendido) - Orquesta Sinfonica", "D:\\musica\\viejo\\tema3.flac", "No esta en la carpeta", false),
+        ficha("We Are The Champions - Queen", "D:\\música\\viejo\\Queen\\We Are The Champions.mp3", "E:\\música\\Rock\\Queen\\We Are The Champions.mp3", true),
+        ficha("Careless Whisper - George Michael", "D:\\música\\viejo\\George Michael\\Careless Whisper.mp3", "E:\\música\\Pop\\George Michael\\Careless Whisper.mp3", true),
+        ficha("Off - Dejate Llevar.mp3", "D:\\música\\radio\\offs\\Off - Dejate Llevar.mp3", "2 archivos con ese nombre: no se puede elegir uno", false),
+        ficha("Tema número 3 con un título bastante largo (Remix extendido) - Orquesta Sinfónica", "D:\\musica\\viejo\\tema3.flac", "No está en la carpeta", false),
     ];
     ventana.set_fichas(ModelRc::new(VecModel::from(fichas)));
-    ventana.set_resumen(texto("4 de 1250 fichas del catalogo tienen un archivo que ya no existe"));
+    ventana.set_resumen(texto("4 de 1250 fichas del catálogo tienen un archivo que ya no existe"));
     ventana.set_encontradas(2);
     ventana.set_elegidas(4);
-    ventana.set_aviso(texto("En E:\\musica se encontraron 2 de 4; 1 con varios archivos del mismo nombre"));
+    ventana.set_aviso(texto("En E:\\música se encontraron 2 de 4; 1 con varios archivos del mismo nombre"));
 }

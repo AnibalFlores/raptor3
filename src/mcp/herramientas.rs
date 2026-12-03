@@ -54,6 +54,7 @@ const PROGRAMAR_TANDA: &str = "programar_tanda";
 const LISTAR_TANDAS: &str = "listar_tandas";
 const QUITAR_TANDA: &str = "quitar_tanda";
 const ENCOLAR_TANDA: &str = "encolar_tanda";
+const QUITAR_TANDAS_ENCOLADAS: &str = "quitar_tandas_encoladas";
 const REGISTRO_DE_COMERCIALES: &str = "registro_de_comerciales";
 const PROGRAMAR_ORDEN: &str = "programar_orden";
 const LISTAR_ORDENES: &str = "listar_ordenes";
@@ -93,6 +94,7 @@ const HERRAMIENTAS: &[&str] = &[
     PROGRAMAR_TANDA,
     LISTAR_TANDAS,
     ENCOLAR_TANDA,
+    QUITAR_TANDAS_ENCOLADAS,
     QUITAR_TANDA,
     REGISTRO_DE_COMERCIALES,
     PROGRAMAR_ORDEN,
@@ -109,13 +111,13 @@ static DEFINICIONES: LazyLock<Value> = LazyLock::new(|| {
     let formatos = EXTENSIONES_SOPORTADAS.join(", ");
     let ultimo_boton = CANTIDAD_DE_BOTONES - 1;
     let pista_por_posicion_o_ruta = json!({
-        "posicion": {"type": "integer", "minimum": 1, "description": "Posicion en la lista, empezando en 1"},
+        "posicion": {"type": "integer", "minimum": 1, "description": "Posición en la lista, empezando en 1"},
         "ruta": {"type": "string", "description": "Ruta absoluta de la pista"}
     });
     let boton = json!({"type": "integer", "minimum": 0, "maximum": ultimo_boton,
-                       "description": format!("Numero del boton dentro de la hoja (0 a {ultimo_boton})")});
+                       "description": format!("Número del botón dentro de la hoja (0 a {ultimo_boton})")});
     let hoja = json!({"type": "integer", "minimum": 1,
-                      "description": "Hoja de efectos, empezando en 1; si se omite, la que esta a la vista"});
+                      "description": "Hoja de efectos, empezando en 1; si se omite, la que está a la vista"});
     let con = |base: &Value, extra: Value| {
         let mut propiedades = base.as_object().cloned().unwrap_or_default();
         propiedades.extend(extra.as_object().cloned().unwrap_or_default());
@@ -124,29 +126,29 @@ static DEFINICIONES: LazyLock<Value> = LazyLock::new(|| {
     json!({"tools": [
         {
             "name": LISTAR,
-            "description": "Devuelve las pistas de la lista con su posicion (empezando en 1), nombre, ruta, tipo, titulo, artista, genero, duracion, ranking (0 a 5), ultima reproduccion, inicio y fin del tema, intro, outro (indicando si son automaticos o manuales), ventana de overlay (inicio-fin, sugerida o manual) y los segundos de mezcla con la siguiente; indica cual esta sonando.",
+            "description": "Devuelve las pistas de la lista con su posición (empezando en 1), nombre, ruta, tipo, título, artista, género, duración, ranking (0 a 5), última reproducción, inicio y fin del tema, intro, outro (indicando si son automáticos o manuales), ventana de overlay (inicio-fin, sugerida o manual) y los segundos de mezcla con la siguiente; indica cuál está sonando y cuáles son de una tanda encolada por la pauta.",
             "inputSchema": {"type": "object", "properties": {}},
             "annotations": {"readOnlyHint": true}
         },
         {
             "name": AGREGAR,
-            "description": format!("Agrega archivos de audio al final de la lista. Acepta rutas absolutas a archivos o a carpetas; de una carpeta se agregan los archivos de audio que contiene directamente (con 'subcarpetas', tambien los de todas sus subcarpetas), ordenados por nombre. Formatos: {formatos}. Las pistas ya presentes se ignoran. Se insertan despues de la pista seleccionada (o al final si no hay seleccion), salvo que se indique 'posicion'. Titulo, artista, genero y duracion se leen del archivo en segundo plano; despues se analiza cada tema y se le ponen solos el inicio y el fin (sin silencios), la intro, la outro y la ventana de overlay, salvo los que el usuario fijo a mano."),
+            "description": format!("Agrega archivos de audio al final de la lista. Acepta rutas absolutas a archivos o a carpetas; de una carpeta se agregan los archivos de audio que contiene directamente (con 'subcarpetas', también los de todas sus subcarpetas), ordenados por nombre. Formatos: {formatos}. Las pistas ya presentes se ignoran. Se insertan después de la pista seleccionada (o al final si no hay selección), salvo que se indique 'posicion'. Título, artista, género y duración se leen del archivo en segundo plano; después se analiza cada tema y se le ponen solos el inicio y el fin (sin silencios), la intro, la outro y la ventana de overlay, salvo los que el usuario fijo a mano."),
             "inputSchema": {
                 "type": "object",
                 "properties": {
                     "rutas": {"type": "array", "items": {"type": "string"}, "minItems": 1,
                               "description": "Rutas absolutas de archivos o carpetas"},
                     "subcarpetas": {"type": "boolean",
-                                    "description": "true para agregar tambien los archivos de las subcarpetas de cada carpeta (por defecto, solo los que contiene directamente)"},
+                                    "description": "true para agregar también los archivos de las subcarpetas de cada carpeta (por defecto, solo los que contiene directamente)"},
                     "posicion": {"type": "integer", "minimum": 1,
-                                 "description": "Posicion (desde 1) donde empiezan las pistas nuevas"}
+                                 "description": "Posición (desde 1) donde empiezan las pistas nuevas"}
                 },
                 "required": ["rutas"]
             }
         },
         {
             "name": QUITAR,
-            "description": "Quita pistas de la lista, indicadas por posicion (la que devuelve listar_pistas) o por ruta. Si se quita la pista que esta sonando, la reproduccion se detiene. No borra archivos del disco.",
+            "description": "Quita pistas de la lista, indicadas por posición (la que devuelve listar_pistas) o por ruta. Si se quita la pista que está sonando, la reproducción se detiene. No borra archivos del disco.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -160,16 +162,16 @@ static DEFINICIONES: LazyLock<Value> = LazyLock::new(|| {
         },
         {
             "name": DEFINIR_MEZCLA,
-            "description": "Define el inicio y el fin del tema, la intro, la outro y/o la ventana de overlay de una pista de la lista, indicada por posicion o por ruta. Los tiempos se dan en segundos (80.5) o como texto m:ss (1:20.5). Todos salen solos del analisis del tema; lo que se fija aqui queda como manual y el analisis ya no lo cambia. 'automatico' devuelve inicio, fin, intro y outro a lo que propone el analisis, y 'overlay_automatico' hace lo mismo con la ventana. El tema suena entre su inicio y su fin (lo de afuera, normalmente silencio, se saltea). La intro se mide desde el comienzo del archivo y la outro hasta su final; entre dos pistas consecutivas se mezclan tantos segundos como el menor entre la outro de la que termina y la intro de la que entra, descontando lo que se saltea; 0 desactiva la mezcla de ese lado. La ventana de overlay (overlay_inicio y overlay_fin, medidos desde el comienzo del archivo) es el tramo dentro del cual un efecto de la botonera en modo trabado puede sonar entero: si se pulsa antes, espera a que se abra; si ya no cabe, espera la ventana de la pista siguiente. Sin ventana, el efecto suena enseguida. Los valores se recuerdan por archivo.",
+            "description": "Define el inicio y el fin del tema, la intro, la outro y/o la ventana de overlay de una pista de la lista, indicada por posición o por ruta. Los tiempos se dan en segundos (80.5) o como texto m:ss (1:20.5). Todos salen solos del análisis del tema; lo que se fija aquí queda como manual y el análisis ya no lo cambia. 'automatico' devuelve inicio, fin, intro y outro a lo que propone el análisis, y 'overlay_automatico' hace lo mismo con la ventana. El tema suena entre su inicio y su fin (lo de afuera, normalmente silencio, se saltea). La intro se mide desde el comienzo del archivo y la outro hasta su final; entre dos pistas consecutivas se mezclan tantos segundos como el menor entre la outro de la que termina y la intro de la que entra, descontando lo que se saltea; 0 desactiva la mezcla de ese lado. La ventana de overlay (overlay_inicio y overlay_fin, medidos desde el comienzo del archivo) es el tramo dentro del cual un efecto de la botonera en modo trabado puede sonar entero: si se pulsa antes, espera a que se abra; si ya no cabe, espera la ventana de la pista siguiente. Sin ventana, el efecto suena enseguida. Los valores se recuerdan por archivo.",
             "inputSchema": {
                 "type": "object",
                 "properties": con(&pista_por_posicion_o_ruta, json!({
                     "inicio": {"type": ["number", "string"], "description": "Donde empieza a sonar el tema"},
                     "fin": {"type": ["number", "string"], "description": "Donde deja de sonar el tema"},
-                    "intro": {"type": ["number", "string"], "description": "Duracion de la intro desde el comienzo del archivo"},
-                    "outro": {"type": ["number", "string"], "description": "Duracion de la outro hasta el final del archivo"},
-                    "automatico": {"type": "boolean", "description": "true para volver inicio, fin, intro y outro a lo que propone el analisis"},
-                    "overlay_automatico": {"type": "boolean", "description": "true para usar la ventana de overlay que sugiere el analisis (o ninguna, si no sugiere)"},
+                    "intro": {"type": ["number", "string"], "description": "Duración de la intro desde el comienzo del archivo"},
+                    "outro": {"type": ["number", "string"], "description": "Duración de la outro hasta el final del archivo"},
+                    "automatico": {"type": "boolean", "description": "true para volver inicio, fin, intro y outro a lo que propone el análisis"},
+                    "overlay_automatico": {"type": "boolean", "description": "true para usar la ventana de overlay que sugiere el análisis (o ninguna, si no sugiere)"},
                     "overlay_inicio": {"type": ["number", "string"], "description": "Comienzo de la ventana de overlay"},
                     "overlay_fin": {"type": ["number", "string"], "description": "Fin de la ventana de overlay"},
                     "quitar_overlay": {"type": "boolean", "description": "true para dejar la pista sin ventana de overlay"}
@@ -178,18 +180,18 @@ static DEFINICIONES: LazyLock<Value> = LazyLock::new(|| {
         },
         {
             "name": DEFINIR_DATOS,
-            "description": format!("Clasifica una pista por su tipo (Tema, Tema editado, Comercial, Anuncio, Publicidad, Podcast, Efecto o Seco; vacio la deja sin clasificar), corrige el titulo, el artista, el genero, el album, el anio o la nota de una pista (indicada por posicion o por ruta; por ruta sirve tambien para un efecto de la botonera o un tema que no esta en la lista), le pone un ranking de 0 a {RANKING_MAXIMO}, fija su BPM ({BPM_MINIMO} a {BPM_MAXIMO}; 0 vuelve al que estima el analisis) o le fija un efecto que suena solo con el tema, en su ventana de overlay. Un texto vacio (o anio 0) borra el dato. Se recuerda por archivo. El tipo decide como se trata: un Tema o un Tema editado (con locucion o edicion para la radio) se mezcla; los demas suenan sin mezcla, pueden repetirse y no admiten overlay ni efecto fijado; un Efecto solo va en la botonera; en las tandas van Comercial, Publicidad, Anuncio, Podcast (programa pregrabado que se pauta a una hora) o Seco; Comercial y Publicidad se anotan en el registro de comerciales. El genero es libre (estilo musical); si la pista esta sin clasificar y se indica un genero que nombra un tipo (\"Comercial\"), toma ese tipo."),
+            "description": format!("Clasifica una pista por su tipo (Tema, Tema editado, Comercial, Anuncio, Publicidad, Podcast, Efecto o Seco; vacío la deja sin clasificar), corrige el título, el artista, el género, el álbum, el año o la nota de una pista (indicada por posición o por ruta; por ruta sirve también para un efecto de la botonera o un tema que no está en la lista), le pone un ranking de 0 a {RANKING_MAXIMO}, fija su BPM ({BPM_MINIMO} a {BPM_MAXIMO}; 0 vuelve al que estima el análisis) o le fija un efecto que suena solo con el tema, en su ventana de overlay. Un texto vacío (o año 0) borra el dato. Se recuerda por archivo. El tipo decide cómo se trata: un Tema o un Tema editado (con locución o edición para la radio) se mezcla; los demás suenan sin mezcla, pueden repetirse y no admiten overlay ni efecto fijado; un Efecto solo va en la botonera; en las tandas van Comercial, Publicidad, Anuncio, Podcast (programa pregrabado que se pauta a una hora) o Seco; Comercial y Publicidad se anotan en el registro de comerciales. El género es libre (estilo musical); si la pista está sin clasificar y se indica un género que nombra un tipo (\"Comercial\"), toma ese tipo."),
             "inputSchema": {
                 "type": "object",
                 "properties": con(&pista_por_posicion_o_ruta, json!({
-                    "tipo": {"type": "string", "enum": ["", "Tema", "Tema editado", "Comercial", "Anuncio", "Publicidad", "Podcast", "Efecto", "Seco"], "description": "Vacio: sin clasificar (suena como un Tema)"},
+                    "tipo": {"type": "string", "enum": ["", "Tema", "Tema editado", "Comercial", "Anuncio", "Publicidad", "Podcast", "Efecto", "Seco"], "description": "Vacío: sin clasificar (suena como un Tema)"},
                     "titulo": {"type": "string"},
                     "artista": {"type": "string"},
                     "genero": {"type": "string", "description": "Estilo musical, libre"},
                     "album": {"type": "string"},
-                    "nota": {"type": "string", "description": "Nota u observacion libre sobre el tema o elemento; se ve en el tooltip del titulo en la lista y del boton de efecto. Vacio la borra"},
-                    "anio": {"type": "integer", "minimum": 0, "maximum": 2999, "description": "Anio del tema; 0 lo borra"},
-                    "efecto_fijado": {"type": "string", "description": "Ruta absoluta del efecto que suena con el tema; vacio lo quita"},
+                    "nota": {"type": "string", "description": "Nota u observación libre sobre el tema o elemento; se ve en el tooltip del título en la lista y del botón de efecto. Vacío la borra"},
+                    "anio": {"type": "integer", "minimum": 0, "maximum": 2999, "description": "Año del tema; 0 lo borra"},
+                    "efecto_fijado": {"type": "string", "description": "Ruta absoluta del efecto que suena con el tema; vacío lo quita"},
                     "ranking": {"type": "integer", "minimum": 0, "maximum": RANKING_MAXIMO},
                     "bpm": {"type": "number", "minimum": 0, "maximum": BPM_MAXIMO}
                 }))
@@ -197,13 +199,13 @@ static DEFINICIONES: LazyLock<Value> = LazyLock::new(|| {
         },
         {
             "name": ESTADO,
-            "description": "Devuelve el estado del reproductor: si reproduce, esta en pausa o detenido; la pista actual con su posicion y tiempo; la proxima pista del boton Siguiente; volumen, fader, repetir lista, opciones de la botonera, el archivo de cada boton de efectos y el texto de la barra de estado.",
+            "description": "Devuelve el estado del reproductor: si reproduce, está en pausa o detenido; la pista actual con su posición y tiempo; la próxima pista del botón Siguiente; volumen, fader, repetir lista, opciones de la botonera, el archivo de cada botón de efectos y el texto de la barra de estado.",
             "inputSchema": {"type": "object", "properties": {}},
             "annotations": {"readOnlyHint": true}
         },
         {
             "name": CONTROLAR,
-            "description": "Acciona los botones de transporte. reproducir: empieza o reanuda. pausar: pausa al instante. alternar: lo mismo que el boton Reproducir/Pausa. detener: detiene con un fundido de los segundos del fader (una segunda vez, o con fader 0, detiene al instante); en modo AL AIRE sigue al aire salvo que se pase salir_del_aire: true, que pasa a modo EDITOR. siguiente: pasa a la pista marcada con el selector (o a la que sigue en la lista) mezclando los segundos del fader. anterior: vuelve a la pista anterior sin mezcla.",
+            "description": "Acciona los botones de transporte. reproducir: empieza o reanuda. pausar: pausa al instante. alternar: lo mismo que el botón Reproducir/Pausa. detener: detiene con un fundido de los segundos del fader (una segunda vez, o con fader 0, detiene al instante); en modo AL AIRE sigue al aire salvo que se pase salir_del_aire: true, que pasa a modo EDITOR. siguiente: pasa a la pista marcada con el selector (o a la que sigue en la lista) mezclando los segundos del fader. anterior: vuelve a la pista anterior sin mezcla.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -215,10 +217,10 @@ static DEFINICIONES: LazyLock<Value> = LazyLock::new(|| {
         },
         {
             "name": SELECCIONAR,
-            "description": "Pone el selector de la lista en una pista. Esa pista queda marcada como la proxima: el boton Siguiente (o controlar_reproduccion con siguiente) pasara a ella mezclando con el fader.",
+            "description": "Pone el selector de la lista en una pista. Esa pista queda marcada como la próxima: el botón Siguiente (o controlar_reproduccion con siguiente) pasará a ella mezclando con el fader.",
             "inputSchema": {
                 "type": "object",
-                "properties": {"posicion": {"type": "integer", "minimum": 1, "description": "Posicion en la lista, empezando en 1"}},
+                "properties": {"posicion": {"type": "integer", "minimum": 1, "description": "Posición en la lista, empezando en 1"}},
                 "required": ["posicion"]
             }
         },
@@ -235,22 +237,22 @@ static DEFINICIONES: LazyLock<Value> = LazyLock::new(|| {
                     "repetir_lista": {"type": "boolean"},
                     "botonera_visible": {"type": "boolean"},
                     "modo_libre": {"type": "boolean", "description": "true: los efectos suenan al instante; false (trabado): esperan el punto de overlay"},
-                    "bajar_musica": {"type": "boolean", "description": "Bajar la musica mientras suena un efecto"},
-                    "nivel_musica": {"type": "number", "minimum": 0, "maximum": 100, "description": "Porcentaje al que baja la musica durante un efecto, sin ajuste inteligente"},
-                    "atenuacion_inteligente": {"type": "boolean", "description": "Ajuste inteligente: lleva cada efecto a la sonoridad de la musica (mas el volumen del efecto) y baja la musica lo justo para que quede 10 dB por debajo, segun lo fuerte que suena ese tramo"},
-                    "volumen_efecto": {"type": "number", "minimum": -20, "maximum": 6, "description": "Volumen de los efectos en dB (con ajuste inteligente, relativo a la sonoridad de la musica)"},
-                    "atenua_en": {"type": "number", "minimum": 0.01, "maximum": 2, "description": "Segundos que tarda la musica en bajar; la bajada termina justo cuando arranca el efecto (0.04 = 1/25 s)"},
-                    "separacion_db": {"type": "number", "minimum": 4, "maximum": 24, "description": "Con atenuacion inteligente, cuantos dB por debajo del efecto queda la musica (mas, la baja mas; por defecto 12). Vale tambien para la voz del anuncio HTH sobre su base"},
-                    "recuperacion": {"type": "number", "minimum": 0.2, "maximum": 4, "description": "Segundos en que la musica vuelve, con una rampa suave, cuando el efecto deja de sonar"},
-                    "crossfade_inteligente": {"type": "boolean", "description": "Mezclar segun el analisis de cada tema: saltea silencios, adapta la duracion (2 a 12 s), usa curvas de potencia constante y alinea los golpes si el tempo coincide"},
+                    "bajar_musica": {"type": "boolean", "description": "Bajar la música mientras suena un efecto"},
+                    "nivel_musica": {"type": "number", "minimum": 0, "maximum": 100, "description": "Porcentaje al que baja la música durante un efecto, sin ajuste inteligente"},
+                    "atenuacion_inteligente": {"type": "boolean", "description": "Ajuste inteligente: lleva cada efecto a la sonoridad de la música (más el volumen del efecto) y baja la música lo justo para que quede 10 dB por debajo, según lo fuerte que suena ese tramo"},
+                    "volumen_efecto": {"type": "number", "minimum": -20, "maximum": 6, "description": "Volumen de los efectos en dB (con ajuste inteligente, relativo a la sonoridad de la música)"},
+                    "atenua_en": {"type": "number", "minimum": 0.01, "maximum": 2, "description": "Segundos que tarda la música en bajar; la bajada termina justo cuando arranca el efecto (0.04 = 1/25 s)"},
+                    "separacion_db": {"type": "number", "minimum": 4, "maximum": 24, "description": "Con atenuación inteligente, cuántos dB por debajo del efecto queda la música (más, la baja más; por defecto 12). Vale también para la voz del anuncio HTH sobre su base"},
+                    "recuperacion": {"type": "number", "minimum": 0.2, "maximum": 4, "description": "Segundos en que la música vuelve, con una rampa suave, cuando el efecto deja de sonar"},
+                    "crossfade_inteligente": {"type": "boolean", "description": "Mezclar según el análisis de cada tema: saltea silencios, adapta la duración (2 a 12 s), usa curvas de potencia constante y alinea los golpes si el tempo coincide"},
                     "nivelar_volumen": {"type": "boolean", "description": "Llevar cada tema a una misma sonoridad (la de objetivo_lufs)"},
-                    "objetivo_lufs": {"type": "number", "enum": [-14, -11, -8], "description": "Sonoridad de la nivelacion: -14 (streaming, baja hasta 10 dB y conserva la dinamica), -11 (punto medio, 6 dB arriba o abajo) u -8 (radio o baile, sube hasta 8 dB y deja que el recorte suave redondee los picos)"}
+                    "objetivo_lufs": {"type": "number", "enum": [-14, -11, -8], "description": "Sonoridad de la nivelación: -14 (streaming, baja hasta 10 dB y conserva la dinámica), -11 (punto medio, 6 dB arriba o abajo) u -8 (radio o baile, sube hasta 8 dB y deja que el recorte suave redondee los picos)"}
                 }
             }
         },
         {
             "name": ASIGNAR_EFECTO,
-            "description": format!("Asigna un archivo de audio a un boton de una hoja de la botonera. Formatos: {formatos}."),
+            "description": format!("Asigna un archivo de audio a un botón de una hoja de la botonera. Formatos: {formatos}."),
             "inputSchema": {
                 "type": "object",
                 "properties": {"boton": boton, "hoja": hoja, "ruta": {"type": "string", "description": "Ruta absoluta del archivo de sonido"}},
@@ -259,18 +261,18 @@ static DEFINICIONES: LazyLock<Value> = LazyLock::new(|| {
         },
         {
             "name": QUITAR_EFECTO,
-            "description": "Deja vacio un boton de la botonera. No borra el archivo del disco.",
+            "description": "Deja vacío un botón de la botonera. No borra el archivo del disco.",
             "inputSchema": {"type": "object", "properties": {"boton": boton, "hoja": hoja}, "required": ["boton"]},
             "annotations": {"destructiveHint": false}
         },
         {
             "name": DISPARAR_EFECTO,
-            "description": "Pulsa un boton de la botonera: en modo libre el efecto suena ya; en modo trabado espera el punto de overlay de la pista. Pulsar el que esta en espera lo cancela.",
+            "description": "Pulsa un botón de la botonera: en modo libre el efecto suena ya; en modo trabado espera el punto de overlay de la pista. Pulsar el que está en espera lo cancela.",
             "inputSchema": {"type": "object", "properties": {"boton": boton, "hoja": hoja}, "required": ["boton"]}
         },
         {
             "name": DETENER_EFECTO,
-            "description": "Corta el efecto que suena y cancela el que esta en espera.",
+            "description": "Corta el efecto que suena y cancela el que está en espera.",
             "inputSchema": {"type": "object", "properties": {}}
         },
         {
@@ -278,19 +280,19 @@ static DEFINICIONES: LazyLock<Value> = LazyLock::new(|| {
             "description": "Abre en pantalla el editor de una pista (forma de onda, ventana de overlay, inicio, fin, intro, outro y datos) para que el usuario la ajuste a mano.",
             "inputSchema": {
                 "type": "object",
-                "properties": {"posicion": {"type": "integer", "minimum": 1, "description": "Posicion en la lista, empezando en 1"}},
+                "properties": {"posicion": {"type": "integer", "minimum": 1, "description": "Posición en la lista, empezando en 1"}},
                 "required": ["posicion"]
             }
         },
         {
             "name": SUGERIR,
-            "description": "Analiza una pista (indicada por posicion o por ruta) y devuelve los puntos automaticos: inicio y fin (sin el silencio del principio y del final), intro (termina cuando el tema llega a la mitad de su nivel tipico), outro (empieza cuando baja de ese nivel por ultima vez) y la ventana de overlay sugerida, sobre el tramo instrumental mas claro (la intro, un puente o el final) segun un detector aproximado de voz, con su confianza. No cambia nada: los puntos automaticos ya se aplican solos salvo donde hay valores manuales; para volver a ellos use definir_mezcla con 'automatico' u 'overlay_automatico'.",
+            "description": "Analiza una pista (indicada por posición o por ruta) y devuelve los puntos automáticos: inicio y fin (sin el silencio del principio y del final), intro (termina cuando el tema llega a la mitad de su nivel típico), outro (empieza cuando baja de ese nivel por última vez) y la ventana de overlay sugerida, sobre el tramo instrumental más claro (la intro, un puente o el final) según un detector aproximado de voz, con su confianza. No cambia nada: los puntos automáticos ya se aplican solos salvo donde hay valores manuales; para volver a ellos use definir_mezcla con 'automatico' u 'overlay_automatico'.",
             "inputSchema": {"type": "object", "properties": pista_por_posicion_o_ruta.clone()},
             "annotations": {"readOnlyHint": true}
         },
         {
             "name": MOVER,
-            "description": "Cambia el orden de la lista: lleva la pista de 'posicion' a 'nueva_posicion' (ambas empezando en 1). Para subir o bajar un lugar, use la posicion vecina. La pista que suena sigue sonando.",
+            "description": "Cambia el orden de la lista: lleva la pista de 'posicion' a 'nueva_posicion' (ambas empezando en 1). Para subir o bajar un lugar, use la posición vecina. La pista que suena sigue sonando.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -302,7 +304,7 @@ static DEFINICIONES: LazyLock<Value> = LazyLock::new(|| {
         },
         {
             "name": ORDENAR,
-            "description": "Cambia el orden de toda la lista. azar: la mezcla al azar (shuffle) y deja primera la pista que suena. bpm: la ordena por tempo, de menor a mayor, para agrupar los temas de BPM parecido; los que no tienen tempo (o no estan analizados) van al final. La pista que suena sigue sonando. Lo que esta en un bloque fijo (entre un marcador de inicio y uno de fin) no se mueve.",
+            "description": "Cambia el orden de toda la lista. azar: la mezcla al azar (shuffle) y deja primera la pista que suena. bpm: la ordena por tempo, de menor a mayor, para agrupar los temas de BPM parecido; los que no tienen tempo (o no están analizados) van al final. La pista que suena sigue sonando. Lo que está en un bloque fijo (entre un marcador de inicio y uno de fin) no se mueve.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -313,11 +315,11 @@ static DEFINICIONES: LazyLock<Value> = LazyLock::new(|| {
         },
         {
             "name": GUARDAR_LISTA,
-            "description": "Guarda la lista en un archivo, que queda como la lista abierta (su nombre se ve en el titulo de la ventana). 'nombre' es un nombre de archivo, que se guarda en la carpeta de listas del reproductor, o una ruta absoluta. Sin extension se guarda como lista del reproductor (.json); con .m3u o .m3u8, como M3U (solo las rutas). Sin 'nombre', guarda la lista abierta en su mismo archivo. 'con_fecha' antepone la fecha y hora local al nombre (AAAAMMDDhhmm_). No pisa un archivo existente salvo con 'sobrescribir'. Se guarda el orden de las pistas, la actual y repetir lista; los puntos de mezcla y los datos de cada tema se recuerdan aparte, por archivo.",
+            "description": "Guarda la lista en un archivo, que queda como la lista abierta (su nombre se ve en el título de la ventana). 'nombre' es un nombre de archivo, que se guarda en la carpeta de listas del reproductor, o una ruta absoluta. Sin extensión se guarda como lista del reproductor (.json); con .m3u o .m3u8, como M3U (solo las rutas). Sin 'nombre', guarda la lista abierta en su mismo archivo. 'con_fecha' antepone la fecha y hora local al nombre (AAAAMMDDhhmm_). No pisa un archivo existente salvo con 'sobrescribir'. Se guarda el orden de las pistas, la actual y repetir lista; los puntos de mezcla y los datos de cada tema se recuerdan aparte, por archivo.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
-                    "nombre": {"type": "string", "description": "Nombre de archivo (por ejemplo 'tarde_viernes') o ruta absoluta; vacio u omitido, la lista abierta"},
+                    "nombre": {"type": "string", "description": "Nombre de archivo (por ejemplo 'tarde_viernes') o ruta absoluta; vacío u omitido, la lista abierta"},
                     "con_fecha": {"type": "boolean", "description": "true para anteponer la fecha y hora local al nombre: AAAAMMDDhhmm_nombre"},
                     "sobrescribir": {"type": "boolean", "description": "true para reemplazar un archivo que ya existe (por defecto false)"}
                 }
@@ -325,24 +327,24 @@ static DEFINICIONES: LazyLock<Value> = LazyLock::new(|| {
         },
         {
             "name": HOJAS,
-            "description": format!("Maneja las hojas de la botonera (10 botones cada una). ir: pone a la vista la hoja indicada. agregar: crea una hoja vacia al final y la muestra (con 'nombre', ya nombrada). quitar: elimina la hoja indicada con sus asignaciones (los archivos no se borran); siempre queda al menos una. renombrar: le pone 'nombre' a la hoja indicada (o a la que esta a la vista), hasta {LARGO_MAXIMO_DEL_NOMBRE_DE_HOJA} caracteres; vacio vuelve al de siempre ('Hoja N'). El nombre de cada hoja se ve en estado_del_reproductor."),
+            "description": format!("Maneja las hojas de la botonera (10 botones cada una). ir: pone a la vista la hoja indicada. agregar: crea una hoja vacía al final y la muestra (con 'nombre', ya nombrada). quitar: elimina la hoja indicada con sus asignaciones (los archivos no se borran); siempre queda al menos una. renombrar: le pone 'nombre' a la hoja indicada (o a la que está a la vista), hasta {LARGO_MAXIMO_DEL_NOMBRE_DE_HOJA} caracteres; vacío vuelve al de siempre ('Hoja N'). El nombre de cada hoja se ve en estado_del_reproductor."),
             "inputSchema": {
                 "type": "object",
                 "properties": {
                     "accion": {"type": "string", "enum": ["ir", "agregar", "quitar", "renombrar"]},
-                    "hoja": {"type": "integer", "minimum": 1, "description": "Hoja, empezando en 1 (para ir y quitar; para renombrar, si se omite, la que esta a la vista)"},
-                    "nombre": {"type": "string", "description": "Nombre de la hoja (para renombrar y agregar); vacio vuelve a 'Hoja N'"}
+                    "hoja": {"type": "integer", "minimum": 1, "description": "Hoja, empezando en 1 (para ir y quitar; para renombrar, si se omite, la que está a la vista)"},
+                    "nombre": {"type": "string", "description": "Nombre de la hoja (para renombrar y agregar); vacío vuelve a 'Hoja N'"}
                 },
                 "required": ["accion"]
             }
         },
         {
             "name": INSERTAR_HTH,
-            "description": "Inserta en la lista el anuncio de hora, temperatura y humedad (HTH). Se arma con locuciones pregrabadas justo antes de salir al aire, con la hora de ese momento y el ultimo clima consultado; suena sin mezcla. Si la carpeta de locuciones tiene bases musicales, inserta una base al azar (un tema comun, que se mezcla) y la voz se dice en su ventana de overlay. Sin 'posicion', entra despues de la pista seleccionada (o al final).",
+            "description": "Inserta en la lista el anuncio de hora, temperatura y humedad (HTH). Se arma con locuciones pregrabadas justo antes de salir al aire, con la hora de ese momento y el último clima consultado; suena sin mezcla. Si la carpeta de locuciones tiene bases musicales, inserta una base al azar (un tema comun, que se mezcla) y la voz se dice en su ventana de overlay. Sin 'posicion', entra después de la pista seleccionada (o al final).",
             "inputSchema": {
                 "type": "object",
                 "properties": {
-                    "posicion": {"type": "integer", "minimum": 1, "description": "Posicion en la lista que ocupara el anuncio, empezando en 1"}
+                    "posicion": {"type": "integer", "minimum": 1, "description": "Posición en la lista que ocupara el anuncio, empezando en 1"}
                 }
             }
         },
@@ -352,21 +354,21 @@ static DEFINICIONES: LazyLock<Value> = LazyLock::new(|| {
             "inputSchema": {
                 "type": "object",
                 "properties": {
-                    "posicion": {"type": "integer", "minimum": 1, "description": "Posicion del anuncio en la lista, empezando en 1"},
-                    "base": {"type": "integer", "minimum": 0, "description": "Numero de la base (desde 1); 0 la quita"}
+                    "posicion": {"type": "integer", "minimum": 1, "description": "Posición del anuncio en la lista, empezando en 1"},
+                    "base": {"type": "integer", "minimum": 0, "description": "Número de la base (desde 1); 0 la quita"}
                 },
                 "required": ["posicion", "base"]
             }
         },
         {
             "name": LOCALIDAD_DEL_CLIMA,
-            "description": "Consulta o cambia la localidad de la que el anuncio HTH dice la temperatura y la humedad. Sin 'nombre', devuelve la localidad en uso con sus coordenadas. Con 'nombre', la busca en el geocodificador de Open-Meteo (necesita internet): si queda una sola coincidencia (despues de filtrar por 'region'), o se elige una con 'numero', pasa a ser la localidad del clima, se guarda y se consulta en el momento; si quedan varias, las lista con su region y coordenadas sin cambiar nada. Cambiarla solo se puede en modo EDITOR: la localidad fija la hora del reloj y de la columna Sono (al aire se rechaza).",
+            "description": "Consulta o cambia la localidad de la que el anuncio HTH dice la temperatura y la humedad. Sin 'nombre', devuelve la localidad en uso con sus coordenadas. Con 'nombre', la busca en el geocodificador de Open-Meteo (necesita internet): si queda una sola coincidencia (después de filtrar por 'region'), o se elige una con 'numero', pasa a ser la localidad del clima, se guarda y se consulta en el momento; si quedan varias, las lista con su región y coordenadas sin cambiar nada. Cambiarla solo se puede en modo EDITOR: la localidad fija la hora del reloj y de la columna Sono (al aire se rechaza).",
             "inputSchema": {
                 "type": "object",
                 "properties": {
                     "nombre": {"type": "string", "description": "Nombre de la localidad a buscar (por ejemplo 'Parana')"},
-                    "region": {"type": "string", "description": "Palabras que deben aparecer en la region (provincia, departamento o pais), sin importar mayusculas ni acentos; por ejemplo 'Entre Rios'"},
-                    "numero": {"type": "integer", "minimum": 1, "description": "Cual de las coincidencias usar (desde 1, en el orden en que se listan tras filtrar por region)"}
+                    "region": {"type": "string", "description": "Palabras que deben aparecer en la región (provincia, departamento o pais), sin importar mayúsculas ni acentos; por ejemplo 'Entre Rios'"},
+                    "numero": {"type": "integer", "minimum": 1, "description": "Cual de las coincidencias usar (desde 1, en el orden en que se listan tras filtrar por región)"}
                 }
             }
         },
@@ -377,30 +379,30 @@ static DEFINICIONES: LazyLock<Value> = LazyLock::new(|| {
                 "type": "object",
                 "properties": {
                     "desde": {"type": "integer", "minimum": 1, "description": "Primera pista del bloque, empezando en 1"},
-                    "hasta": {"type": "integer", "minimum": 1, "description": "Ultima pista del bloque, empezando en 1"}
+                    "hasta": {"type": "integer", "minimum": 1, "description": "Última pista del bloque, empezando en 1"}
                 },
                 "required": ["desde", "hasta"]
             }
         },
         {
             "name": BUSCAR_EN_CATALOGO,
-            "description": "Busca en el catalogo (los temas que alguna vez entraron a la lista, con sus datos) por titulo, artista, tipo, genero, album o nombre de archivo: deben aparecer todas las palabras, sin importar mayusculas ni acentos. Admite prefijos para un dato en particular: titulo:, artista:, genero:, album:, tipo:, nota:, archivo: (texto; frases entre comillas), anio:, ranking:, bpm:, duracion: (en minutos o m:ss) con =, >, >=, <, <= o tramos a..b, y sonado: para la ultima reproduccion (hoy, ayer, nunca, 7d, >30d, 12h, 2s semanas, 3m meses, 1a, 2026-11-03, 03/11/2026, 2026-11, tramos a..b). Un - adelante niega la condicion (-genero:cumbia). Devuelve la ruta de cada tema, para insertarlo con agregar_pistas, y si ya esta en la lista. Los de tipo Efecto no aparecen (van en la botonera).",
+            "description": "Busca en el catálogo (los temas que alguna vez entraron a la lista, con sus datos) por título, artista, tipo, género, álbum o nombre de archivo: deben aparecer todas las palabras, sin importar mayúsculas ni acentos. Admite prefijos para un dato en particular: título:, artista:, género:, álbum:, tipo:, nota:, archivo: (texto; frases entre comillas), año:, ranking:, bpm:, duración: (en minutos o m:ss) con =, >, >=, <, <= o tramos a..b, y sonado: para la última reproducción (hoy, ayer, nunca, 7d, >30d, 12h, 2s semanas, 3m meses, 1a, 2026-11-03, 03/11/2026, 2026-11, tramos a..b). Un - adelante niega la condición (-género:cumbia). Devuelve la ruta de cada tema, para insertarlo con agregar_pistas, y si ya está en la lista. Los de tipo Efecto no aparecen (van en la botonera).",
             "inputSchema": {
                 "type": "object",
                 "properties": {
-                    "texto": {"type": "string", "description": "Palabras o condiciones con prefijo (por ejemplo: artista:sanz ranking:>=4 -sonado:<30d); vacio lista todo el catalogo"},
-                    "limite": {"type": "integer", "minimum": 1, "maximum": 500, "description": "Cantidad maxima de resultados (por defecto 50)"}
+                    "texto": {"type": "string", "description": "Palabras o condiciones con prefijo (por ejemplo: artista:sanz ranking:>=4 -sonado:<30d); vacío lista todo el catálogo"},
+                    "limite": {"type": "integer", "minimum": 1, "maximum": 500, "description": "Cantidad máxima de resultados (por defecto 50)"}
                 },
                 "required": ["texto"]
             }
         },
         {
             "name": ENCOLAR,
-            "description": "Encola una pista como la siguiente: la lleva justo despues de la que suena (o al principio si no suena ninguna), asi el final de la actual se mezcla con ella. El resto de la lista sigue en su orden.",
+            "description": "Encola una pista como la siguiente: la lleva justo después de la que suena (o al principio si no suena ninguna), así el final de la actual se mezcla con ella. El resto de la lista sigue en su orden.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
-                    "posicion": {"type": "integer", "minimum": 1, "description": "Posicion de la pista en la lista, empezando en 1"},
+                    "posicion": {"type": "integer", "minimum": 1, "description": "Posición de la pista en la lista, empezando en 1"},
                     "sacar_del_bloque": {"type": "boolean", "description": "Confirma que se encole aunque eso saque la pista de un bloque fijo (sin esto, se informa y no se mueve)"}
                 },
                 "required": ["posicion"]
@@ -408,21 +410,21 @@ static DEFINICIONES: LazyLock<Value> = LazyLock::new(|| {
         },
         {
             "name": PROGRAMAR_TANDA,
-            "description": "Programa una tanda (o reemplaza la del mismo nombre): sus avisos se encolan solos como bloque fijo a la hora pautada, en el corte entre dos temas mas cercano, dentro de la tolerancia (no se corta ningun tema). Los archivos deben tener tipo Comercial, Publicidad, Anuncio, Podcast o Seco (se fija con definir_datos). Cada aviso emitido se anota en el registro de comerciales con el nombre de la tanda.",
+            "description": "Programa una tanda (o reemplaza la del mismo nombre): sus avisos se encolan solos como bloque fijo a la hora pautada, en el corte entre dos temas más cercano, dentro de la tolerancia (no se corta ningún tema). Los archivos deben tener tipo Comercial, Publicidad, Anuncio, Podcast o Seco (se fija con definir_datos). Cada aviso emitido se anota en el registro de comerciales con el nombre de la tanda.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
                     "nombre": {"type": "string", "description": "Nombre de la tanda; identifica la tanda al reprogramarla o quitarla"},
                     "archivos": {"type": "array", "items": {"type": "string"}, "minItems": 1, "description": "Rutas absolutas de los avisos, en el orden en que salen"},
-                    "inicio": {"type": "string", "description": "Primer horario del dia, HH:MM (por ejemplo 10:30)"},
-                    "cada_minutos": {"type": "integer", "minimum": 1, "maximum": 1440, "description": "Repetir cada tantos minutos desde el inicio (sin esto, una vez por dia)"},
-                    "hasta": {"type": "string", "description": "Ultimo horario del dia en que puede repetirse, HH:MM (solo con cada_minutos)"},
-                    "dias": {"type": "array", "items": {"type": "string"}, "description": "Dias: lun, mar, mie, jue, vie, sab, dom, 'todos' o 'habiles' (por defecto todos)"},
+                    "inicio": {"type": "string", "description": "Primer horario del día, HH:MM (por ejemplo 10:30)"},
+                    "cada_minutos": {"type": "integer", "minimum": 1, "maximum": 1440, "description": "Repetir cada tantos minutos desde el inicio (sin esto, una vez por día)"},
+                    "hasta": {"type": "string", "description": "Último horario del día en que puede repetirse, HH:MM (solo con cada_minutos)"},
+                    "dias": {"type": "array", "items": {"type": "string"}, "description": "Días: lun, mar, mié, jue, vie, sáb, dom, 'todos' o 'habiles' (por defecto todos)"},
                     "antes_minutos": {"type": "number", "minimum": 0, "maximum": 60, "description": "Cuanto antes de la hora puede entrar (por defecto 3)"},
-                    "despues_minutos": {"type": "number", "minimum": 0, "maximum": 60, "description": "Cuanto despues de la hora puede entrar (por defecto 2)"},
+                    "despues_minutos": {"type": "number", "minimum": 0, "maximum": 60, "description": "Cuanto después de la hora puede entrar (por defecto 2)"},
                     "modo": {"type": "string", "enum": ["tolerancia", "exacta"], "description": "Sin un corte entre temas dentro de la tolerancia: 'tolerancia' espera el final del tema (sale tarde, por defecto); 'exacta' baja lo que suena con el fader a la hora pautada"},
                     "prioridad": {"type": "integer", "minimum": PRIORIDAD_MINIMA, "maximum": PRIORIDAD_MAXIMA, "description": "Con la misma hora, sale primero la de mayor prioridad (por defecto 5)"},
-                    "duracion_maxima_segundos": {"type": "integer", "minimum": 0, "maximum": 1800, "description": "Lo que puede durar la tanda con los avisos de las ordenes de publicidad (0 o sin esto: sin limite)"},
+                    "duracion_maxima_segundos": {"type": "integer", "minimum": 0, "maximum": 1800, "description": "Lo que puede durar la tanda con los avisos de las órdenes de publicidad (0 o sin esto: sin límite)"},
                     "activa": {"type": "boolean", "description": "false la deja guardada sin emitirse (por defecto true)"}
                 },
                 "required": ["nombre", "archivos", "inicio"]
@@ -430,12 +432,12 @@ static DEFINICIONES: LazyLock<Value> = LazyLock::new(|| {
         },
         {
             "name": LISTAR_TANDAS,
-            "description": "Lista las tandas programadas: regla, tolerancia, avisos (y si falta alguno), proxima salida y ultima atendida.",
+            "description": "Lista las tandas programadas: regla, tolerancia, avisos (y si falta alguno), próxima salida y última atendida.",
             "inputSchema": {"type": "object", "properties": {}}
         },
         {
             "name": ENCOLAR_TANDA,
-            "description": "Encola ya una tanda programada, fuera de su horario, en el proximo corte entre temas (no cambia su programacion).",
+            "description": "Encola ya una tanda programada, fuera de su horario, en el próximo corte entre temas (no cambia su programación).",
             "inputSchema": {
                 "type": "object",
                 "properties": {"nombre": {"type": "string", "description": "Nombre de la tanda"}},
@@ -443,8 +445,13 @@ static DEFINICIONES: LazyLock<Value> = LazyLock::new(|| {
             }
         },
         {
+            "name": QUITAR_TANDAS_ENCOLADAS,
+            "description": "Quita de la lista las tandas que encoló la pauta (menos la que está sonando); solo en modo EDITOR. Los avisos de órdenes que no sonaron se reponen en la próxima tanda al aire. Las tandas encoladas nunca se guardan con la lista: guardar_lista graba solo la programación musical.",
+            "inputSchema": {"type": "object", "properties": {}}
+        },
+        {
             "name": QUITAR_TANDA,
-            "description": "Quita una tanda de la programacion. Lo que ya se encolo en la lista queda.",
+            "description": "Quita una tanda de la programación. Lo que ya se encoló en la lista queda.",
             "inputSchema": {
                 "type": "object",
                 "properties": {"nombre": {"type": "string", "description": "Nombre de la tanda"}},
@@ -459,13 +466,13 @@ static DEFINICIONES: LazyLock<Value> = LazyLock::new(|| {
                 "properties": {
                     "desde": {"type": "string", "description": "Fecha inicial AAAA-MM-DD (por defecto, hoy)"},
                     "hasta": {"type": "string", "description": "Fecha final AAAA-MM-DD, inclusive (por defecto, igual a desde)"},
-                    "texto": {"type": "string", "description": "Filtra por titulo, artista (anunciante), tanda o nombre de archivo"}
+                    "texto": {"type": "string", "description": "Filtra por título, artista (anunciante), tanda o nombre de archivo"}
                 }
             }
         },
         {
             "name": PROGRAMAR_ORDEN,
-            "description": "Carga una orden de publicidad (o reemplaza la del mismo nombre): lo que contrato un anunciante. Sus avisos rotan y se reparten solos en las tandas programadas de cada dia, dentro de su franja, sin pasar la duracion maxima de la tanda ni juntar dos avisos del mismo rubro. Indique una sola frecuencia: cada_minutos, veces_por_dia u horarios.",
+            "description": "Carga una orden de publicidad (o reemplaza la del mismo nombre): lo que contrato un anunciante. Sus avisos rotan y se reparten solos en las tandas programadas de cada día, dentro de su franja, sin pasar la duración máxima de la tanda ni juntar dos avisos del mismo rubro. Indique una sola frecuencia: cada_minutos, veces_por_dia u horarios.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -474,12 +481,12 @@ static DEFINICIONES: LazyLock<Value> = LazyLock::new(|| {
                     "rubro": {"type": "string", "description": "Rubro del anunciante: dos avisos del mismo rubro no van en la misma tanda"},
                     "desde": {"type": "string", "description": "Inicio de la vigencia, AAAA-MM-DD"},
                     "hasta": {"type": "string", "description": "Fin de la vigencia, AAAA-MM-DD (inclusive)"},
-                    "dias": {"type": "array", "items": {"type": "string"}, "description": "lun, mar, mie, jue, vie, sab, dom, 'todos' o 'habiles' (por defecto todos)"},
+                    "dias": {"type": "array", "items": {"type": "string"}, "description": "lun, mar, mié, jue, vie, sáb, dom, 'todos' o 'habiles' (por defecto todos)"},
                     "franja_desde": {"type": "string", "description": "Desde que hora puede salir, HH:MM (por defecto 00:00)"},
                     "franja_hasta": {"type": "string", "description": "Hasta que hora puede salir, HH:MM (por defecto 23:59)"},
                     "cada_minutos": {"type": "integer", "minimum": 5, "maximum": 1440, "description": "Una salida cada tantos minutos desde el inicio de la franja (120 = cada 2 horas)"},
-                    "veces_por_dia": {"type": "integer", "minimum": 1, "maximum": 96, "description": "Tantas salidas por dia, una en cada parte igual de la franja"},
-                    "horarios": {"type": "array", "items": {"type": "string"}, "description": "Menciones a hora fija, HH:MM (salen en la tanda mas cercana, hasta 15 minutos antes o despues)"},
+                    "veces_por_dia": {"type": "integer", "minimum": 1, "maximum": 96, "description": "Tantas salidas por día, una en cada parte igual de la franja"},
+                    "horarios": {"type": "array", "items": {"type": "string"}, "description": "Menciones a hora fija, HH:MM (salen en la tanda más cercana, hasta 15 minutos antes o después)"},
                     "avisos": {"type": "array", "items": {"type": "string"}, "minItems": 1, "description": "Rutas absolutas de los avisos; rotan, uno por salida. Deben tener tipo Comercial, Publicidad, Anuncio, Podcast o Seco"},
                     "tandas": {"type": "array", "items": {"type": "string"}, "description": "Solo en estas tandas (por defecto, en cualquiera)"},
                     "prioridad": {"type": "integer", "minimum": PRIORIDAD_MINIMA, "maximum": PRIORIDAD_MAXIMA, "description": "Con la misma dificultad, se ubica antes la de mayor prioridad (por defecto 5)"},
@@ -490,7 +497,7 @@ static DEFINICIONES: LazyLock<Value> = LazyLock::new(|| {
         },
         {
             "name": LISTAR_ORDENES,
-            "description": "Lista las ordenes de publicidad con su regla, sus avisos y cuantas salidas se ubicaron hoy de las que pide.",
+            "description": "Lista las órdenes de publicidad con su regla, sus avisos y cuantas salidas se ubicaron hoy de las que pide.",
             "inputSchema": {"type": "object", "properties": {}}
         },
         {
@@ -504,7 +511,7 @@ static DEFINICIONES: LazyLock<Value> = LazyLock::new(|| {
         },
         {
             "name": PAUTA_DEL_DIA,
-            "description": "La pauta de un dia: en que salida de que tanda va cada aviso de las ordenes (con la duracion de la tanda) y las salidas que no se pudieron ubicar, con su motivo.",
+            "description": "La pauta de un día: en que salida de que tanda va cada aviso de las órdenes (con la duración de la tanda) y las salidas que no se pudieron ubicar, con su motivo.",
             "inputSchema": {
                 "type": "object",
                 "properties": {"fecha": {"type": "string", "description": "AAAA-MM-DD (por defecto, hoy)"}}
@@ -512,7 +519,7 @@ static DEFINICIONES: LazyLock<Value> = LazyLock::new(|| {
         },
         {
             "name": CERTIFICADO,
-            "description": "Certificado de emision de un anunciante entre dos fechas: por orden, salidas contratadas, emitidas completas, cortadas y el cumplimiento, con el detalle de cada salida. Tambien lo deja en un CSV en la carpeta certificados de los datos.",
+            "description": "Certificado de emisión de un anunciante entre dos fechas: por orden, salidas contratadas, emitidas completas, cortadas y el cumplimiento, con el detalle de cada salida. También lo deja en un CSV en la carpeta certificados de los datos.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -525,35 +532,35 @@ static DEFINICIONES: LazyLock<Value> = LazyLock::new(|| {
         },
         {
             "name": REGISTRAR_ANUNCIANTE,
-            "description": "Carga o actualiza la ficha de un anunciante (el nombre comercial que usan sus ordenes). Los datos que se omiten conservan su valor; un texto vacio los borra. Valida el CUIT (digito verificador) y el correo. Con 'nombre_anterior' lo renombra y sus ordenes pasan al nombre nuevo.",
+            "description": "Carga o actualiza la ficha de un anunciante (el nombre comercial que usan sus órdenes). Los datos que se omiten conservan su valor; un texto vacío los borra. Valida el CUIT (dígito verificador) y el correo. Con 'nombre_anterior' lo renombra y sus órdenes pasan al nombre nuevo.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
                     "nombre": {"type": "string", "description": "Nombre comercial (Supermercado Sol)"},
                     "nombre_anterior": {"type": "string", "description": "Para renombrar: el nombre que tiene hoy"},
                     "razon_social": {"type": "string"},
-                    "cuit": {"type": "string", "description": "11 digitos, con o sin guiones (30-71234567-1)"},
-                    "rubro": {"type": "string", "description": "Rubro que toman sus ordenes si no indican otro"},
+                    "cuit": {"type": "string", "description": "11 dígitos, con o sin guiones (30-71234567-1)"},
+                    "rubro": {"type": "string", "description": "Rubro que toman sus órdenes si no indican otro"},
                     "contacto": {"type": "string", "description": "Persona de contacto"},
                     "telefono": {"type": "string"},
                     "correo": {"type": "string"},
                     "direccion": {"type": "string"},
                     "agencia": {"type": "string"},
                     "notas": {"type": "string"},
-                    "activo": {"type": "boolean", "description": "Inactivo: conserva la ficha pero no admite ordenes nuevas"}
+                    "activo": {"type": "boolean", "description": "Inactivo: conserva la ficha pero no admite órdenes nuevas"}
                 },
                 "required": ["nombre"]
             }
         },
         {
             "name": LISTAR_ANUNCIANTES,
-            "description": "Lista los anunciantes con su ficha (razon social, CUIT, rubro, contacto, agencia), cuantas ordenes tienen y lo que falta para facturarles; tambien los nombrados en ordenes que no tienen ficha.",
+            "description": "Lista los anunciantes con su ficha (razón social, CUIT, rubro, contacto, agencia), cuantas órdenes tienen y lo que falta para facturarles; también los nombrados en órdenes que no tienen ficha.",
             "inputSchema": {"type": "object", "properties": {}},
             "annotations": {"readOnlyHint": true}
         },
         {
             "name": QUITAR_ANUNCIANTE,
-            "description": "Quita la ficha de un anunciante que no tiene ordenes (si tiene, hay que quitarlas o desactivarlo).",
+            "description": "Quita la ficha de un anunciante que no tiene órdenes (si tiene, hay que quitarlas o desactivarlo).",
             "inputSchema": {
                 "type": "object",
                 "properties": {"nombre": {"type": "string"}},
@@ -608,6 +615,10 @@ pub fn ejecutar(nombre: &str, argumentos: &Map<String, Value>) -> Value {
         LISTAR_TANDAS => ejecutar_en_interfaz(|controlador| texto(&controlador.describir_tandas(), false)),
         QUITAR_TANDA => quitar_tanda(argumentos),
         ENCOLAR_TANDA => encolar_tanda(argumentos),
+        QUITAR_TANDAS_ENCOLADAS => ejecutar_en_interfaz(|controlador| match controlador.quitar_tandas_encoladas() {
+            Ok(estado) => texto(&estado, false),
+            Err(error) => texto(&error, true),
+        }),
         REGISTRO_DE_COMERCIALES => registro_de_comerciales(argumentos),
         PROGRAMAR_ORDEN => programar_orden(argumentos),
         LISTAR_ORDENES => ejecutar_en_interfaz(|controlador| texto(&controlador.describir_ordenes(), false)),
@@ -623,7 +634,7 @@ pub fn ejecutar(nombre: &str, argumentos: &Map<String, Value>) -> Value {
 }
 
 fn listar_pistas() -> Result<String, String> {
-    let (entradas, sonando, objetivo) = ejecutar_en_interfaz(|controlador| {
+    let (entradas, sonando, objetivo, en_tanda) = ejecutar_en_interfaz(|controlador| {
         let objetivo = controlador.objetivo_de_sonoridad();
         let entradas: Vec<(Pista, PuntosDeMezcla, Option<f64>, FichaDeCancion, Option<DatosDeMezcla>)> = controlador
             .pistas_en_lista()
@@ -636,14 +647,17 @@ fn listar_pistas() -> Result<String, String> {
                 (pista, puntos, mezcla, ficha, datos)
             })
             .collect();
-        (entradas, controlador.pista_en_reproduccion(), objetivo)
+        (entradas, controlador.pista_en_reproduccion(), objetivo, controlador.posiciones_en_tandas())
     })?;
     if entradas.is_empty() {
-        return Ok("La lista esta vacia.".into());
+        return Ok("La lista está vacía.".into());
     }
     let mut salida = format!("{} pista(s):\n", entradas.len());
     for (posicion, (pista, puntos, mezcla, ficha, datos)) in entradas.iter().enumerate() {
         salida.push_str(&format!("{}. {} | {}", posicion + 1, pista.nombre(), pista.archivo().display()));
+        if en_tanda.get(posicion).copied().unwrap_or(false) {
+            salida.push_str(" | tanda encolada por la pauta (no se guarda con la lista)");
+        }
         if let Some(tipo) = ficha.tipo {
             salida.push_str(&format!(" | tipo {}", tipo.nombre()));
         }
@@ -655,20 +669,20 @@ fn listar_pistas() -> Result<String, String> {
             }
         }
         if let Some(anio) = ficha.anio {
-            salida.push_str(&format!(" | anio {anio}"));
+            salida.push_str(&format!(" | año {anio}"));
         }
         if let Some(efecto) = &ficha.efecto_fijado {
             salida.push_str(&format!(" | efecto fijado {}", efecto.display()));
         }
         if let Some(duracion) = ficha.duracion {
-            salida.push_str(&format!(" | duracion {}", formatear_minutos(duracion)));
+            salida.push_str(&format!(" | duración {}", formatear_minutos(duracion)));
         }
         salida.push_str(&format!(" | ranking {}/{RANKING_MAXIMO}", ficha.ranking));
         if let Some(bpm) = ficha.bpm {
             salida.push_str(&format!(" | ritmo {bpm} BPM (manual)"));
         }
         if let Some(momento) = &ficha.ultima_reproduccion {
-            salida.push_str(&format!(" | ultima reproduccion {momento}"));
+            salida.push_str(&format!(" | última reproducción {momento}"));
         }
         let overlay = match puntos.overlay() {
             Some(_) => format!("{} ({})", formatear_ventana(puntos.overlay()), if puntos.overlay_manual() { "manual" } else { "sugerida" }),
@@ -691,18 +705,18 @@ fn listar_pistas() -> Result<String, String> {
                 if ficha.tipo.is_some_and(TipoDeElemento::a_volumen_maximo) {
                     // Un aviso suena al maximo volumen, este o no la nivelacion.
                     let ajuste = 20.0 * datos.ganancia_maxima().log10();
-                    salida.push_str(&format!(" | sonoridad {sonoridad:.1} LUFS (aviso al maximo volumen {ajuste:+.1} dB)"));
+                    salida.push_str(&format!(" | sonoridad {sonoridad:.1} LUFS (aviso al máximo volumen {ajuste:+.1} dB)"));
                 } else {
                     let ajuste = 20.0 * datos.ganancia_de_nivelacion(objetivo).log10();
-                    salida.push_str(&format!(" | sonoridad {sonoridad:.1} LUFS (nivelacion {ajuste:+.1} dB)"));
+                    salida.push_str(&format!(" | sonoridad {sonoridad:.1} LUFS (nivelación {ajuste:+.1} dB)"));
                 }
             }
             if let Some(pico) = datos.pico_real_db() {
                 salida.push_str(&format!(" | pico real {pico:.1} dBTP"));
             }
             if let Some(rango) = datos.rango_dinamico {
-                let amplio = if rango >= RANGO_DINAMICO_AMPLIO { ", muy dinamico" } else { "" };
-                salida.push_str(&format!(" | rango dinamico {rango:.1} LU{amplio}"));
+                let amplio = if rango >= RANGO_DINAMICO_AMPLIO { ", muy dinámico" } else { "" };
+                salida.push_str(&format!(" | rango dinámico {rango:.1} LU{amplio}"));
             }
             if let (None, Some(bpm)) = (ficha.bpm, datos.bpm()) {
                 salida.push_str(&format!(" | ritmo {bpm:.0} BPM"));
@@ -751,10 +765,10 @@ impl PistaPedida {
                 .ok()
                 .and_then(|indice| pistas.get(indice))
                 .cloned()
-                .ok_or_else(|| format!("Posicion {posicion} fuera de la lista (1 a {}).", pistas.len())),
+                .ok_or_else(|| format!("Posición {posicion} fuera de la lista (1 a {}).", pistas.len())),
             PistaPedida::Ruta(ruta) => {
                 let pista = Pista::new(ruta);
-                if pistas.contains(&pista) { Ok(pista) } else { Err(format!("{} no esta en la lista.", ruta.display())) }
+                if pistas.contains(&pista) { Ok(pista) } else { Err(format!("{} no está en la lista.", ruta.display())) }
             }
         }
     }
@@ -768,7 +782,7 @@ impl PistaPedida {
                 if ruta.is_file() && Pista::es_formato_soportado(ruta) {
                     Ok(Pista::new(ruta))
                 } else {
-                    Err(format!("{}: no esta en la lista y no es un archivo de audio accesible.", ruta.display()))
+                    Err(format!("{}: no está en la lista y no es un archivo de audio accesible.", ruta.display()))
                 }
             }
             _ => self.resolver(controlador),
@@ -812,11 +826,11 @@ fn definir_mezcla(argumentos: &Map<String, Value>) -> Result<Value, String> {
         };
         let automaticos = controlador.datos_de_mezcla(&pista).map(|datos| datos.puntos_automaticos());
         if (automatico || overlay_automatico) && automaticos.is_none() {
-            return texto("El tema todavia no esta analizado; pruebe en unos segundos.", true);
+            return texto("El tema todavía no está analizado; pruebe en unos segundos.", true);
         }
         let duracion = controlador.duracion_de(&pista);
         if fin.is_some() && duracion.is_none() {
-            return texto("Todavia no se conoce la duracion del tema para fijar su fin.", true);
+            return texto("Todavía no se conoce la duración del tema para fijar su fin.", true);
         }
         let mut actuales = controlador.puntos_de(&pista);
         if let Some(automaticos) = automaticos.filter(|_| automatico) {
@@ -892,7 +906,7 @@ fn definir_datos(argumentos: &Map<String, Value>) -> Result<Value, String> {
     let tipo = match texto_opcional(argumentos, "tipo")? {
         Some(nombre) if nombre.trim().is_empty() => Some(None),
         Some(nombre) => Some(Some(TipoDeElemento::desde_nombre(&nombre).ok_or_else(|| {
-            format!("Tipo desconocido: {nombre}. Use Tema, Tema editado, Comercial, Anuncio, Publicidad, Podcast, Efecto o Seco (vacio: sin clasificar).")
+            format!("Tipo desconocido: {nombre}. Use Tema, Tema editado, Comercial, Anuncio, Publicidad, Podcast, Efecto o Seco (vacío: sin clasificar).")
         })?)),
         None => None,
     };
@@ -932,7 +946,7 @@ fn definir_datos(argumentos: &Map<String, Value>) -> Result<Value, String> {
             let dato = |valor: &Option<String>| valor.clone().unwrap_or_else(|| "-".into());
             texto(
                 &format!(
-                    "{}: tipo {}, titulo {}, artista {}, genero {}, album {}, anio {}, efecto fijado {}, ranking {}/{RANKING_MAXIMO}, BPM {}, nota {}.",
+                    "{}: tipo {}, título {}, artista {}, género {}, álbum {}, año {}, efecto fijado {}, ranking {}/{RANKING_MAXIMO}, BPM {}, nota {}.",
                     pista.nombre(),
                     ficha.tipo.map_or("sin clasificar", TipoDeElemento::nombre),
                     dato(&ficha.titulo),
@@ -942,7 +956,7 @@ fn definir_datos(argumentos: &Map<String, Value>) -> Result<Value, String> {
                     ficha.anio.map_or_else(|| "-".into(), |anio| anio.to_string()),
                     ficha.efecto_fijado.as_ref().map_or_else(|| "-".into(), |efecto| efecto.display().to_string()),
                     ficha.ranking,
-                    ficha.bpm.map_or_else(|| "del analisis".into(), |bpm| bpm.to_string()),
+                    ficha.bpm.map_or_else(|| "del análisis".into(), |bpm| bpm.to_string()),
                     dato(&ficha.nota)
                 ),
                 false,
@@ -960,7 +974,7 @@ fn controlar(argumentos: &Map<String, Value>) -> Result<Value, String> {
         Some("detener") => AccionDeTransporte::Detener { salir_del_aire: booleano_opcional(argumentos, "salir_del_aire")?.unwrap_or(false) },
         Some("siguiente") => AccionDeTransporte::Siguiente,
         Some("anterior") => AccionDeTransporte::Anterior,
-        Some(otra) => return Err(format!("Accion desconocida: {otra}.")),
+        Some(otra) => return Err(format!("Acción desconocida: {otra}.")),
         None => return Err("Indique 'accion'.".into()),
     };
     ejecutar_en_interfaz(move |controlador| texto(&controlador.transporte(accion), false))
@@ -968,7 +982,7 @@ fn controlar(argumentos: &Map<String, Value>) -> Result<Value, String> {
 
 fn seleccionar(argumentos: &Map<String, Value>) -> Result<Value, String> {
     let posicion = entero_opcional(argumentos, "posicion")?.ok_or("Indique 'posicion'.")?;
-    let indice = usize::try_from(posicion - 1).map_err(|_| format!("Posicion {posicion} fuera de la lista."))?;
+    let indice = usize::try_from(posicion - 1).map_err(|_| format!("Posición {posicion} fuera de la lista."))?;
     ejecutar_en_interfaz(move |controlador| match controlador.seleccionar_posicion(indice) {
         Ok(estado) => texto(&estado, false),
         Err(error) => texto(&error, true),
@@ -1029,7 +1043,7 @@ fn ajustar(argumentos: &Map<String, Value>) -> Result<Value, String> {
 
 fn abrir_editor(argumentos: &Map<String, Value>) -> Result<Value, String> {
     let posicion = entero_opcional(argumentos, "posicion")?.ok_or("Indique 'posicion'.")?;
-    let indice = usize::try_from(posicion - 1).map_err(|_| format!("Posicion {posicion} fuera de la lista."))?;
+    let indice = usize::try_from(posicion - 1).map_err(|_| format!("Posición {posicion} fuera de la lista."))?;
     ejecutar_en_interfaz(move |controlador| match controlador.abrir_editor(indice) {
         Ok(estado) => texto(&estado, false),
         Err(error) => texto(&error, true),
@@ -1055,7 +1069,7 @@ fn sugerir_puntos(argumentos: &Map<String, Value>) -> Result<Value, String> {
     };
     Ok(texto(
         &format!(
-            "{}: inicio {}, fin {}, intro {} (suena {}), outro {} (suena {}), {overlay}; duracion {}.",
+            "{}: inicio {}, fin {}, intro {} (suena {}), outro {} (suena {}), {overlay}; duración {}.",
             pista.nombre(),
             formatear_tiempo(puntos.recorte_inicial()),
             formatear_tiempo(onda.duracion() - puntos.recorte_final()),
@@ -1105,13 +1119,13 @@ const EXTENSIONES_DE_LISTA: [&str; 3] = ["json", "m3u", "m3u8"];
 fn destino_de_lista(nombre: &str, prefijo: Option<&str>, carpeta_de_listas: &Path) -> Result<PathBuf, String> {
     let nombre = nombre.trim();
     if nombre.is_empty() || nombre.contains('\0') {
-        return Err("Indique un 'nombre' de archivo valido.".into());
+        return Err("Indique un 'nombre' de archivo válido.".into());
     }
     let pedido = Path::new(nombre);
     let es_nombre_suelto = pedido.components().count() == 1 && !pedido.has_root();
     let mut destino = if es_nombre_suelto {
         if nombre == "." || nombre == ".." {
-            return Err(format!("Nombre de lista invalido: {nombre}"));
+            return Err(format!("Nombre de lista inválido: {nombre}"));
         }
         carpeta_de_listas.join(nombre)
     } else {
@@ -1156,13 +1170,13 @@ fn guardar_lista(argumentos: &Map<String, Value>) -> Result<Value, String> {
             }
             Some(destino)
         }
-        None if con_fecha => return Err("Con 'con_fecha' indique tambien un 'nombre'.".into()),
+        None if con_fecha => return Err("Con 'con_fecha' indique también un 'nombre'.".into()),
         None => None,
     };
     ejecutar_en_interfaz(move |controlador| {
         let abierta = controlador.archivo_de_lista_abierta();
         let Some(destino) = destino.or_else(|| abierta.clone()) else {
-            return texto("La lista no tiene nombre todavia: indique un 'nombre'.", true);
+            return texto("La lista no tiene nombre todavía: indique un 'nombre'.", true);
         };
         let es_la_abierta = abierta.as_deref().is_some_and(|abierta| normalizar(abierta) == normalizar(&destino));
         if destino.exists() && !sobrescribir && !es_la_abierta {
@@ -1173,7 +1187,11 @@ fn guardar_lista(argumentos: &Map<String, Value>) -> Result<Value, String> {
         }
         match controlador.guardar_lista_en(&destino) {
             Ok(_) => texto(
-                &format!("Lista guardada en {} ({} pista(s)).", destino.display(), controlador.pistas_en_lista().len()),
+                &format!(
+                    "Lista guardada en {} ({} pista(s); las tandas encoladas no se guardan).",
+                    destino.display(),
+                    controlador.posiciones_en_tandas().into_iter().filter(|en_tanda| !en_tanda).count()
+                ),
                 false,
             ),
             Err(error) => texto(&error, true),
@@ -1220,7 +1238,7 @@ fn localidad_del_clima(argumentos: &Map<String, Value>) -> Result<Value, String>
     let encontradas = filtrar_por_region(buscar_localidades(&nombre)?, region.as_deref());
     let filtro = region.as_deref().map(|region| format!(" en «{region}»")).unwrap_or_default();
     let elegida = match (encontradas.len(), numero) {
-        (0, _) => return Err(format!("No se encontro «{nombre}»{filtro}. Pruebe con otro nombre, sin abreviaturas, u otra region.")),
+        (0, _) => return Err(format!("No se encontró «{nombre}»{filtro}. Pruebe con otro nombre, sin abreviaturas, u otra región.")),
         (cantidad, Some(numero)) if numero as usize > cantidad => {
             return Err(format!("Hay {cantidad} coincidencia(s) para «{nombre}»{filtro}; 'numero' debe ser de 1 a {cantidad}."));
         }
@@ -1281,7 +1299,7 @@ fn asignar_efecto(argumentos: &Map<String, Value>) -> Result<Value, String> {
     }
     ejecutar_en_interfaz(move |controlador| match hoja_valida(controlador, hoja) {
         Ok(hoja) => match controlador.asignar_efecto(hoja, boton, &ruta) {
-            Ok(()) => texto(&format!("Hoja {}, boton {boton}: {}.", hoja + 1, ruta.display()), false),
+            Ok(()) => texto(&format!("Hoja {}, botón {boton}: {}.", hoja + 1, ruta.display()), false),
             Err(error) => texto(&error, true),
         },
         Err(error) => texto(&error, true),
@@ -1294,7 +1312,7 @@ fn quitar_efecto(argumentos: &Map<String, Value>) -> Result<Value, String> {
     ejecutar_en_interfaz(move |controlador| match hoja_valida(controlador, hoja) {
         Ok(hoja) => {
             controlador.quitar_efecto(hoja, boton);
-            texto(&format!("Hoja {}, boton {boton} vacio.", hoja + 1), false)
+            texto(&format!("Hoja {}, botón {boton} vacío.", hoja + 1), false)
         }
         Err(error) => texto(&error, true),
     })
@@ -1334,7 +1352,7 @@ fn encolar_pista(argumentos: &Map<String, Value>) -> Result<Value, String> {
         if !sacar_del_bloque
             && let Some(aviso) = controlador.aviso_de_salida_de_bloque(posicion)
         {
-            return texto(&format!("{aviso} No se movio: repita con sacar_del_bloque en true para confirmarlo."), true);
+            return texto(&format!("{aviso} No se movió: repita con sacar_del_bloque en true para confirmarlo."), true);
         }
         match controlador.encolar_como_siguiente(posicion) {
             Ok(estado) => texto(&estado, false),
@@ -1352,7 +1370,7 @@ fn buscar_en_catalogo(argumentos: &Map<String, Value>) -> Result<Value, String> 
     };
     let (temas, total) = ejecutar_en_interfaz(move |controlador| controlador.temas_del_catalogo(&texto_buscado, limite))??;
     if temas.is_empty() {
-        return Ok(texto("Ningun tema del catalogo coincide.", false));
+        return Ok(texto("Ningún tema del catálogo coincide.", false));
     }
     let mut salida = format!("{total} tema(s) coinciden; se muestran {}:\n", temas.len());
     for (orden, tema) in temas.iter().enumerate() {
@@ -1371,13 +1389,13 @@ fn buscar_en_catalogo(argumentos: &Map<String, Value>) -> Result<Value, String> 
             }
         }
         if let Some(anio) = tema.ficha.anio {
-            salida.push_str(&format!(" | anio {anio}"));
+            salida.push_str(&format!(" | año {anio}"));
         }
         if let Some(duracion) = tema.ficha.duracion {
-            salida.push_str(&format!(" | duracion {}", formatear_minutos(duracion)));
+            salida.push_str(&format!(" | duración {}", formatear_minutos(duracion)));
         }
         if tema.en_lista {
-            salida.push_str(" | ya esta en la lista");
+            salida.push_str(" | ya está en la lista");
         }
         if !tema.existe {
             salida.push_str(" | SIN ARCHIVO");
@@ -1453,7 +1471,7 @@ fn programar_tanda(argumentos: &Map<String, Value>) -> Result<Value, String> {
         duracion_maxima: match entero_opcional(argumentos, "duracion_maxima_segundos")? {
             None | Some(0) => None,
             Some(segundos) if (1..=1_800).contains(&segundos) => Some(segundos as u32),
-            Some(_) => return Err("'duracion_maxima_segundos' va de 0 (sin limite) a 1800.".into()),
+            Some(_) => return Err("'duracion_maxima_segundos' va de 0 (sin límite) a 1800.".into()),
         },
         activa,
         ultima_salida: None,
@@ -1645,7 +1663,7 @@ fn base_hth(argumentos: &Map<String, Value>) -> Result<Value, String> {
     let base = match entero_opcional(argumentos, "base")? {
         Some(0) => None,
         Some(base) if base >= 1 => Some(base as usize - 1),
-        _ => return Err("Indique 'base': el numero de la base (desde 1) o 0 para quitarla.".into()),
+        _ => return Err("Indique 'base': el número de la base (desde 1) o 0 para quitarla.".into()),
     };
     ejecutar_en_interfaz(move |controlador| match controlador.cambiar_base_hth(posicion, base) {
         Ok(estado) => texto(&estado, false),
@@ -1664,11 +1682,11 @@ fn hojas_de_efectos(argumentos: &Map<String, Value>) -> Result<Value, String> {
         (Some("ir"), Some(hoja)) => AccionDeHoja::Ir(hoja),
         (Some("quitar"), Some(hoja)) => AccionDeHoja::Quitar(hoja),
         (Some("renombrar"), hoja) => {
-            let nombre = nombre.clone().ok_or("Indique 'nombre' (vacio vuelve a 'Hoja N').")?;
+            let nombre = nombre.clone().ok_or("Indique 'nombre' (vacío vuelve a 'Hoja N').")?;
             AccionDeHoja::Renombrar(hoja, nombre)
         }
         (Some("ir" | "quitar"), None) => return Err("Indique 'hoja'.".into()),
-        (Some(otra), _) => return Err(format!("Accion desconocida: {otra}.")),
+        (Some(otra), _) => return Err(format!("Acción desconocida: {otra}.")),
         (None, _) => return Err("Indique 'accion'.".into()),
     };
     let es_agregar = matches!(accion, AccionDeHoja::Agregar);
@@ -1779,14 +1797,14 @@ fn quitar_pistas(argumentos: &Map<String, Value>) -> Result<Value, String> {
                 Some(indice) => {
                     a_quitar.insert(indice);
                 }
-                None => no_encontradas.push(format!("posicion {posicion}: fuera de la lista (1 a {})", pistas.len())),
+                None => no_encontradas.push(format!("posición {posicion}: fuera de la lista (1 a {})", pistas.len())),
             }
         }
         for ruta in rutas_pedidas {
             let pista = Pista::new(&ruta);
             let copias: Vec<usize> = (0..pistas.len()).filter(|&indice| pistas[indice] == pista).collect();
             if copias.is_empty() {
-                no_encontradas.push(format!("{}: no esta en la lista", ruta.display()));
+                no_encontradas.push(format!("{}: no está en la lista", ruta.display()));
             }
             a_quitar.extend(copias);
         }
@@ -1815,7 +1833,7 @@ fn quitar_pistas(argumentos: &Map<String, Value>) -> Result<Value, String> {
 fn ruta_absoluta(texto: &str) -> Result<PathBuf, String> {
     let ruta = Path::new(texto);
     if texto.is_empty() || texto.contains('\0') {
-        return Err(format!("Ruta invalida: {texto}"));
+        return Err(format!("Ruta inválida: {texto}"));
     }
     if !ruta.is_absolute() {
         return Err(format!("La ruta debe ser absoluta: {texto}"));
@@ -1851,7 +1869,7 @@ fn enteros(argumentos: &Map<String, Value>, clave: &str) -> Result<Vec<i64>, Str
                 .as_f64()
                 .filter(|numero| numero.fract() == 0.0)
                 .map(|numero| numero as i64)
-                .ok_or_else(|| format!("'{clave}' debe ser una lista de numeros enteros."))
+                .ok_or_else(|| format!("'{clave}' debe ser una lista de números enteros."))
         })
         .collect()
 }
@@ -1875,13 +1893,13 @@ fn booleano_opcional(argumentos: &Map<String, Value>, clave: &str) -> Result<Opt
 fn numero_opcional(argumentos: &Map<String, Value>, clave: &str) -> Result<Option<f64>, String> {
     match argumentos.get(clave) {
         None | Some(Value::Null) => Ok(None),
-        Some(valor) => valor.as_f64().map(Some).ok_or_else(|| format!("'{clave}' debe ser un numero.")),
+        Some(valor) => valor.as_f64().map(Some).ok_or_else(|| format!("'{clave}' debe ser un número.")),
     }
 }
 
 fn entero_opcional(argumentos: &Map<String, Value>, clave: &str) -> Result<Option<i64>, String> {
     match numero_opcional(argumentos, clave)? {
-        Some(numero) if numero.fract() != 0.0 => Err(format!("'{clave}' debe ser un numero entero.")),
+        Some(numero) if numero.fract() != 0.0 => Err(format!("'{clave}' debe ser un número entero.")),
         otro => Ok(otro.map(|numero| numero as i64)),
     }
 }
@@ -1898,7 +1916,7 @@ fn tiempo_opcional(argumentos: &Map<String, Value>, clave: &str) -> Result<Optio
 fn segundos_opcionales(argumentos: &Map<String, Value>, clave: &str) -> Result<Option<f64>, String> {
     match numero_opcional(argumentos, clave)? {
         Some(numero) if !numero.is_finite() || numero < 0.0 => {
-            Err(format!("'{clave}' debe ser un numero de segundos mayor o igual a 0."))
+            Err(format!("'{clave}' debe ser un número de segundos mayor o igual a 0."))
         }
         otro => Ok(otro),
     }

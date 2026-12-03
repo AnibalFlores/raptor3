@@ -1,4 +1,5 @@
 import { Button, CheckBox, ComboBox, LineEdit, ListView, SpinBox, Palette } from "std-widgets.slint";
+import { TarjetaDeDialogo } from "dialogo.slint";
 import { CeldaConIcono as Celda, EncabezadoConIcono, Iconografia } from "iconografia.slint";
 
 // Una tanda programada en la tabla de la pauta.
@@ -110,7 +111,7 @@ export component PautaDeTandas inherits Window {
         spacing: 8px;
 
         Text {
-            text: @tr("Cada tanda entra en el corte entre temas mas cercano a su hora, como bloque fijo. Sin un corte dentro de la tolerancia, espera el final del tema o, a hora exacta, baja lo que suena con el fader.");
+            text: @tr("Cada tanda entra en el corte entre temas más cercano a su hora, como bloque fijo. Sin un corte dentro de la tolerancia, espera el final del tema o, a hora exacta, baja lo que suena con el fader.");
             wrap: word-wrap;
             font-size: 12px;
             color: Palette.foreground.transparentize(25%);
@@ -188,7 +189,7 @@ export component PautaDeTandas inherits Window {
                 text: @tr("Encolar ahora");
                 enabled: root.editando && !root.es-nueva;
                 clicked => { root.encolar-ahora(); }
-                Tooltip { text: @markdown("\{@tr("Encola la tanda ya, en el proximo corte entre temas, fuera de su horario (no cambia su programacion)")}"); }
+                Tooltip { text: @markdown("\{@tr("Encola la tanda ya, en el próximo corte entre temas, fuera de su horario (no cambia su programación)")}"); }
             }
             Rectangle { horizontal-stretch: 1; }
         }
@@ -216,7 +217,7 @@ export component PautaDeTandas inherits Window {
                         Etiqueta { text: @tr("Hasta"); }
                         LineEdit {
                             text <=> root.hasta;
-                            placeholder-text: root.cada-minutos > 0 ? @tr("fin del dia") : @tr("(solo con repeticion)");
+                            placeholder-text: root.cada-minutos > 0 ? @tr("fin del día") : @tr("(solo con repetición)");
                             enabled: root.editando && root.cada-minutos > 0;
                         }
                     }
@@ -225,7 +226,7 @@ export component PautaDeTandas inherits Window {
                         SpinBox { width: 90px; minimum: 0; maximum: 1440; value <=> root.cada-minutos; enabled: root.editando; }
                         Text {
                             colspan: 2;
-                            text: root.cada-minutos > 0 ? @tr("minutos") : @tr("minutos (0: una vez por dia)");
+                            text: root.cada-minutos > 0 ? @tr("minutos") : @tr("minutos (0: una vez por día)");
                             vertical-alignment: center;
                         }
                     }
@@ -236,10 +237,10 @@ export component PautaDeTandas inherits Window {
                             spacing: 2px;
                             CheckBox { text: @tr("Lun"); checked <=> root.lun; enabled: root.editando; }
                             CheckBox { text: @tr("Mar"); checked <=> root.mar; enabled: root.editando; }
-                            CheckBox { text: @tr("Mie"); checked <=> root.mie; enabled: root.editando; }
+                            CheckBox { text: @tr("Mié"); checked <=> root.mie; enabled: root.editando; }
                             CheckBox { text: @tr("Jue"); checked <=> root.jue; enabled: root.editando; }
                             CheckBox { text: @tr("Vie"); checked <=> root.vie; enabled: root.editando; }
-                            CheckBox { text: @tr("Sab"); checked <=> root.sab; enabled: root.editando; }
+                            CheckBox { text: @tr("Sáb"); checked <=> root.sab; enabled: root.editando; }
                             CheckBox { text: @tr("Dom"); checked <=> root.dom; enabled: root.editando; }
                         }
                     }
@@ -251,7 +252,7 @@ export component PautaDeTandas inherits Window {
                             SpinBox { width: 80px; minimum: 0; maximum: 60; value <=> root.antes-minutos; enabled: root.editando; }
                             Text { text: @tr("antes"); vertical-alignment: center; }
                             SpinBox { width: 80px; minimum: 0; maximum: 60; value <=> root.despues-minutos; enabled: root.editando; }
-                            Text { text: @tr("despues de la hora"); vertical-alignment: center; }
+                            Text { text: @tr("después de la hora"); vertical-alignment: center; }
                         }
                     }
                     Row {
@@ -268,7 +269,7 @@ export component PautaDeTandas inherits Window {
                         SpinBox { width: 90px; minimum: 0; maximum: 1800; step-size: 15; value <=> root.duracion-maxima; enabled: root.editando; }
                         Text {
                             colspan: 2;
-                            text: root.duracion-maxima > 0 ? @tr("segundos, con los avisos de las ordenes") : @tr("segundos (0: sin limite)");
+                            text: root.duracion-maxima > 0 ? @tr("segundos, con los avisos de las órdenes") : @tr("segundos (0: sin límite)");
                             vertical-alignment: center;
                         }
                     }
@@ -331,7 +332,7 @@ export component PautaDeTandas inherits Window {
                             text: @tr("Agregar del catálogo...");
                             enabled: root.editando;
                             clicked => { root.agregar-avisos(); }
-                            Tooltip { text: @markdown("\{@tr("Busca los avisos en el catalogo de la emisora (Comercial, Publicidad, Anuncio, Podcast o Seco); desde ahi tambien se asigna el tipo a los que no lo tienen o se agrega un archivo nuevo")}"); }
+                            Tooltip { text: @markdown("\{@tr("Busca los avisos en el catálogo de la emisora (Comercial, Publicidad, Anuncio, Podcast o Seco); desde ahí también se asigna el tipo a los que no lo tienen o se agrega un archivo nuevo")}"); }
                         }
                         Button {
                             icon: @image-url("iconos/quitar.svg");
@@ -371,7 +372,7 @@ export component PautaDeTandas inherits Window {
                             text: @tr("Asignar tipo");
                             enabled: root.hay-aviso-elegido;
                             clicked => { root.asignar-tipo(); }
-                            Tooltip { text: @markdown("\{@tr("En una tanda solo van Comercial, Publicidad, Anuncio, Podcast o Seco. Se guarda en el catalogo, no en el archivo")}"); }
+                            Tooltip { text: @markdown("\{@tr("En una tanda solo van Comercial, Publicidad, Anuncio, Podcast o Seco. Se guarda en el catálogo, no en el archivo")}"); }
                         }
                         Rectangle { horizontal-stretch: 1; }
                     }
@@ -411,5 +412,14 @@ export component PautaDeTandas inherits Window {
                 clicked => { root.cerrar(); }
             }
         }
+    }
+
+    // Preguntas y avisos al usuario, dentro de la ventana (va ultima:
+    // queda por encima de todo).
+    TarjetaDeDialogo {
+        x: 0;
+        y: 0;
+        width: root.width;
+        height: root.height;
     }
 }

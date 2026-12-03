@@ -24,13 +24,17 @@
 
 use super::mezcla_inteligente::SONORIDAD_DE_REFERENCIA;
 
-/// Segundos que la musica empieza a bajar antes del efecto, por defecto (1/25 s).
-pub const ANTICIPACION: f64 = 0.04;
+/// Segundos que la musica empieza a bajar antes del efecto, por defecto.
+pub const ANTICIPACION: f64 = 0.24;
 const ANTICIPACION_MINIMA: f64 = 0.01;
 const ANTICIPACION_MAXIMA: f64 = 2.0;
 /// Cuanto por debajo del efecto queda la musica con el ajuste inteligente,
 /// por defecto y sus limites, en dB.
-pub const SEPARACION_POR_DEFECTO_DB: f64 = 12.0;
+pub const SEPARACION_POR_DEFECTO_DB: f64 = 10.0;
+/// Volumen del efecto por defecto (dB): un poco por encima de la musica.
+pub const VOLUMEN_DEL_EFECTO_POR_DEFECTO_DB: f64 = 3.0;
+/// Segundos que tarda la musica en volver, por defecto.
+pub const RECUPERACION_POR_DEFECTO: f64 = 1.2;
 pub const SEPARACION_MINIMA_DB: f64 = 4.0;
 pub const SEPARACION_MAXIMA_DB: f64 = 24.0;
 /// Lo mas que baja la musica con el ajuste inteligente: la separacion mas
@@ -68,12 +72,12 @@ pub struct AjustesDeEfecto {
 impl Default for AjustesDeEfecto {
     fn default() -> Self {
         Self {
-            volumen_db: 0.0,
+            volumen_db: VOLUMEN_DEL_EFECTO_POR_DEFECTO_DB,
             atenuar: false,
             inteligente: true,
             nivel_de_musica: 0.5,
             anticipacion: ANTICIPACION,
-            recuperacion: 0.8,
+            recuperacion: RECUPERACION_POR_DEFECTO,
             separacion_db: SEPARACION_POR_DEFECTO_DB,
         }
     }
@@ -126,7 +130,7 @@ impl PlanDeEfecto {
     pub fn descripcion(&self) -> String {
         let mut texto = tr!("efecto {:+.1} dB", self.ganancia_db());
         if self.nivel_de_musica < 0.999 {
-            texto.push_str(&tr!(", musica -{:.1} dB en {:.0} ms, vuelve en {:.1} s", self.atenuacion_db(), self.anticipacion * 1000.0, self.recuperacion));
+            texto.push_str(&tr!(", música -{:.1} dB en {:.0} ms, vuelve en {:.1} s", self.atenuacion_db(), self.anticipacion * 1000.0, self.recuperacion));
         }
         texto
     }
@@ -154,7 +158,7 @@ pub fn planificar(ajustes: &AjustesDeEfecto, perfil: &PerfilDeEfecto, musica: Op
     let (nivel_de_musica, recuperacion) = if !ajustes.atenuar || musica.is_none() {
         (1.0, ajustes.recuperacion)
     } else if ajustes.inteligente {
-        let musica = musica.expect("hay musica");
+        let musica = musica.expect("hay música");
         // Sonoridad del efecto ya ajustado, y la de la musica en ese tramo.
         let efecto = perfil.sonoridad.map_or(referencia + ajustes.volumen_db, |sonoridad| sonoridad + ganancia_db);
         let tramo = referencia + musica.desvio_local_db;
@@ -187,8 +191,10 @@ mod pruebas {
         MusicaAlrededor { sonoridad: Some(sonoridad), desvio_local_db: desvio }
     }
 
+    /// Ajuste inteligente con el efecto a 0 dB y 12 dB de separacion: las
+    /// cuentas de estas pruebas no dependen de los valores por defecto.
     fn inteligente() -> AjustesDeEfecto {
-        AjustesDeEfecto { atenuar: true, ..AjustesDeEfecto::default() }
+        AjustesDeEfecto { atenuar: true, volumen_db: 0.0, separacion_db: 12.0, ..AjustesDeEfecto::default() }
     }
 
     #[test]
@@ -246,7 +252,13 @@ mod pruebas {
         let plan = planificar(&ajustes, &perfil(-30.0), Some(&musica(-14.0, 0.0)));
         assert!((plan.ganancia_db() + 3.0).abs() < 1e-9);
         assert_eq!((plan.nivel_de_musica, plan.anticipacion, plan.recuperacion), (0.3, 0.25, 1.5));
-        assert_eq!(planificar(&inteligente(), &perfil(-14.0), None).anticipacion, 0.04, "1/25 s por defecto");
+        assert_eq!(planificar(&inteligente(), &perfil(-14.0), None).anticipacion, ANTICIPACION, "la de por defecto");
+        // Los valores por defecto son los que usa la emisora.
+        let por_defecto = AjustesDeEfecto::default();
+        assert_eq!(
+            (por_defecto.volumen_db, por_defecto.separacion_db, por_defecto.anticipacion, por_defecto.recuperacion),
+            (3.0, 10.0, 0.24, 1.2)
+        );
         assert_eq!(plan.volver_tras, Some(3.0));
     }
 

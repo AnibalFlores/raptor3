@@ -343,7 +343,7 @@ fn buscar_en_internet(consulta: &ConsultaDeCaratula) -> Result<Option<(Vec<u8>, 
             Ok(Some(Some(datos))) => return Ok(Some((datos, origen))),
             Ok(_) => respondio = true,
             Err(error) => {
-                log::debug!("Carátula: {origen:?} no respondio: {error}");
+                log::debug!("Carátula: {origen:?} no respondió: {error}");
                 ultimo_error = Some(error);
             }
         }
@@ -401,7 +401,7 @@ fn buscar_en_deezer(agente: &ureq::Agent, consulta: &ConsultaDeCaratula) -> Resu
     let respuesta = pedir_json(agente, direccion, &[("q", terminos.as_str()), ("limit", RESULTADOS)])?;
     // Deezer avisa en el cuerpo, con estado 200, cuando rechaza la busqueda.
     if let Some(error) = respuesta.get("error") {
-        return Err(tr!("Deezer rechazo la busqueda: {error}", error = error));
+        return Err(tr!("Deezer rechazo la búsqueda: {error}", error = error));
     }
     Ok(elegir_de_deezer(&respuesta, consulta))
 }
