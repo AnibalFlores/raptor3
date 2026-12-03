@@ -1,7 +1,9 @@
 # Al subir una etiqueta vX.Y.Z, compila para Windows, Linux y macOS y publica
 # un release con el ejecutable, los manuales en PDF (español e inglés), las
-# licencias y los README. macOS es experimental: si falla, el release sale
-# igual con Windows y Linux.
+# licencias y los README. macOS es experimental y va en su propio job: si
+# falla, se cancela o GitHub no le asigna una máquina, el release sale igual
+# con Windows y Linux. El paquete de macOS se puede subir después con
+# `gh release upload`.
 name: Release
 
 on:
@@ -24,12 +26,8 @@ jobs:
             paquete: MCPRaptorPlayer-windows-x64
           - os: ubuntu-latest
             paquete: MCPRaptorPlayer-linux-x64
-          # App universal (Apple Silicon e Intel), sin notarizar.
-          - os: macos-latest
-            paquete: MCPRaptorPlayer-macos-universal
-            experimental: true
     runs-on: ${{ matrix.os }}
-    continue-on-error: ${{ matrix.experimental == true }}
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v7
 
@@ -49,7 +47,6 @@ jobs:
         run: cargo test --locked
 
       - name: Compilar
-        if: runner.os != 'macOS'
         run: cargo build --release --locked
 
       - name: Empaquetar (Windows)
@@ -73,13 +70,6 @@ jobs:
           cp docs/manual/Raptor_Manual_es.pdf docs/manual/Raptor_Manual_en.pdf LICENSE ASSETS-LICENSES.md README.md README.es.md "$destino/"
           tar -czf "$destino.tar.gz" "$destino"
 
-      # Compila las dos arquitecturas y arma la .app (ver el script).
-      - name: Empaquetar (macOS)
-        if: runner.os == 'macOS'
-        run: |
-          sh recursos/macos/empaquetar.sh "${{ matrix.paquete }}"
-          mv "target/${{ matrix.paquete }}.zip" .
-
       - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.paquete }}
@@ -88,9 +78,42 @@ jobs:
             ${{ matrix.paquete }}.tar.gz
           if-no-files-found: error
 
+  # App universal (Apple Silicon e Intel), sin notarizar. Experimental: el
+  # release no la espera para publicarse si este job falla o se cancela.
+  compilar-macos:
+    name: Compilar (macos-latest)
+    runs-on: macos-latest
+    timeout-minutes: 90
+    env:
+      PAQUETE: MCPRaptorPlayer-macos-universal
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Pruebas
+        run: cargo test --locked
+
+      # Compila las dos arquitecturas y arma la .app (ver el script).
+      - name: Empaquetar (macOS)
+        run: |
+          sh recursos/macos/empaquetar.sh "$PAQUETE"
+          mv "target/$PAQUETE.zip" .
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ env.PAQUETE }}
+          path: ${{ env.PAQUETE }}.zip
+          if-no-files-found: error
+
+  # Publica cuando Windows y Linux compilaron, haya salido como haya salido
+  # macOS. Con macOS listo, incluye también su paquete.
   publicar:
     name: Publicar el release
-    needs: compilar
+    needs: [compilar, compilar-macos]
+    if: ${{ !cancelled() && needs.compilar.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v8
