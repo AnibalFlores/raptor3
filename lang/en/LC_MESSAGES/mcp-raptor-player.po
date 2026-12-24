@@ -10,10 +10,6 @@ msgid "Acerca de MCP Raptor Player"
 msgstr "About MCP Raptor Player"
 
 #: ui/acerca.slint
-msgid "Raptor III"
-msgstr "Raptor III"
-
-#: ui/acerca.slint
 msgid "Edición 30 Aniversario"
 msgstr "30th Anniversary Edition"
 
@@ -22,12 +18,12 @@ msgid "por Aníbal H. Flores, «El Inyenieri»"
 msgstr "by Aníbal H. Flores, «El Inyenieri»"
 
 #: ui/acerca.slint
-msgid "Software gratuito, sin garantía ni soporte. Se aceptan donaciones y sugerencias."
-msgstr "Free software, with no warranty or support. Donations and suggestions are welcome."
-
-#: ui/acerca.slint
 msgid "Iconos: Tabler Icons (licencia MIT)."
 msgstr "Icons: Tabler Icons (MIT license)."
+
+#: ui/acerca.slint
+msgid "Software gratuito, sin garantía ni soporte. Se aceptan donaciones y sugerencias."
+msgstr "Free software, with no warranty or support. Donations and suggestions are welcome."
 
 #: ui/acerca.slint ui/anunciantes.slint
 msgid "Correo"

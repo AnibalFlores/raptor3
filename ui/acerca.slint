@@ -31,38 +31,37 @@ export component AcercaDe inherits Window {
     }
 
     // Panel oscuro semitransparente para que el texto se lea sobre la imagen.
+    // El nombre ya está en la imagen: el panel queda abajo y compacto para no
+    // tapar el título ni al raptor.
     Rectangle {
         x: 40px;
-        y: parent.height - self.height - 24px;
+        y: parent.height - self.height - 16px;
         width: parent.width - 80px;
         height: contenido.preferred-height;
         border-radius: 10px;
-        background: #101010.with-alpha(0.82);
+        background: #101010.with-alpha(0.78);
 
         contenido := VerticalLayout {
-            padding: 18px;
-            spacing: 4px;
+            padding: 14px;
+            spacing: 3px;
             alignment: center;
 
-            Text {
-                text: @tr("Raptor III");
-                font-size: 40px;
-                font-weight: 800;
-                horizontal-alignment: center;
-                color: Palette.accent-background;
-            }
-            Text {
-                text: @tr("Edición 30 Aniversario");
-                font-size: 20px;
-                font-weight: 600;
-                horizontal-alignment: center;
-                color: #f5f5f5;
-            }
-            Text {
-                text: "1997 - 2027";
-                font-size: 16px;
-                horizontal-alignment: center;
-                color: #f5f5f5;
+            HorizontalLayout {
+                alignment: center;
+                spacing: 10px;
+                Text {
+                    text: @tr("Edición 30 Aniversario");
+                    font-size: 18px;
+                    font-weight: 600;
+                    vertical-alignment: center;
+                    color: #f5f5f5;
+                }
+                Text {
+                    text: "1997 - 2027";
+                    font-size: 18px;
+                    vertical-alignment: center;
+                    color: Palette.accent-background;
+                }
             }
             Text {
                 text: @tr("por Aníbal H. Flores, «El Inyenieri»");
@@ -70,25 +69,26 @@ export component AcercaDe inherits Window {
                 horizontal-alignment: center;
                 color: #f5f5f5;
             }
-            Text {
-                text: "MCP Raptor Player " + root.version;
-                font-size: 12px;
-                horizontal-alignment: center;
-                color: #f5f5f5.with-alpha(0.65);
+            HorizontalLayout {
+                alignment: center;
+                spacing: 12px;
+                Text {
+                    text: "MCP Raptor Player " + root.version;
+                    font-size: 12px;
+                    color: #f5f5f5.with-alpha(0.65);
+                }
+                Text {
+                    text: @tr("Iconos: Tabler Icons (licencia MIT).");
+                    font-size: 12px;
+                    color: #f5f5f5.with-alpha(0.65);
+                }
             }
-            Rectangle { height: 4px; }
             Text {
                 text: @tr("Software gratuito, sin garantía ni soporte. Se aceptan donaciones y sugerencias.");
                 font-size: 12px;
                 horizontal-alignment: center;
                 wrap: word-wrap;
                 color: #f5f5f5.with-alpha(0.8);
-            }
-            Text {
-                text: @tr("Iconos: Tabler Icons (licencia MIT).");
-                font-size: 11px;
-                horizontal-alignment: center;
-                color: #f5f5f5.with-alpha(0.65);
             }
             // Atribucion de la biblioteca de la interfaz.
             HorizontalLayout {
@@ -125,9 +125,6 @@ export component AcercaDe inherits Window {
                     colorize-icon: true;
                     clicked => { root.donar(); }
                 }
-            }
-            HorizontalLayout {
-                alignment: center;
                 Button {
                     text: @tr("Cerrar");
                     primary: true;

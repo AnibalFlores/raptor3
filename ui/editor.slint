@@ -112,6 +112,8 @@ component CampoDeTiempo inherits Rectangle {
         }
     }
     if root.editando: LineEdit {
+        // El lector de pantalla ya anuncia el campo desde el rectángulo que lo contiene.
+        accessible-role: none;
         text: root.valor;
         init => {
             self.focus();
