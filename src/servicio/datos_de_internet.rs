@@ -4,18 +4,20 @@
 //!
 //! 1. MusicBrainz: la grabacion original y el album de estudio donde salio,
 //!    el año de la primera edicion y el genero mas votado.
-//! 2. Deezer: el tema y su album (año, genero y si es un recopilatorio).
-//! 3. iTunes: album, año y genero del tema.
+//! 2. Discogs, solo si se cargo un token: el album, el año original y el genero.
+//! 3. Deezer: el tema y su album (año, genero y si es un recopilatorio).
+//! 4. iTunes: album, año y genero del tema.
 //!
 //! De Deezer e iTunes solo se acepta un tema del mismo artista, con el mismo
 //! titulo (o el mismo con palabras agregadas, como "- Remastered") y, si se
 //! conoce, una duracion parecida. De un recopilatorio ("Grandes exitos",
 //! "Greatest Hits") no se toman el album ni el año: serian los de la
-//! recopilacion, no los del tema. Ninguna fuente pide cuenta ni clave.
+//! recopilacion, no los del tema. Las demas fuentes no piden cuenta ni clave.
 
 use serde_json::Value;
 
 use super::caratulas::{IDENTIFICACION, TIEMPO_MAXIMO_DE_LA_CONSULTA, agrega_palabras, comparable, mismo_artista, pedir_json, saneado, sin_parentesis};
+use super::discogs::buscar_en_discogs;
 use super::musicbrainz::buscar_grabacion;
 use crate::dominio::{CampoDescriptivo, DatosDescriptivos};
 
@@ -24,7 +26,7 @@ const DEEZER_ALBUM: &str = "https://api.deezer.com/album";
 const ITUNES: &str = "https://itunes.apple.com/search";
 const RESULTADOS: &str = "10";
 /// Diferencia maxima de duracion para aceptar el tema, si se conoce.
-const TOLERANCIA_DE_DURACION: f64 = 8.0;
+pub(super) const TOLERANCIA_DE_DURACION: f64 = 8.0;
 /// Palabras de una aclaracion que nombra la edicion de un album, no el album.
 const DE_EDICION: [&str; 10] = ["deluxe", "remaster", "remastered", "remasterizado", "edition", "edicion", "expanded", "anniversary", "aniversario", "bonus"];
 /// Palabras de un album que delatan un recopilatorio.
@@ -54,6 +56,7 @@ const DE_RECOPILATORIO: [&str; 19] = [
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum FuenteDeDatos {
     MusicBrainz,
+    Discogs,
     Deezer,
     Itunes,
 }
@@ -62,6 +65,7 @@ impl FuenteDeDatos {
     pub fn nombre(self) -> &'static str {
         match self {
             Self::MusicBrainz => "MusicBrainz",
+            Self::Discogs => "Discogs",
             Self::Deezer => "Deezer",
             Self::Itunes => "iTunes",
         }
@@ -136,13 +140,14 @@ impl TemaBuscado {
 }
 
 /// Busca el tema tal cual y, si no aparece en ninguna fuente, con el titulo
-/// y el artista saneados (sin numero de pista ni signos sueltos).
-pub fn buscar_datos(tema: &TemaBuscado) -> Result<Option<DatosDeInternet>, String> {
-    match buscar_datos_tal_cual(tema)? {
+/// y el artista saneados (sin numero de pista ni signos sueltos). Discogs se
+/// consulta solo con su token.
+pub fn buscar_datos(tema: &TemaBuscado, token_de_discogs: Option<&str>) -> Result<Option<DatosDeInternet>, String> {
+    match buscar_datos_tal_cual(tema, token_de_discogs)? {
         None => match tema.saneado() {
             Some(saneado) => {
                 log::debug!("Datos de internet: sin resultados para {:?}; se busca saneado como {:?}", tema.titulo, saneado.titulo);
-                buscar_datos_tal_cual(&saneado)
+                buscar_datos_tal_cual(&saneado, token_de_discogs)
             }
             None => Ok(None),
         },
@@ -153,7 +158,7 @@ pub fn buscar_datos(tema: &TemaBuscado) -> Result<Option<DatosDeInternet>, Strin
 /// Busca el tema en cada fuente, en orden, hasta tener todos los datos.
 /// Ok(None) si ninguna tiene una coincidencia segura; Err solo si no
 /// respondio ninguna (sin conexion). Bloquea mientras consulta.
-fn buscar_datos_tal_cual(tema: &TemaBuscado) -> Result<Option<DatosDeInternet>, String> {
+fn buscar_datos_tal_cual(tema: &TemaBuscado, token_de_discogs: Option<&str>) -> Result<Option<DatosDeInternet>, String> {
     let mut encontrado = DatosDeInternet::default();
     let mut respondio = false;
     let mut ultimo_error = None;
@@ -171,11 +176,15 @@ fn buscar_datos_tal_cual(tema: &TemaBuscado) -> Result<Option<DatosDeInternet>, 
     };
     let grabacion = buscar_grabacion(&tema.titulo, tema.artista.as_deref(), tema.duracion).map(|coincidencia| coincidencia.map(|coincidencia| coincidencia.datos));
     anotar(grabacion, FuenteDeDatos::MusicBrainz, &mut encontrado);
-    // Deezer e iTunes buscan por artista y titulo: sin artista (ni el de la
+    // Discogs, Deezer e iTunes buscan por artista y titulo: sin artista (ni el de la
     // ficha ni el de MusicBrainz) no hay como confirmar que es el mismo tema.
     let artista = tema.artista.clone().or_else(|| encontrado.datos.artista.clone());
     if let Some(artista) = artista.filter(|_| !encontrado.completo()) {
         let buscado = TemaBuscado { artista: Some(artista), ..tema.clone() };
+        let datos = &encontrado.datos;
+        if let Some(token) = token_de_discogs.filter(|_| datos.album.is_none() || datos.anio.is_none() || datos.genero.is_none()) {
+            anotar(buscar_en_discogs(&buscado, token), FuenteDeDatos::Discogs, &mut encontrado);
+        }
         let agente: ureq::Agent =
             ureq::Agent::config_builder().timeout_global(Some(TIEMPO_MAXIMO_DE_LA_CONSULTA)).user_agent(IDENTIFICACION).build().into();
         // El año de Deezer suele ser el de la edicion que tiene (una
@@ -369,14 +378,14 @@ fn coincidencia(candidato: &Candidato, tema: &TemaBuscado) -> Option<bool> {
 }
 
 /// Si el nombre de un album parece el de un recopilatorio.
-fn parece_recopilatorio(nombre: &str) -> bool {
+pub(super) fn parece_recopilatorio(nombre: &str) -> bool {
     let nombre = format!(" {} ", comparable(nombre));
     DE_RECOPILATORIO.iter().any(|palabras| nombre.contains(&format!(" {palabras} ")))
 }
 
 /// El nombre del album sin la aclaracion de la edicion: "A Night at the
 /// Opera (Deluxe Edition)" o "Rumours - 2004 Remaster" dan el album.
-fn limpiar_album(nombre: &str) -> String {
+pub(super) fn limpiar_album(nombre: &str) -> String {
     let de_edicion = |texto: &str| {
         let texto = comparable(texto);
         DE_EDICION.iter().any(|palabra| texto.split(' ').any(|otra| otra == *palabra))
@@ -509,12 +518,26 @@ mod pruebas {
         assert_eq!(anio_de("x"), None);
     }
 
+    /// Con MusicBrainz en pausa contestan las demas fuentes, sin esperarlo
+    /// (necesita internet): `cargo test musicbrainz_caido -- --ignored --nocapture`.
+    #[test]
+    #[ignore]
+    fn con_musicbrainz_caido_siguen_las_demas_fuentes() {
+        crate::servicio::musicbrainz::simular_caida(true);
+        let inicio = std::time::Instant::now();
+        let encontrado = buscar_datos(&tema("De música ligera", "Soda Stereo", None), None).unwrap().unwrap();
+        println!("En {:?}: {encontrado:?}", inicio.elapsed());
+        assert!(encontrado.fuentes.iter().all(|(_, fuente)| *fuente != FuenteDeDatos::MusicBrainz));
+        assert!(inicio.elapsed() < std::time::Duration::from_secs(10));
+        crate::servicio::musicbrainz::simular_caida(false);
+    }
+
     /// Busqueda real (necesita internet): se corre a mano con
     /// `cargo test datos_reales -- --ignored --nocapture`.
     #[test]
     #[ignore]
     fn datos_reales_de_internet() {
-        let encontrado = buscar_datos(&tema("All Out of Love", "Air Supply", Some(241.0))).unwrap().unwrap();
+        let encontrado = buscar_datos(&tema("All Out of Love", "Air Supply", Some(241.0)), None).unwrap().unwrap();
         println!("{encontrado:?}");
         assert!(encontrado.datos.album.is_some() && encontrado.datos.anio.is_some());
         let agente: ureq::Agent = ureq::Agent::config_builder().user_agent(IDENTIFICACION).build().into();
@@ -523,7 +546,7 @@ mod pruebas {
         println!("Deezer: {deezer:?}\niTunes: {itunes:?}");
         assert!(deezer.is_some() && itunes.is_some());
         // Con el numero de pista pegado al artista, aparece al sanearlo.
-        let saneado = buscar_datos(&tema("03. Lullaby", "05. THE CURE", None)).unwrap();
+        let saneado = buscar_datos(&tema("03. Lullaby", "05. THE CURE", None), None).unwrap();
         println!("Saneado: {saneado:?}");
         assert!(saneado.is_some());
     }

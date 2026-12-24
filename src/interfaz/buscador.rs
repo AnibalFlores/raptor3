@@ -171,7 +171,7 @@ pub(crate) fn buscar_en_el_catalogo(
     canciones: &RepositorioDeCanciones,
     texto: &str,
     limite: usize,
-    ahora: &jiff::Zoned,
+    ahora: &jiff::ZonedDateTime,
     bpm_de: impl Fn(&Path) -> Option<f64>,
 ) -> Result<ResultadoDelCatalogo, String> {
     let consulta = ConsultaDeTemas::nueva_en(texto, ahora)?;
@@ -690,25 +690,25 @@ mod pruebas {
         canciones.cambiar_datos(&audio("c.mp3"), datos("Persiana americana", "Soda Stereo", "Rock"));
         canciones.cambiar_datos(&audio("risas.mp3"), datos("Risas", "", "Efecto"));
 
-        let todos = buscar_en_el_catalogo(&canciones, "", 10, &jiff::Zoned::now(), |_| None).unwrap();
+        let todos = buscar_en_el_catalogo(&canciones, "", 10, &jiff::ZonedDateTime::now(), |_| None).unwrap();
         assert_eq!(todos.total, 3, "los efectos no aparecen");
         assert_eq!(todos.archivos, vec![audio("a.mp3"), audio("b.mp3"), audio("c.mp3")]);
 
-        let sanz = buscar_en_el_catalogo(&canciones, "corazon SANZ", 10, &jiff::Zoned::now(), |_| None).unwrap();
+        let sanz = buscar_en_el_catalogo(&canciones, "corazon SANZ", 10, &jiff::ZonedDateTime::now(), |_| None).unwrap();
         assert_eq!(sanz.archivos, vec![audio("b.mp3")]);
-        assert_eq!(buscar_en_el_catalogo(&canciones, "rock", 10, &jiff::Zoned::now(), |_| None).unwrap().archivos, vec![audio("c.mp3")]);
-        assert_eq!(buscar_en_el_catalogo(&canciones, "c.mp3", 10, &jiff::Zoned::now(), |_| None).unwrap().archivos, vec![audio("c.mp3")]);
+        assert_eq!(buscar_en_el_catalogo(&canciones, "rock", 10, &jiff::ZonedDateTime::now(), |_| None).unwrap().archivos, vec![audio("c.mp3")]);
+        assert_eq!(buscar_en_el_catalogo(&canciones, "c.mp3", 10, &jiff::ZonedDateTime::now(), |_| None).unwrap().archivos, vec![audio("c.mp3")]);
         // El tipo tambien se busca.
-        assert_eq!(buscar_en_el_catalogo(&canciones, "tema persiana", 10, &jiff::Zoned::now(), |_| None).unwrap().archivos, vec![audio("c.mp3")]);
+        assert_eq!(buscar_en_el_catalogo(&canciones, "tema persiana", 10, &jiff::ZonedDateTime::now(), |_| None).unwrap().archivos, vec![audio("c.mp3")]);
 
-        let limitado = buscar_en_el_catalogo(&canciones, "", 2, &jiff::Zoned::now(), |_| None).unwrap();
+        let limitado = buscar_en_el_catalogo(&canciones, "", 2, &jiff::ZonedDateTime::now(), |_| None).unwrap();
         assert_eq!((limitado.total, limitado.archivos.len()), (3, 2));
 
         // Con prefijos: por un dato, por ranking, por tempo y por la ultima
         // reproduccion.
         canciones.cambiar_datos(&audio("a.mp3"), CambiosDeDatos { ranking: Some(5), bpm: Some(Some(96.0)), ..CambiosDeDatos::default() });
         canciones.registrar_reproduccion(&audio("c.mp3"), "2020-01-15T12:00:00Z".into());
-        let buscar = |texto: &str| buscar_en_el_catalogo(&canciones, texto, 10, &jiff::Zoned::now(), |_| None).map(|resultado| resultado.archivos);
+        let buscar = |texto: &str| buscar_en_el_catalogo(&canciones, texto, 10, &jiff::ZonedDateTime::now(), |_| None).map(|resultado| resultado.archivos);
         assert_eq!(buscar("titulo:amiga"), Ok(vec![audio("a.mp3")]));
         assert_eq!(buscar("artista:sanz -titulo:amiga"), Ok(vec![audio("b.mp3")]));
         assert_eq!(buscar("ranking:5"), Ok(vec![audio("a.mp3")]));

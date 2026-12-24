@@ -20,6 +20,7 @@ use slint::{CloseRequestResponse, ComponentHandle, Model, ModelRc, Timer, TimerM
 #[cfg(test)]
 mod capturas;
 mod dialogos;
+mod discogs;
 mod actualizacion;
 mod buscador;
 mod caratula;
@@ -41,8 +42,8 @@ mod ubicacion;
 mod pruebas {
     use super::*;
 
-    fn momento(texto: &str) -> jiff::Zoned {
-        texto.parse::<jiff::Timestamp>().unwrap().to_zoned(jiff::tz::TimeZone::UTC)
+    fn momento(texto: &str) -> jiff::ZonedDateTime {
+        texto.parse::<jiff::Timestamp>().unwrap().to_zoned_datetime(jiff::tz::TimeZone::UTC)
     }
 
     #[test]
@@ -300,6 +301,8 @@ pub struct Controlador {
     buscador: buscador::BuscadorDeCatalogo,
     // Selector de la localidad del clima del anuncio HTH.
     selector_de_localidad: localidad::SelectorDeLocalidadDelClima,
+    // Token de Discogs para completar datos desde internet.
+    ventana_de_discogs: crate::ConexionConDiscogs,
     actualizacion: actualizacion::ActualizacionDelCatalogo,
     modelo_de_mantenimiento: Rc<VecModel<FichaSinArchivo>>,
     fichas_perdidas: Vec<mantenimiento::FichaPerdida>,
@@ -486,6 +489,7 @@ pub fn conectar(
         mantenimiento: ventana_de_mantenimiento,
         buscador: buscador::BuscadorDeCatalogo::nuevo()?,
         selector_de_localidad: localidad::SelectorDeLocalidadDelClima::nuevo()?,
+        ventana_de_discogs: discogs::nueva_ventana()?,
         actualizacion: actualizacion::ActualizacionDelCatalogo::nueva()?,
         modelo_de_mantenimiento,
         fichas_perdidas: Vec::new(),
@@ -929,6 +933,7 @@ fn cablear_callbacks(ventana: &VentanaPrincipal) -> Result<(), String> {
     ventana.on_traer_editor(|| con_controlador(|c| c.traer_ventanas()));
     ventana.on_alternar_editor_centrado(|| con_controlador(|c| c.alternar_editor_centrado()));
     ventana.on_alternar_ocultar_textos(|| con_controlador(|c| c.alternar_ocultar_textos()));
+    ventana.on_abrir_token_de_discogs(|| con_controlador(Controlador::abrir_ventana_de_discogs));
     ventana.on_alternar_caratulas_de_internet(|| con_controlador(|c| c.alternar_caratulas_de_internet()));
     ventana.on_alternar_tandas_solo_al_aire(|| con_controlador(|c| c.alternar_tandas_solo_al_aire()));
     let debil = ventana.as_weak();
@@ -1984,13 +1989,13 @@ fn segundos_ahorrados(transicion: &Transicion) -> f64 {
 fn fecha_local(momento: &str) -> String {
     momento
         .parse::<jiff::Timestamp>()
-        .map(|instante| instante.to_zoned(jiff::tz::TimeZone::system()).strftime("%d/%m/%Y %H:%M").to_string())
+        .map(|instante| instante.to_zoned_datetime(jiff::tz::TimeZone::system()).strftime("%d/%m/%Y %H:%M").to_string())
         .unwrap_or_else(|_| momento.to_string())
 }
 
 /// Tiempo transcurrido en palabras: "Hace 3 horas 20 minutos y 15 segundos".
 /// Las unidades en cero se omiten y las que valen 1 van en singular.
-fn hace(pasado: &jiff::Zoned, ahora: &jiff::Zoned) -> String {
+fn hace(pasado: &jiff::ZonedDateTime, ahora: &jiff::ZonedDateTime) -> String {
     let Ok(lapso) = ahora.since((jiff::Unit::Year, pasado)) else {
         return String::new();
     };
@@ -2029,7 +2034,7 @@ pub(super) fn formato_de_la_reproduccion() -> String {
 /// Un momento guardado (ISO 8601 UTC) con ese formato en esa zona; vacio si
 /// no se entiende.
 pub(super) fn texto_de_reproduccion(momento: &str, zona: &jiff::tz::TimeZone, formato: &str) -> String {
-    momento.parse::<jiff::Timestamp>().map(|instante| instante.to_zoned(zona.clone()).strftime(formato).to_string()).unwrap_or_default()
+    momento.parse::<jiff::Timestamp>().map(|instante| instante.to_zoned_datetime(zona.clone()).strftime(formato).to_string()).unwrap_or_default()
 }
 
 /// Lee la ultima reproduccion escrita a mano en el formato elegido
@@ -2044,7 +2049,7 @@ pub(super) fn leer_reproduccion(texto: &str, zona: &jiff::tz::TimeZone, ahora: j
     let civil = jiff::civil::DateTime::strptime(formato_de_la_reproduccion(), texto)
         .or_else(|_| jiff::civil::DateTime::strptime(format!("{} %H:%M", formato.completa()), texto))
         .map_err(|_| tr!("Sonó debe tener la forma {} hh:mm:ss (o quedar vacío).", formato.para_escribir()))?;
-    let instante = civil.to_zoned(zona.clone()).map_err(|error| error.to_string())?.timestamp();
+    let instante = civil.to_zoned_datetime(zona.clone()).map_err(|error| error.to_string())?.timestamp();
     if instante > ahora {
         return Err(tr!("Sonó no puede ser una fecha futura."));
     }
@@ -2073,8 +2078,8 @@ fn ultima_reproduccion(momento: &str, zona: &jiff::tz::TimeZone) -> (String, Str
         return (momento.to_string(), String::new());
     };
     let zona = zona.clone();
-    let pasado = instante.to_zoned(zona.clone());
-    let ahora = jiff::Zoned::now().with_time_zone(zona);
+    let pasado = instante.to_zoned_datetime(zona.clone());
+    let ahora = jiff::ZonedDateTime::now().with_time_zone(zona);
     (pasado.strftime(&formato_de_la_reproduccion()).to_string(), hace(&pasado, &ahora))
 }
 
@@ -2103,7 +2108,7 @@ fn nombre_sin_extension(archivo: &Path) -> String {
     archivo.file_stem().map_or_else(|| nombre_de_archivo(archivo), |nombre| nombre.to_string_lossy().into_owned())
 }
 
-fn fecha_y_hora(momento: &jiff::Zoned) -> (String, String) {
+fn fecha_y_hora(momento: &jiff::ZonedDateTime) -> (String, String) {
     let dia = match momento.weekday() {
         jiff::civil::Weekday::Monday => tr!("Lunes"),
         jiff::civil::Weekday::Tuesday => tr!("Martes"),
@@ -2118,7 +2123,7 @@ fn fecha_y_hora(momento: &jiff::Zoned) -> (String, String) {
 
 /// Fecha y hora local para los registros, en ISO 8601: "2026-11-02 14:05:33".
 fn hora_local_actual() -> String {
-    jiff::Zoned::now().strftime(FORMATO_DE_FECHA_Y_HORA).to_string()
+    jiff::ZonedDateTime::now().strftime(FORMATO_DE_FECHA_Y_HORA).to_string()
 }
 
 /// Ranking como estrellas: "★★★★☆ (4/5)".
@@ -2282,8 +2287,8 @@ impl Controlador {
     /// La hora de la localidad elegida para el anuncio HTH: la de su zona
     /// horaria (guardada con la localidad o, si es una localidad de antes,
     /// la que informo la consulta del clima); si no se conoce, la del equipo.
-    pub(super) fn ahora_en_la_localidad(&self) -> jiff::Zoned {
-        let ahora = jiff::Zoned::now();
+    pub(super) fn ahora_en_la_localidad(&self) -> jiff::ZonedDateTime {
+        let ahora = jiff::ZonedDateTime::now();
         let nombre = self.repositorio_de_preferencias.localidad_del_clima().zona_horaria.clone().or_else(|| self.clima.zona_informada());
         match nombre.as_deref().and_then(crate::servicio::zona_horaria) {
             Some(zona) => ahora.with_time_zone(zona),
@@ -4470,7 +4475,7 @@ impl Controlador {
             let espera = faltan.max(0.0);
             let inicio = ahora.checked_add(jiff::SignedDuration::from_secs_f64(espera)).unwrap_or(ahora);
             horarios[indice] = HorarioDeInicio {
-                texto: inicio.to_zoned(zona.clone()).strftime(&formato_de_la_columna_sono()).to_string(),
+                texto: inicio.to_zoned_datetime(zona.clone()).strftime(&formato_de_la_columna_sono()).to_string(),
                 ayuda: tr!("Hora estimada: empieza dentro de {}", formatear_duracion(espera)),
                 estimado: true,
             };

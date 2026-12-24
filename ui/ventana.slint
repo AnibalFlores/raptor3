@@ -13,6 +13,7 @@ export { PautaDeTandas, FilaDeTanda, AvisoDeTanda } from "pauta.slint";
 export { OrdenesDePublicidad, FilaDeOrden, LineaDePauta } from "ordenes.slint";
 export { SelectorDeAvisos, AvisoDelCatalogo } from "avisos.slint";
 export { AnunciantesDeLaEmisora, FilaDeAnunciante } from "anunciantes.slint";
+export { ConexionConDiscogs } from "discogs.slint";
 export { SelectorDeLocalidad, LocalidadEncontrada } from "localidad.slint";
 export { ActualizacionDeDatos, CambioPropuesto } from "actualizacion.slint";
 import { Iconografia, EncabezadoConIcono } from "iconografia.slint";
@@ -1124,6 +1125,7 @@ export component VentanaPrincipal inherits Window {
     in property <bool> editor-centrado;
     // Buscar en internet la carátula de los temas que no la traen.
     callback alternar-caratulas-de-internet();
+    callback abrir-token-de-discogs();
     in property <bool> caratulas-de-internet;
     // La pauta encola las tandas solo en modo AL AIRE (si no, tambien en EDITOR).
     // Pregunta de salir del aire, dentro de la ventana (no bloquea nada):
@@ -1314,6 +1316,10 @@ export component VentanaPrincipal inherits Window {
             MenuItem {
                 title: root.caratulas-de-internet ? @tr("Buscar carátulas en internet: Sí") : @tr("Buscar carátulas en internet: No");
                 activated => { root.alternar-caratulas-de-internet(); }
+            }
+            MenuItem {
+                title: @tr("Token de Discogs...");
+                activated => { root.abrir-token-de-discogs(); }
             }
             MenuItem {
                 title: root.tandas-solo-al-aire ? @tr("Tandas automáticas: solo al aire") : @tr("Tandas automáticas: siempre");

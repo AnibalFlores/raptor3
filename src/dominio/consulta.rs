@@ -21,7 +21,7 @@
 
 use jiff::civil::Date;
 use jiff::tz::TimeZone;
-use jiff::{Span, Timestamp, Zoned};
+use jiff::{Span, Timestamp, ZonedDateTime};
 
 use super::duplicados::sin_acento;
 
@@ -122,12 +122,12 @@ impl ConsultaDeTemas {
     /// Ok(None) si el texto esta vacio (sin busqueda). Err con la
     /// explicacion si un prefijo tiene un valor que no se entiende.
     pub fn nueva(texto: &str) -> Result<Option<Self>, String> {
-        Self::nueva_en(texto, &Zoned::now())
+        Self::nueva_en(texto, &ZonedDateTime::now())
     }
 
     /// Como `nueva`, con el momento y la zona horaria con que se resuelven
     /// las fechas relativas ("hoy", "7d").
-    pub fn nueva_en(texto: &str, ahora: &Zoned) -> Result<Option<Self>, String> {
+    pub fn nueva_en(texto: &str, ahora: &ZonedDateTime) -> Result<Option<Self>, String> {
         let mut condiciones = Vec::new();
         for termino in separar_terminos(texto) {
             let (negada, termino) = match termino.strip_prefix('-') {
@@ -237,7 +237,7 @@ fn prefijo(nombre: &str) -> Option<Prefijo> {
     })
 }
 
-fn interpretar_termino(termino: &str, ahora: &Zoned) -> Result<Criterio, String> {
+fn interpretar_termino(termino: &str, ahora: &ZonedDateTime) -> Result<Criterio, String> {
     if let Some(posicion) = termino.strip_prefix('#') {
         if !posicion.is_empty() {
             return interpretar_numero(CampoNumerico::Posicion, posicion).map(|intervalo| Criterio::Numero(CampoNumerico::Posicion, intervalo));
@@ -423,7 +423,7 @@ fn numero(texto: &str) -> Option<f64> {
     texto.trim().replace(',', ".").parse::<f64>().ok().filter(|valor| valor.is_finite() && *valor >= 0.0)
 }
 
-fn interpretar_sonado(valor: &str, ahora: &Zoned) -> Result<Criterio, String> {
+fn interpretar_sonado(valor: &str, ahora: &ZonedDateTime) -> Result<Criterio, String> {
     let error = || {
         tr!(
             "No se entiende «{valor}» para sonado; por ejemplo: sonado:hoy, sonado:7d, sonado:>30d, sonado:2026-11-03, sonado:<{ejemplo} o sonado:nunca",
@@ -453,7 +453,7 @@ fn interpretar_sonado(valor: &str, ahora: &Zoned) -> Result<Criterio, String> {
 }
 
 /// Instante de hace un lapso ("7d", "12h", "2s" semanas, "3m" meses, "1a" anos).
-fn hace(texto: &str, ahora: &Zoned) -> Option<f64> {
+fn hace(texto: &str, ahora: &ZonedDateTime) -> Option<f64> {
     let texto = simplificar(texto);
     let unidad_en = texto.find(|caracter: char| !caracter.is_ascii_digit())?;
     let (cantidad, unidad) = texto.split_at(unidad_en);
@@ -472,7 +472,7 @@ fn hace(texto: &str, ahora: &Zoned) -> Option<f64> {
 /// Intervalo de un dia (o un mes) local: "hoy", "ayer", "2026-11-03",
 /// "03/11/2026", "3/11" (de este ano) o "2026-11" (todo el mes). Las fechas
 /// con barras siguen el formato de fecha elegido.
-fn dias_de(texto: &str, ahora: &Zoned) -> Option<(f64, f64)> {
+fn dias_de(texto: &str, ahora: &ZonedDateTime) -> Option<(f64, f64)> {
     dias_de_en(texto, ahora, crate::formato_de_fecha::actual())
 }
 
@@ -480,7 +480,7 @@ fn dias_de(texto: &str, ahora: &Zoned) -> Option<(f64, f64)> {
 /// de noviembre; en dia/mes/año (y en año-mes-dia, que con barras usa el
 /// orden de dia y mes de siempre) es el 11 de marzo. El año corto ("26")
 /// es de este siglo.
-fn dias_de_en(texto: &str, ahora: &Zoned, formato: crate::formato_de_fecha::FormatoDeFecha) -> Option<(f64, f64)> {
+fn dias_de_en(texto: &str, ahora: &ZonedDateTime, formato: crate::formato_de_fecha::FormatoDeFecha) -> Option<(f64, f64)> {
     let hoy = ahora.date();
     let texto = simplificar(texto);
     let (inicio, fin) = match texto.as_str() {
@@ -513,7 +513,7 @@ fn dias_de_en(texto: &str, ahora: &Zoned, formato: crate::formato_de_fecha::Form
         }
     };
     let zona: TimeZone = ahora.time_zone().clone();
-    let segundos = |fecha: Date| -> Option<f64> { Some(fecha.to_zoned(zona.clone()).ok()?.timestamp().as_second() as f64) };
+    let segundos = |fecha: Date| -> Option<f64> { Some(fecha.to_zoned_datetime(zona.clone()).ok()?.timestamp().as_second() as f64) };
     Some((segundos(inicio)?, segundos(fin)?))
 }
 
@@ -526,7 +526,7 @@ pub fn simplificar(texto: &str) -> String {
 mod pruebas {
     #[test]
     fn los_prefijos_en_ingles_valen_igual() {
-        let ahora: Zoned = "2026-11-08T15:00:00-03:00[America/Argentina/Buenos_Aires]".parse().unwrap();
+        let ahora: ZonedDateTime = "2026-11-08T15:00:00-03:00[America/Argentina/Buenos_Aires]".parse().unwrap();
         for (espanol, ingles) in [
             ("artista:sanz", "artist:sanz"),
             ("titulo:amiga", "title:amiga"),
@@ -545,7 +545,7 @@ mod pruebas {
 
     use super::*;
 
-    fn ahora() -> Zoned {
+    fn ahora() -> ZonedDateTime {
         // Domingo 8 de noviembre de 2026, 15:00 en Buenos Aires (UTC-3).
         "2026-11-08T15:00:00-03:00[America/Argentina/Buenos_Aires]".parse().unwrap()
     }
@@ -669,7 +669,7 @@ mod pruebas {
     #[test]
     fn las_fechas_con_barras_siguen_el_formato_elegido() {
         use crate::formato_de_fecha::FormatoDeFecha;
-        let ahora: Zoned = "2026-11-08T15:00:00-03:00[America/Argentina/Buenos_Aires]".parse().unwrap();
+        let ahora: ZonedDateTime = "2026-11-08T15:00:00-03:00[America/Argentina/Buenos_Aires]".parse().unwrap();
         let dia = |texto: &str, formato| dias_de_en(texto, &ahora, formato).map(|(desde, _)| desde);
         let tres_de_noviembre = dia("2026-11-03", FormatoDeFecha::DiaMesAnio);
         assert!(tres_de_noviembre.is_some());

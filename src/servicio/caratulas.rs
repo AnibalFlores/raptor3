@@ -23,6 +23,7 @@ use std::time::{Duration, SystemTime};
 
 use serde_json::Value;
 
+use super::musicbrainz::{anotar_falla, exigir_disponible, musicbrainz_en_pausa};
 use crate::audio::Decodificador;
 
 /// Lado maximo de la miniatura que se muestra (el doble del cuadro del
@@ -309,6 +310,10 @@ pub fn caratula_de_internet(consulta: &ConsultaDeCaratula, cache: &Path) -> Resu
         None => consulta.saneada().map(|saneada| buscar_en_internet(&saneada)).transpose()?.flatten(),
         encontrada => encontrada,
     };
+    // Con MusicBrainz caido falto preguntarle: no se da por inexistente.
+    if encontrada.is_none() && consulta.por_album && musicbrainz_en_pausa() {
+        return Ok(None);
+    }
     let _ = fs::create_dir_all(cache);
     let Some((datos, origen)) = encontrada else {
         let _ = fs::write(&sin_resultado, b"");
@@ -371,10 +376,17 @@ pub(super) fn pedir_json(agente: &ureq::Agent, direccion: &str, parametros: &[(&
         }
         otra => otra,
     };
+    let anotar = |error: &ureq::Error| {
+        if direccion == MUSICBRAINZ {
+            anotar_falla(error);
+        }
+    };
     let texto = respuesta
+        .inspect_err(anotar)
         .map_err(|error| tr!("No se pudo consultar {direccion}: {error}", direccion = direccion, error = error))?
         .body_mut()
         .read_to_string()
+        .inspect_err(anotar)
         .map_err(|error| tr!("No se pudo leer la respuesta de {direccion}: {error}", direccion = direccion, error = error))?;
     serde_json::from_str(&texto).map_err(|error| tr!("Respuesta ilegible de {direccion}: {error}", direccion = direccion, error = error))
 }
@@ -436,6 +448,7 @@ fn elegir_de_itunes(respuesta: &Value, consulta: &ConsultaDeCaratula) -> Option<
 }
 
 fn buscar_en_musicbrainz(agente: &ureq::Agent, consulta: &ConsultaDeCaratula) -> Result<Option<String>, String> {
+    exigir_disponible()?;
     let frase = |texto: &str| format!("\"{}\"", texto.replace('\\', "\\\\").replace('"', "\\\""));
     let terminos = format!("releasegroup:{} AND artist:{}", frase(&consulta.nombre), frase(&consulta.artista));
     let respuesta = pedir_json(agente, MUSICBRAINZ, &[("query", terminos.as_str()), ("fmt", "json"), ("limit", "5")])?;

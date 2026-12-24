@@ -1,6 +1,6 @@
 //! Actualizar los datos del catalogo desde una fuente externa: releer las
 //! etiquetas de los archivos (despues de corregirlas con Picard u otro
-//! programa) o completar desde internet (MusicBrainz, Deezer, iTunes). La
+//! programa) o completar desde internet (MusicBrainz, Discogs, Deezer, iTunes). La
 //! lectura y las consultas van en un hilo; cada resultado se compara con la ficha y los cambios propuestos
 //! se muestran para elegirlos antes de aplicarlos al catalogo.
 
@@ -15,7 +15,7 @@ use super::buscador::titulo_de_la_ficha;
 use super::{Controlador, con_controlador};
 use crate::audio::Decodificador;
 use crate::dominio::{CampoDescriptivo, DatosDescriptivos, OrigenDeLosDatos, Propuesta, ReglasDelTipo, proponer};
-use crate::servicio::{PAUSA_ENTRE_CONSULTAS, TemaBuscado, buscar_datos};
+use crate::servicio::{PAUSA_ENTRE_CONSULTAS, TemaBuscado, buscar_datos, musicbrainz_en_pausa};
 use crate::{ActualizacionDeDatos, CambioPropuesto};
 
 /// Temas seguidos sin respuesta de ninguna fuente de internet tras los que
@@ -164,7 +164,7 @@ impl Controlador {
         }
     }
 
-    /// Busca cada tema en internet (MusicBrainz, Deezer e iTunes, uno por
+    /// Busca cada tema en internet (MusicBrainz, Discogs, Deezer e iTunes, uno por
     /// segundo) y propone completar sus datos. Solo los temas (no los avisos
     /// ni los efectos).
     pub(super) fn completar_desde_internet(&mut self, archivos: Vec<PathBuf>) {
@@ -211,8 +211,9 @@ impl Controlador {
         let (generacion, cancelar) = self.comenzar_actualizacion(
             OrigenDeLosDatos::Internet,
             temas.len(),
-            tr!("Internet: cada tema se busca por título y artista primero en MusicBrainz (la base libre que usa Picard), y lo que falte, en Deezer y en iTunes; de a uno por segundo. Solo se marcan los datos que faltan; los demás, revíselos."),
+            tr!("Internet: cada tema se busca por título y artista primero en MusicBrainz (la base libre que usa Picard), y lo que falte, en Discogs (si cargó su token en el menú Ventana), Deezer e iTunes; de a uno por segundo. Solo se marcan los datos que faltan; los demás, revíselos."),
         );
+        let token_de_discogs = self.repositorio_de_preferencias.token_de_discogs().map(str::to_string);
         let lanzado = std::thread::Builder::new().name("datos-de-internet".into()).spawn(move || {
             let mut errores_seguidos = 0;
             for (numero, (archivo, tema)) in temas.iter().enumerate() {
@@ -230,7 +231,7 @@ impl Controlador {
                     errores: Vec::new(),
                     terminado: false,
                 };
-                match buscar_datos(tema) {
+                match buscar_datos(tema, token_de_discogs.as_deref()) {
                     Ok(Some(encontrado)) => {
                         errores_seguidos = 0;
                         let fuentes = encontrado.fuentes.iter().map(|(campo, fuente)| (*campo, fuente.nombre())).collect();
@@ -322,6 +323,9 @@ impl Controlador {
         actualizacion.hechos = actualizacion.hechos.max(entrega.hechos);
         actualizacion.sin_coincidencia += entrega.sin_coincidencia;
         actualizacion.errores.extend(entrega.errores);
+        if origen == OrigenDeLosDatos::Internet && musicbrainz_en_pausa() {
+            actualizacion.ventana.set_aviso(tr!("MusicBrainz no responde: por unos minutos se consultan solo las demás fuentes.").into());
+        }
         if entrega.terminado {
             actualizacion.ventana.set_trabajando(false);
             if let Some(error) = actualizacion.errores.last() {

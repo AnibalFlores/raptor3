@@ -117,6 +117,7 @@ impl Controlador {
             Some(self.anunciantes_de_la_ventana.ventana()),
             Some(self.selector_de_localidad.ventana()),
             Some(self.actualizacion.ventana()),
+            Some(self.ventana_de_discogs.window()),
             acerca.as_ref().map(|acerca| acerca.window()),
         ]
         .into_iter()
@@ -136,7 +137,7 @@ impl Controlador {
 
     /// Al salir del programa: cierra las ventanas hijas abiertas (editor,
     /// catalogo, mantenimiento, actualizacion, pauta, ordenes, avisos,
-    /// anunciantes, localidad y Acerca de), cada una con lo que hace al
+    /// anunciantes, localidad, Discogs y Acerca de), cada una con lo que hace al
     /// cerrarla a mano (detener la preescucha, las descargas o las busquedas).
     /// Devuelve cuantas cerro.
     pub(super) fn cerrar_ventanas_hijas(&mut self) -> usize {
@@ -165,6 +166,7 @@ impl Controlador {
             Some(self.anunciantes_de_la_ventana.ventana()),
             Some(self.selector_de_localidad.ventana()),
             Some(self.actualizacion.ventana()),
+            Some(self.ventana_de_discogs.window()),
             acerca.as_ref().map(|acerca| acerca.window()),
         ]
         .into_iter()

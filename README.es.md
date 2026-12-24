@@ -15,7 +15,7 @@ Raptor nació en 1997 (Raptor 1, Delphi sobre Windows 95) y siguió con Raptor I
 - **Botonera de efectos** por hojas, con atenuación inteligente de la música (parámetro *Separación*).
 - **Anuncio HTH**: hora, temperatura y humedad (clima de Open-Meteo) armado con locuciones pregrabadas, sobre una base musical.
 - **Tandas comerciales** programadas, anunciantes, órdenes, pauta del día y registro de emisiones por mes (CSV) con certificado de emisión.
-- **Catálogo** con búsqueda, tipos (Tema, Tema editado, Podcast, Comercial, Efecto, Seco, HTH…), actualización de metadatos desde las etiquetas o desde internet (MusicBrainz, Deezer e iTunes) y carátulas en el panel de detalle.
+- **Catálogo** con búsqueda, tipos (Tema, Tema editado, Podcast, Comercial, Efecto, Seco, HTH…), actualización de metadatos desde las etiquetas o desde internet (MusicBrainz, Discogs con un token gratuito, Deezer e iTunes) y carátulas en el panel de detalle.
 - **Editor de pistas** con forma de onda, zoom y atajos de teclado.
 - Interfaz en **español e inglés**.
 - **Servidor MCP** (Streamable HTTP en `http://127.0.0.1:8765/mcp`): una IA puede armar la lista, reproducir, mezclar, mover los controles, disparar efectos y programar tandas.
@@ -159,7 +159,7 @@ Cambios desde la 1.0.2-rc1.
 
 ## Compilar
 
-Requiere **Rust 1.88 o posterior** (edición 2024), instalado con [rustup](https://rustup.rs).
+Requiere **Rust 1.96 o posterior** (edición 2024), instalado con [rustup](https://rustup.rs).
 
 ### Windows
 

@@ -546,6 +546,13 @@ fn capturas_de_las_ventanas() {
     let actualizacion = ActualizacionDeDatos::new().expect("actualización de datos");
     actualizacion.show().expect("mostrar actualización de datos");
     let de_la_actualizacion = VENTANAS.with(|ventanas| ventanas.borrow()[10].clone());
+    let discogs = crate::ConexionConDiscogs::new().expect("token de Discogs");
+    discogs.set_resumen(tr!("Sin token: Discogs no se consulta.").into());
+    discogs.show().expect("mostrar token de Discogs");
+    let de_discogs = VENTANAS.with(|ventanas| ventanas.borrow()[11].clone());
+    for (ancho, alto, tamano) in [(620, 260, "inicial"), (520, 240, "minimo")] {
+        capturar(&de_discogs, ancho, alto, 1.0, &format!("discogs-{tamano}"));
+    }
     for de_internet in [false, true] {
         llenar_actualizacion(&actualizacion, de_internet);
         let origen = if de_internet { "internet" } else { "etiquetas" };
@@ -650,7 +657,7 @@ fn llenar_actualizacion(ventana: &ActualizacionDeDatos, de_internet: bool) {
         // La fuente va adelante de la nota en las muestras de internet ("Deezer" o "iTunes|corregido").
         let (fuente, nota) = match nota.split_once('|') {
             Some((fuente, nota)) => (fuente.to_string(), nota.to_string()),
-            None if ["MusicBrainz", "Deezer", "iTunes"].contains(&nota.as_str()) => (nota, String::new()),
+            None if ["MusicBrainz", "Discogs", "Deezer", "iTunes"].contains(&nota.as_str()) => (nota, String::new()),
             None => (String::new(), nota),
         };
         CambioPropuesto {
@@ -671,7 +678,7 @@ fn llenar_actualizacion(ventana: &ActualizacionDeDatos, de_internet: bool) {
             cambio(true, "Amiga mía", "anio", "", "1997", fuente("MusicBrainz")),
             cambio(true, "Amiga mía", "genero", "", "Pop", fuente("MusicBrainz")),
             cambio(true, "Mariposa tecknicolor", "album", "", "No sé si es Baires o Madrid", fuente("MusicBrainz")),
-            cambio(true, "Mariposa tecknicolor", "anio", "", "2008", fuente("Deezer")),
+            cambio(true, "Mariposa tecknicolor", "anio", "", "1996", fuente("Discogs")),
             cambio(true, "Mariposa tecknicolor", "genero", "", "Rock", fuente("Deezer")),
             cambio(true, "Rasguña las piedras", "album", "", "Adiós Sui Generis, parte 2", fuente("MusicBrainz")),
             cambio(true, "Rasguña las piedras", "anio", "", "1993", fuente("MusicBrainz")),
@@ -680,7 +687,7 @@ fn llenar_actualizacion(ventana: &ActualizacionDeDatos, de_internet: bool) {
         let mut resumen = tr!("{} de {} tema(s) revisados: {} dato(s) distintos en {} tema(s)", 4, 4, 9, 3);
         resumen.push_str(&tr!("; {} sin una coincidencia segura en internet", 1));
         (
-            tr!("Internet: cada tema se busca por título y artista primero en MusicBrainz (la base libre que usa Picard), y lo que falte, en Deezer y en iTunes; de a uno por segundo. Solo se marcan los datos que faltan; los demás, revíselos."),
+            tr!("Internet: cada tema se busca por título y artista primero en MusicBrainz (la base libre que usa Picard), y lo que falte, en Discogs (si cargó su token en el menú Ventana), Deezer e iTunes; de a uno por segundo. Solo se marcan los datos que faltan; los demás, revíselos."),
             cambios,
             resumen,
         )

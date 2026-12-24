@@ -8,12 +8,13 @@
 //!    elegir el album de estudio donde salio.
 //!
 //! No necesita clave; pide un User-Agent con un contacto y como mucho una
-//! consulta por segundo.
+//! consulta por segundo. Si no responde, se lo saltea por unos minutos.
 
 use std::time::Duration;
 
 use serde_json::Value;
 
+use super::pausa::{PausaDeFuente, servicio_caido};
 use crate::dominio::{DatosDescriptivos, simplificar_nombre};
 
 /// Pausa entre consultas: MusicBrainz admite una por segundo.
@@ -29,6 +30,33 @@ const PUNTAJE_MINIMO: u64 = 90;
 /// Diferencia maxima de duracion para aceptar la grabacion, si se conoce.
 const TOLERANCIA_DE_DURACION: f64 = 8.0;
 
+/// Despues de una falla se siguen consultando solo las demas fuentes.
+static PAUSA: PausaDeFuente = PausaDeFuente::nueva(Duration::from_secs(5 * 60));
+
+/// Si MusicBrainz no respondio hace poco y por ahora no se lo consulta.
+pub fn musicbrainz_en_pausa() -> bool {
+    PAUSA.activa()
+}
+
+/// Simula que no responde (o que volvio), para las pruebas.
+#[cfg(test)]
+pub(super) fn simular_caida(caido: bool) {
+    if caido { PAUSA.iniciar() } else { PAUSA.quitar() }
+}
+
+/// Err mientras dura la pausa, para no esperar otra vez.
+pub(super) fn exigir_disponible() -> Result<(), String> {
+    if PAUSA.activa() { Err(tr!("MusicBrainz no responde: se saltea por unos minutos")) } else { Ok(()) }
+}
+
+/// Anota el error de una consulta: si el servicio esta caido, empieza la pausa.
+pub(super) fn anotar_falla(error: &ureq::Error) {
+    if servicio_caido(error) {
+        log::warn!("MusicBrainz no responde ({error}): se saltea por unos minutos");
+        PAUSA.iniciar();
+    }
+}
+
 /// Grabacion de MusicBrainz que corresponde a un tema.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Coincidencia {
@@ -42,6 +70,7 @@ pub struct Coincidencia {
 /// no hay una coincidencia segura. Bloquea hasta que responde (dos consultas,
 /// con la pausa entre ellas).
 pub fn buscar_grabacion(titulo: &str, artista: Option<&str>, duracion: Option<f64>) -> Result<Option<Coincidencia>, String> {
+    exigir_disponible()?;
     let agente: ureq::Agent = ureq::Agent::config_builder()
         .timeout_global(Some(TIEMPO_MAXIMO_DE_LA_CONSULTA))
         .user_agent(IDENTIFICACION)
@@ -75,9 +104,11 @@ fn pedir(agente: &ureq::Agent, direccion: &str, parametros: &[(&str, &str)]) -> 
         otra => otra,
     };
     respuesta
+        .inspect_err(anotar_falla)
         .map_err(|error| tr!("No se pudo consultar MusicBrainz: {error}", error = error))?
         .body_mut()
         .read_to_string()
+        .inspect_err(anotar_falla)
         .map_err(|error| tr!("No se pudo leer la respuesta de MusicBrainz: {error}", error = error))
 }
 

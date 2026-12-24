@@ -30,7 +30,7 @@ pub fn iniciar(carpeta: &Path) {
         writeln!(
             salida,
             "{} {:<5} [{}] {}",
-            jiff::Zoned::now().strftime("%Y-%m-%d %H:%M:%S%.3f"),
+            jiff::ZonedDateTime::now().strftime("%Y-%m-%d %H:%M:%S%.3f"),
             registro.level(),
             registro.target(),
             registro.args()

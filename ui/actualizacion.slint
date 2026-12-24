@@ -15,8 +15,8 @@ export struct CambioPropuesto {
     nuevo: string,
     // "corregido a mano", "ficha anterior: no registra correcciones" o vacio.
     nota: string,
-    // Servicio de internet del que salio el dato (MusicBrainz, Deezer,
-    // iTunes); vacio con las etiquetas.
+    // Servicio de internet del que salio el dato (MusicBrainz, Discogs,
+    // Deezer, iTunes); vacio con las etiquetas.
     fuente: string,
 }
 
@@ -120,7 +120,7 @@ export component ActualizacionDeDatos inherits Window {
             EncabezadoConIcono { width: root.ancho-del-dato; texto: @tr("Dato"); icono: @image-url("iconos/datos.svg"); }
             EncabezadoConIcono { horizontal-stretch: 1; texto: @tr("Ahora"); icono: @image-url("iconos/deshacer.svg"); ayuda: @tr("Lo que dice el catálogo ahora"); }
             EncabezadoConIcono { horizontal-stretch: 1; texto: @tr("Propuesto"); icono: @image-url("iconos/validar.svg"); ayuda: @tr("Lo que trae la fuente; se aplica si está marcado"); }
-            if root.con-fuente: EncabezadoConIcono { width: root.ancho-de-la-fuente; texto: @tr("Fuente"); icono: @image-url("iconos/buscar-en-catalogo.svg"); ayuda: @tr("De dónde salió el dato: MusicBrainz, Deezer o iTunes"); }
+            if root.con-fuente: EncabezadoConIcono { width: root.ancho-de-la-fuente; texto: @tr("Fuente"); icono: @image-url("iconos/buscar-en-catalogo.svg"); ayuda: @tr("De dónde salió el dato: MusicBrainz, Discogs, Deezer o iTunes"); }
             EncabezadoConIcono { width: root.ancho-de-la-nota; texto: @tr("Nota"); icono: @image-url("iconos/nota.svg"); ayuda: @tr("Los datos que usted corrigió a mano no se marcan solos: revíselos antes de aplicar"); }
         }
 

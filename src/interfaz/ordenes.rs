@@ -151,11 +151,11 @@ fn cablear(ventana: &OrdenesDePublicidad) {
 }
 
 fn ahora() -> DateTime {
-    jiff::Zoned::now().datetime()
+    jiff::ZonedDateTime::now().datetime()
 }
 
 fn hoy() -> Date {
-    jiff::Zoned::now().date()
+    jiff::ZonedDateTime::now().date()
 }
 
 fn hora_corta(momento: DateTime) -> String {

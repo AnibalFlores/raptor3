@@ -45,7 +45,7 @@ pub(super) struct CorteDeTanda {
 }
 
 fn ahora() -> DateTime {
-    jiff::Zoned::now().datetime()
+    jiff::ZonedDateTime::now().datetime()
 }
 
 /// "10:30" de una salida.
@@ -76,7 +76,7 @@ fn describir_entrada(segundos: f64, desvio: f64) -> String {
 
 /// Hora del reloj dentro de tantos segundos: "10:29:12".
 fn hora_de_reloj(segundos: f64) -> String {
-    jiff::Zoned::now()
+    jiff::ZonedDateTime::now()
         .checked_add(SignedDuration::try_from_secs_f64(segundos.max(0.0)).unwrap_or_default())
         .map_or_else(|_| "?".into(), |momento| momento.strftime("%H:%M:%S").to_string())
 }

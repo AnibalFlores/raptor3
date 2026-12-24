@@ -15,7 +15,7 @@ Raptor was born in 1997 (Raptor 1, Delphi on Windows 95) and continued as Raptor
 - **Effects board** organized in pages, with smart music ducking (*Separation* setting).
 - **Time, temperature and humidity announcement (HTH)**: built from pre-recorded voice clips with weather data from Open-Meteo, played over a music bed.
 - **Scheduled commercial breaks**, advertisers, orders, daily log and a monthly airplay record (CSV) with proof-of-broadcast certificates.
-- **Catalog** with search, item types (Song, Edited song, Podcast, Commercial, Effect, Dry, HTH…), metadata updates from file tags or from the internet (MusicBrainz, Deezer and iTunes) and cover art in the details panel.
+- **Catalog** with search, item types (Song, Edited song, Podcast, Commercial, Effect, Dry, HTH…), metadata updates from file tags or from the internet (MusicBrainz, Discogs with a free token, Deezer and iTunes) and cover art in the details panel.
 - **Track editor** with waveform, zoom and keyboard shortcuts.
 - User interface in **Spanish and English**.
 - **MCP server** (Streamable HTTP at `http://127.0.0.1:8765/mcp`): an AI can build the playlist, play, mix, adjust the controls, fire effects and schedule breaks.
@@ -45,7 +45,7 @@ xattr -dr com.apple.quarantine "/Applications/MCP Raptor Player.app"
 
 ## Building
 
-Requires **Rust 1.88 or later** (2024 edition), installed with [rustup](https://rustup.rs).
+Requires **Rust 1.96 or later** (2024 edition), installed with [rustup](https://rustup.rs).
 
 ### Windows
 

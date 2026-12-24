@@ -825,7 +825,7 @@ fn formatear_iso8601(segundos: i64) -> String {
 /// "salidaDePreescucha": { "id": "wasapi:{...}", "nombre": "Auriculares" },
 /// "volumenDePreescucha": 0.8, "carpetaDeLocuciones": "D:\locuciones",
 /// "localidadDelClima": { "nombre": "Buenos Aires", "latitud": -34.6037, "longitud": -58.3816 },
-/// "idioma": "es", "formatoDeFecha": "dma" }
+/// "tokenDeDiscogs": "...", "idioma": "es", "formatoDeFecha": "dma" }
 pub struct RepositorioDePreferencias {
     archivo: PathBuf,
     fader: u8,
@@ -850,6 +850,7 @@ pub struct RepositorioDePreferencias {
     volumen_de_preescucha: f64,
     carpeta_de_locuciones: Option<PathBuf>,
     localidad_del_clima: Localidad,
+    token_de_discogs: Option<String>,
     // None: todavia no se eligio; se usa el del sistema.
     idioma: Option<Idioma>,
     formato_de_fecha: FormatoDeFecha,
@@ -935,6 +936,7 @@ impl RepositorioDePreferencias {
                 })
             })
             .unwrap_or_default();
+        let token_de_discogs = valor("tokenDeDiscogs").and_then(Value::as_str).filter(|token| !token.is_empty()).map(str::to_string);
         let idioma = valor("idioma").and_then(Value::as_str).and_then(Idioma::desde_codigo);
         let formato_de_fecha =
             valor("formatoDeFecha").and_then(Value::as_str).and_then(FormatoDeFecha::desde_codigo).unwrap_or_default();
@@ -960,6 +962,7 @@ impl RepositorioDePreferencias {
             volumen_de_preescucha,
             carpeta_de_locuciones,
             localidad_del_clima,
+            token_de_discogs,
             idioma,
             formato_de_fecha,
         }
@@ -1222,6 +1225,18 @@ impl RepositorioDePreferencias {
         }
     }
 
+    /// Token personal de Discogs; sin el, Discogs no se consulta.
+    pub fn token_de_discogs(&self) -> Option<&str> {
+        self.token_de_discogs.as_deref()
+    }
+
+    pub fn guardar_token_de_discogs(&mut self, token: Option<String>) {
+        if token != self.token_de_discogs {
+            self.token_de_discogs = token;
+            self.escribir();
+        }
+    }
+
     /// Mantener la pista que suena en el centro de la lista.
     pub fn desplazar(&self) -> bool {
         self.desplazar
@@ -1284,6 +1299,7 @@ impl RepositorioDePreferencias {
                 "longitud": self.localidad_del_clima.longitud,
                 "zonaHoraria": self.localidad_del_clima.zona_horaria,
             },
+            "tokenDeDiscogs": self.token_de_discogs,
             "idioma": self.idioma.map(Idioma::codigo),
             "formatoDeFecha": self.formato_de_fecha.codigo(),
         });
@@ -1419,7 +1435,7 @@ impl RegistroDeComerciales {
         {
             log::warn!("No se pudo repartir por mes el registro {}: {error}", anterior.display());
         }
-        registro.rotar(jiff::Zoned::now().date());
+        registro.rotar(jiff::ZonedDateTime::now().date());
         registro
     }
 
@@ -1438,7 +1454,7 @@ impl RegistroDeComerciales {
     /// queda intacto con el sufijo ".migrado".
     fn migrar(&self, anterior: &Path) -> std::io::Result<()> {
         let texto = fs::read_to_string(anterior)?;
-        let mes_actual = mes_de(jiff::Zoned::now().date());
+        let mes_actual = mes_de(jiff::ZonedDateTime::now().date());
         let mut por_mes: BTreeMap<String, Vec<String>> = BTreeMap::new();
         for linea in texto.trim_start_matches('\u{feff}').lines() {
             if linea.trim().is_empty() || linea.starts_with("Inicio;") {
@@ -1556,10 +1572,10 @@ impl RegistroDeComerciales {
 
 impl AlmacenDeEmisiones for RegistroDeComerciales {
     fn anotar(&self, emision: &EmisionDeComercial) {
-        let mes = mes_al_principio(&emision.inicio).map_or_else(|| mes_de(jiff::Zoned::now().date()), str::to_string);
+        let mes = mes_al_principio(&emision.inicio).map_or_else(|| mes_de(jiff::ZonedDateTime::now().date()), str::to_string);
         // El primer comercial de un mes nuevo borra el mes que queda afuera.
         if mes.as_str() > self.mes_rotado.borrow().as_str() {
-            self.rotar(jiff::Zoned::now().date());
+            self.rotar(jiff::ZonedDateTime::now().date());
         }
         if let Err(error) = self.agregar_linea(&mes, &Self::linea(emision)) {
             log::warn!("No se pudo anotar el comercial en {}: {error}", self.archivo_del_mes(&mes).display());
@@ -2051,7 +2067,7 @@ pub struct RepositorioDePautas {
 impl RepositorioDePautas {
     pub fn new(carpeta: PathBuf, meses_a_conservar: u32) -> Self {
         let repositorio = Self { carpeta, meses_a_conservar: meses_a_conservar.max(1) };
-        repositorio.rotar(jiff::Zoned::now().date());
+        repositorio.rotar(jiff::ZonedDateTime::now().date());
         repositorio
     }
 
@@ -3444,6 +3460,10 @@ mod pruebas {
         assert!(!RepositorioDePreferencias::new(archivo.clone()).tandas_solo_al_aire());
         RepositorioDePreferencias::new(archivo.clone()).guardar_caratulas_de_internet(true);
         assert!(RepositorioDePreferencias::new(archivo.clone()).caratulas_de_internet());
+        RepositorioDePreferencias::new(archivo.clone()).guardar_token_de_discogs(Some("abc".into()));
+        assert_eq!(RepositorioDePreferencias::new(archivo.clone()).token_de_discogs(), Some("abc"));
+        RepositorioDePreferencias::new(archivo.clone()).guardar_token_de_discogs(None);
+        assert_eq!(RepositorioDePreferencias::new(archivo.clone()).token_de_discogs(), None);
         RepositorioDePreferencias::new(archivo.clone()).guardar_ajustes_de_efectos_visibles(true);
         assert!(RepositorioDePreferencias::new(archivo.clone()).ajustes_de_efectos_visibles());
         assert_eq!(RepositorioDePreferencias::new(archivo.clone()).ventana_del_editor(), Some(geometria));

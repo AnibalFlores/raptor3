@@ -384,8 +384,8 @@ mod tests {
         assert!(zona_horaria("Marte/Olympus").is_none());
         let instante = jiff::Timestamp::from_second(1_700_000_000).unwrap();
         // 22:13:20 UTC: 19:13 en Buenos Aires y 07:13 del dia siguiente en Tokio.
-        assert_eq!(instante.to_zoned(zona_horaria("America/Argentina/Buenos_Aires").unwrap()).hour(), 19);
-        assert_eq!(instante.to_zoned(zona_horaria("Asia/Tokyo").unwrap()).hour(), 7);
+        assert_eq!(instante.to_zoned_datetime(zona_horaria("America/Argentina/Buenos_Aires").unwrap()).hour(), 19);
+        assert_eq!(instante.to_zoned_datetime(zona_horaria("Asia/Tokyo").unwrap()).hour(), 7);
         assert!(zona_horaria(Localidad::default().zona_horaria.as_deref().unwrap()).is_some());
     }
 

@@ -1154,7 +1154,7 @@ fn destino_de_lista(nombre: &str, prefijo: Option<&str>, carpeta_de_listas: &Pat
 
 /// Fecha y hora local como prefijo de nombre de archivo: AAAAMMDDhhmm_.
 fn prefijo_de_fecha() -> String {
-    jiff::Zoned::now().strftime("%Y%m%d%H%M_").to_string()
+    jiff::ZonedDateTime::now().strftime("%Y%m%d%H%M_").to_string()
 }
 
 fn guardar_lista(argumentos: &Map<String, Value>) -> Result<Value, String> {
@@ -1622,13 +1622,13 @@ fn quitar_anunciante(argumentos: &Map<String, Value>) -> Result<Value, String> {
 }
 
 fn pauta_del_dia(argumentos: &Map<String, Value>) -> Result<Value, String> {
-    let fecha = fecha_opcional(argumentos, "fecha")?.unwrap_or_else(|| jiff::Zoned::now().date());
+    let fecha = fecha_opcional(argumentos, "fecha")?.unwrap_or_else(|| jiff::ZonedDateTime::now().date());
     ejecutar_en_interfaz(move |controlador| texto(&controlador.describir_pauta_del_dia(fecha), false))
 }
 
 fn certificado(argumentos: &Map<String, Value>) -> Result<Value, String> {
     let anunciante = texto_opcional(argumentos, "anunciante")?.filter(|nombre| !nombre.trim().is_empty()).ok_or("Indique 'anunciante'.")?;
-    let hoy = jiff::Zoned::now().date();
+    let hoy = jiff::ZonedDateTime::now().date();
     let desde = fecha_opcional(argumentos, "desde")?.unwrap_or(hoy.first_of_month());
     let hasta = fecha_opcional(argumentos, "hasta")?.unwrap_or(hoy);
     if hasta < desde {
@@ -1646,7 +1646,7 @@ fn registro_de_comerciales(argumentos: &Map<String, Value>) -> Result<Value, Str
             .map(|texto| texto.trim().parse::<jiff::civil::Date>().map_err(|_| format!("'{clave}' debe ser una fecha AAAA-MM-DD.")))
             .transpose()
     };
-    let desde = fecha("desde")?.unwrap_or_else(|| jiff::Zoned::now().date());
+    let desde = fecha("desde")?.unwrap_or_else(|| jiff::ZonedDateTime::now().date());
     let hasta = fecha("hasta")?.unwrap_or(desde);
     let filtro = texto_opcional(argumentos, "texto")?;
     ejecutar_en_interfaz(move |controlador| match controlador.consultar_emisiones(desde, hasta, filtro.as_deref()) {

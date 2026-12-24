@@ -6,11 +6,13 @@ mod caratulas;
 mod catalogo;
 mod clima;
 mod datos_de_internet;
+mod discogs;
 mod gestor_de_overlay;
 mod gestor_de_reproduccion;
 mod mezcla_de_efectos;
 mod mezcla_inteligente;
 mod musicbrainz;
+mod pausa;
 mod sugerencia_de_overlay;
 
 pub use anuncio_hth::{Azar, Locuciones, armar as armar_anuncio_hth, elegir_base as elegir_base_hth, piezas_del_anuncio, resumen as resumen_del_anuncio};
@@ -25,5 +27,6 @@ pub use gestor_de_reproduccion::{Curva, EventoDeReproduccion, GestorDeReproducci
 pub use mezcla_de_efectos::{AjustesDeEfecto, MusicaAlrededor, SEPARACION_MAXIMA_DB, SEPARACION_MINIMA_DB};
 pub use mezcla_inteligente::{DatosDeMezcla, ObjetivoDeSonoridad, RANGO_DINAMICO_AMPLIO, bpm_de_la_cache, transicion_inteligente};
 pub use datos_de_internet::{TemaBuscado, buscar_datos};
-pub use musicbrainz::PAUSA_ENTRE_CONSULTAS;
+pub use discogs::{PAGINA_DEL_TOKEN, verificar_token_de_discogs};
+pub use musicbrainz::{PAUSA_ENTRE_CONSULTAS, musicbrainz_en_pausa};
 pub use sugerencia_de_overlay::SugerenciaDeOverlay;

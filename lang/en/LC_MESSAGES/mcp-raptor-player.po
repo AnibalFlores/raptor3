@@ -41,7 +41,7 @@ msgstr "Open {} in the browser"
 msgid "Donar con PayPal"
 msgstr "Donate with PayPal"
 
-#: ui/acerca.slint ui/actualizacion.slint ui/anunciantes.slint ui/avisos.slint ui/buscador.slint ui/localidad.slint ui/mantenimiento.slint ui/ordenes.slint ui/pauta.slint
+#: ui/acerca.slint ui/actualizacion.slint ui/anunciantes.slint ui/avisos.slint ui/buscador.slint ui/discogs.slint ui/localidad.slint ui/mantenimiento.slint ui/ordenes.slint ui/pauta.slint
 msgid "Cerrar"
 msgstr "Close"
 
@@ -98,8 +98,8 @@ msgid "Fuente"
 msgstr "Source"
 
 #: ui/actualizacion.slint
-msgid "De dónde salió el dato: MusicBrainz, Deezer o iTunes"
-msgstr "Where the data came from: MusicBrainz, Deezer or iTunes"
+msgid "De dónde salió el dato: MusicBrainz, Discogs, Deezer o iTunes"
+msgstr "Where the data came from: MusicBrainz, Discogs, Deezer or iTunes"
 
 #: ui/actualizacion.slint ui/editor.slint
 msgid "Nota"
@@ -472,6 +472,42 @@ msgstr "Cover art"
 #: ui/buscador.slint
 msgid "Busca la carátula de los temas elegidos (o de todos los resultados, si no hay elegidos): los que tienen la suya, en el archivo o en su carpeta, no se consultan; las que faltan se descargan de internet (Deezer, iTunes y MusicBrainz) y quedan guardadas"
 msgstr "Looks for the cover art of the selected songs (or of all the results, if none is selected): those that have their own, in the file or in their folder, are not looked up; the missing ones are downloaded from the internet (Deezer, iTunes and MusicBrainz) and kept"
+
+#: ui/discogs.slint
+msgid "Token de Discogs - MCP Raptor Player"
+msgstr "Discogs token - MCP Raptor Player"
+
+#: ui/discogs.slint
+msgid "Con un token de Discogs, «Completar desde internet» también busca ahí el álbum, el año original y el género. Es gratis: cree una cuenta en Discogs, pulse «Obtener un token» y genere uno."
+msgstr "With a Discogs token, «Complete from the internet» also looks there for the album, the original year and the genre. It is free: create a Discogs account, press «Get a token» and generate one."
+
+#: ui/discogs.slint
+msgid "Pegue aquí otro token para reemplazar el guardado"
+msgstr "Paste another token here to replace the saved one"
+
+#: ui/discogs.slint
+msgid "Pegue aquí su token"
+msgstr "Paste your token here"
+
+#: ui/discogs.slint
+msgid "Obtener un token"
+msgstr "Get a token"
+
+#: ui/discogs.slint
+msgid "Se guarda sin cifrar en las preferencias de este equipo y solo se envía a Discogs."
+msgstr "It is saved unencrypted in this computer's preferences and only sent to Discogs."
+
+#: src/interfaz/discogs.rs ui/discogs.slint
+msgid "Verificando..."
+msgstr "Verifying..."
+
+#: ui/discogs.slint
+msgid "Verificar y guardar"
+msgstr "Verify and save"
+
+#: ui/discogs.slint
+msgid "Quitar el token"
+msgstr "Remove the token"
 
 #: ui/editor.slint ui/ventana.slint
 msgid "Manual"
@@ -1346,6 +1382,10 @@ msgid "Buscar carátulas en internet: No"
 msgstr "Search the internet for cover art: No"
 
 #: ui/ventana.slint
+msgid "Token de Discogs..."
+msgstr "Discogs token..."
+
+#: ui/ventana.slint
 msgid "Tandas automáticas: solo al aire"
 msgstr "Automatic breaks: on air only"
 
@@ -2214,12 +2254,16 @@ msgid "No hay temas para buscar en internet (los avisos, efectos, marcadores y a
 msgstr "There are no songs to search on the internet (spots, effects, markers and TTH announcements are not searched)."
 
 #: src/interfaz/actualizacion.rs src/interfaz/capturas.rs
-msgid "Internet: cada tema se busca por título y artista primero en MusicBrainz (la base libre que usa Picard), y lo que falte, en Deezer y en iTunes; de a uno por segundo. Solo se marcan los datos que faltan; los demás, revíselos."
-msgstr "Internet: each song is searched by title and artist first on MusicBrainz (the free database Picard uses), and whatever is missing, on Deezer and iTunes; one per second. Only missing data is checked; review the rest."
+msgid "Internet: cada tema se busca por título y artista primero en MusicBrainz (la base libre que usa Picard), y lo que falte, en Discogs (si cargó su token en el menú Ventana), Deezer e iTunes; de a uno por segundo. Solo se marcan los datos que faltan; los demás, revíselos."
+msgstr "Internet: each song is searched by title and artist first on MusicBrainz (the free database Picard uses), and whatever is missing, on Discogs (if you entered your token in the Window menu), Deezer and iTunes; one per second. Only missing data is checked; review the rest."
 
 #: src/interfaz/actualizacion.rs src/interfaz/mantenimiento.rs
 msgid "No se pudo iniciar la búsqueda: {error}"
 msgstr "Could not start the search: {error}"
+
+#: src/interfaz/actualizacion.rs
+msgid "MusicBrainz no responde: por unos minutos se consultan solo las demás fuentes."
+msgstr "MusicBrainz is not responding: for a few minutes only the other sources are queried."
 
 #: src/interfaz/actualizacion.rs
 msgid "{} error(es); el último: {error}"
@@ -2513,6 +2557,10 @@ msgstr "{ya_estaban} were already there"
 msgid "{} sin archivo (ver el mantenimiento del catálogo)"
 msgstr "{} without a file (see catalog maintenance)"
 
+#: src/interfaz/capturas.rs src/interfaz/discogs.rs
+msgid "Sin token: Discogs no se consulta."
+msgstr "No token: Discogs is not queried."
+
 #: src/interfaz/caratula.rs
 msgid "Se buscan en internet las carátulas que faltan (Deezer, iTunes y MusicBrainz)"
 msgstr "Missing cover art is searched for on the internet (Deezer, iTunes and MusicBrainz)"
@@ -2572,6 +2620,26 @@ msgstr "Yes"
 #: src/interfaz/dialogos.rs
 msgid "No"
 msgstr "No"
+
+#: src/interfaz/discogs.rs
+msgid "No se pudo crear la ventana de Discogs: {error}"
+msgstr "Could not create the Discogs window: {error}"
+
+#: src/interfaz/discogs.rs
+msgid "Hay un token guardado: Discogs está en uso."
+msgstr "A token is saved: Discogs is in use."
+
+#: src/interfaz/discogs.rs src/servicio/discogs.rs
+msgid "No se pudo consultar Discogs: {error}"
+msgstr "Could not query Discogs: {error}"
+
+#: src/interfaz/discogs.rs
+msgid "Token válido y guardado (usuario {usuario})."
+msgstr "Valid token, saved (user {usuario})."
+
+#: src/interfaz/discogs.rs
+msgid "No se guardó. {error}"
+msgstr "Not saved. {error}"
 
 #: src/interfaz/editor.rs
 msgid "- Se quitará el efecto fijado: {efecto}."
@@ -4617,6 +4685,18 @@ msgstr "Could not check the weather: {error}"
 msgid "No se pudo leer la respuesta del clima: {error}"
 msgstr "Could not read the weather response: {error}"
 
+#: src/servicio/discogs.rs
+msgid "Discogs no responde o rechazó el token: se saltea por unos minutos"
+msgstr "Discogs is not responding or rejected the token: skipping it for a few minutes"
+
+#: src/servicio/discogs.rs
+msgid "Discogs rechazó el token: revíselo o genere uno nuevo"
+msgstr "Discogs rejected the token: check it or generate a new one"
+
+#: src/servicio/discogs.rs
+msgid "Respuesta de Discogs ilegible: {error}"
+msgstr "Unreadable Discogs response: {error}"
+
 #: src/servicio/mezcla_de_efectos.rs
 msgid "efecto {:+.1} dB"
 msgstr "effect {:+.1} dB"
@@ -4644,6 +4724,10 @@ msgstr "{segundos:.1} s smart mix"
 #: src/servicio/mezcla_inteligente.rs
 msgid ", golpes alineados a {bpm:.0} BPM"
 msgstr ", beats aligned at {bpm:.0} BPM"
+
+#: src/servicio/musicbrainz.rs
+msgid "MusicBrainz no responde: se saltea por unos minutos"
+msgstr "MusicBrainz is not responding: skipping it for a few minutes"
 
 #: src/servicio/musicbrainz.rs
 msgid "No se pudo consultar MusicBrainz: {error}"

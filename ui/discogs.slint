@@ -1,0 +1,100 @@
+import { Button, LineEdit, Palette } from "std-widgets.slint";
+
+// Token personal de Discogs, una fuente opcional para completar los datos de
+// los temas. El guardado no se muestra: solo se reemplaza o se quita.
+export component ConexionConDiscogs inherits Window {
+    title: @tr("Token de Discogs - MCP Raptor Player");
+    icon: @image-url("iconos/ventana-raptor.svg");
+    preferred-width: 620px;
+    preferred-height: 260px;
+    min-width: 520px;
+    min-height: 240px;
+    background: Palette.background;
+
+    in-out property <string> token;
+    in property <bool> hay-token;
+    in property <bool> verificando;
+    in property <string> resumen;
+
+    callback guardar();
+    callback quitar();
+    callback abrir-pagina();
+    callback cerrar();
+
+    public function enfocar() {
+        campo.focus();
+    }
+
+    forward-focus: campo;
+
+    VerticalLayout {
+        padding: 12px;
+        spacing: 10px;
+
+        Text {
+            text: @tr("Con un token de Discogs, «Completar desde internet» también busca ahí el álbum, el año original y el género. Es gratis: cree una cuenta en Discogs, pulse «Obtener un token» y genere uno.");
+            wrap: word-wrap;
+        }
+        HorizontalLayout {
+            spacing: 8px;
+            campo := LineEdit {
+                horizontal-stretch: 1;
+                input-type: password;
+                enabled: !root.verificando;
+                placeholder-text: root.hay-token ? @tr("Pegue aquí otro token para reemplazar el guardado") : @tr("Pegue aquí su token");
+                text <=> root.token;
+                accepted => { if root.token != "" { root.guardar(); } }
+                key-pressed(evento) => {
+                    if evento.text == Key.Escape {
+                        root.cerrar();
+                        return accept;
+                    }
+                    return reject;
+                }
+            }
+            Button {
+                icon: @image-url("iconos/buscar-en-catalogo.svg");
+                colorize-icon: true;
+                text: @tr("Obtener un token");
+                clicked => { root.abrir-pagina(); }
+            }
+        }
+        Text {
+            text: root.resumen;
+            wrap: word-wrap;
+            font-weight: 600;
+        }
+        Text {
+            text: @tr("Se guarda sin cifrar en las preferencias de este equipo y solo se envía a Discogs.");
+            wrap: word-wrap;
+            font-size: 12px;
+            color: Palette.foreground.transparentize(25%);
+        }
+        Rectangle { vertical-stretch: 1; }
+        HorizontalLayout {
+            spacing: 8px;
+            Button {
+                icon: @image-url("iconos/validar.svg");
+                colorize-icon: true;
+                text: root.verificando ? @tr("Verificando...") : @tr("Verificar y guardar");
+                primary: true;
+                enabled: !root.verificando && root.token != "";
+                clicked => { root.guardar(); }
+            }
+            Button {
+                icon: @image-url("iconos/quitar.svg");
+                colorize-icon: true;
+                text: @tr("Quitar el token");
+                enabled: !root.verificando && root.hay-token;
+                clicked => { root.quitar(); }
+            }
+            Rectangle { horizontal-stretch: 1; }
+            Button {
+                icon: @image-url("iconos/cancelar.svg");
+                colorize-icon: true;
+                text: @tr("Cerrar");
+                clicked => { root.cerrar(); }
+            }
+        }
+    }
+}

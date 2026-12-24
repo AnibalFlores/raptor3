@@ -119,7 +119,7 @@ fn cablear(ventana: &PautaDeTandas) {
 }
 
 fn ahora() -> jiff::civil::DateTime {
-    jiff::Zoned::now().datetime()
+    jiff::ZonedDateTime::now().datetime()
 }
 
 impl Controlador {
